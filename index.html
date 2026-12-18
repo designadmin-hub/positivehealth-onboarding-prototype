@@ -9,19 +9,32 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css">
+<script>
+/* GitHub Pages lets browsers keep files for 10 minutes. Ask for fresh copies on every load, so updates show at once. */
+window.PH_V = Date.now();
+window.PH_CSS = new Promise(function (done) {
+  var l = document.createElement('link');
+  l.rel = 'stylesheet';
+  l.href = 'css/app.css?v=' + window.PH_V;
+  l.onload = l.onerror = done;
+  document.head.appendChild(l);
+});
+</script>
 </head>
 <body>
 <div id="app"><div class="boot">Loading prototype…</div></div>
 <noscript><p style="padding:24px;font-family:system-ui">This prototype needs JavaScript turned on.</p></noscript>
 <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
-<script src="js/data.js"></script>
-<script src="js/store.js"></script>
-<script src="js/components.js"></script>
-<script src="js/org-template.js"></script>
-<script src="js/org.js"></script>
-<script src="js/list.js"></script>
-<script src="js/controls.js"></script>
-<script src="js/app.js"></script>
+<script>
+/* Load the app's scripts in order, once the styles are in, so the page never shows unstyled. */
+window.PH_CSS.then(function () {
+  ['data', 'store', 'components', 'org-template', 'org', 'list', 'controls', 'app'].forEach(function (f) {
+    var s = document.createElement('script');
+    s.src = 'js/' + f + '.js?v=' + window.PH_V;
+    s.async = false;
+    document.body.appendChild(s);
+  });
+});
+</script>
 </body>
 </html>
