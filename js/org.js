@@ -1,8 +1,5 @@
 /* Organisation step: values for the template (V.*), section accordion and validation. */
 (function () {
-  const OK = 'M8 12l3 3 5-6', BAD = 'M9 9l6 6M15 9l-6 6', WARN = 'M12 7v6M12 16.5h.01', INFO = 'M12 7v5l3 2';
-  const C = { ok: '#12704B', warn: '#8A5A00', bad: '#B42318', info: '#4A5070' };
-  const ICON = { ok: OK, warn: WARN, bad: BAD, info: INFO };
   const STEP_NAMES = ['Organisation', 'Facilities', 'Modules', 'Plan and billing', 'KYC', 'Final review'];
   const ORDER = ['identity', 'people', 'legal', 'registration', 'brand'];
   const LAST = ORDER[ORDER.length - 1];
@@ -489,36 +486,10 @@
       };
     });
 
-    /* ---------- Progress, checks and the stepper ---------- */
+    /* ---------- Progress and the stepper ---------- */
     const doneCount = REQUIRED.filter((k) => done[k]).length;
     const left = 4 - doneCount;
     const readOnly = !!st.ro;
-    const sections = ORDER.map((k) => {
-      const opt = k === 'brand';
-      const bad = !done[k] && (opt ? !cur.pass : show(k) && !valid[k]);
-      return {
-        name: NAMES[k], href: '#' + k, done: done[k], opt: opt && !done[k] && !bad, todo: !done[k] && (!opt || bad),
-        right: done[k] ? 'Complete' : bad ? 'Needs fixing' : opt ? 'Optional' : 'To fill',
-        rc: done[k] ? '#12704B' : bad ? '#B42318' : opt ? '#5A6080' : '#9A4A00',
-        go: () => PH.scrollToSection(k, true)
-      };
-    });
-    const checks = [];
-    checks.push(showAvail ? ['ok', loginHost + ' is available'] : showTaken ? ['bad', addr + '.positivehealth.com is taken'] : ['warn', 'Web address not confirmed yet']);
-    if (!contacts.length || !admins.length) checks.push(['warn', 'Add a primary contact and an administrator']);
-    checks.push(panOk ? ['ok', 'PAN format is valid'] : pan ? ['warn', 'PAN is incomplete'] : ['warn', 'PAN still needed']);
-    if (gst === 'reg') {
-      if (gMismatch) checks.push(['bad', 'GSTIN is for ' + gStateName + ', not ' + v.state]);
-      else if (gstOk) checks.push(['ok', 'GSTIN uses this PAN and ' + gStateName]);
-      else checks.push(['warn', 'GSTIN still needed']);
-    } else if (gst === 'none') checks.push(['info', 'No GSTIN: non-registration declared in KYC']);
-    else checks.push(['warn', 'GSTIN to be added once issued']);
-    if (showId) checks.push(idOk ? ['ok', E[5].charAt(0).toUpperCase() + E[5].slice(1) + ' format is valid'] : idBad ? ['bad', E[5].charAt(0).toUpperCase() + E[5].slice(1) + ' format looks wrong'] : ['warn', E[5].charAt(0).toUpperCase() + E[5].slice(1) + ' still needed']);
-    else checks.push(['ok', 'No company number needed for this entity type']);
-    if (!hasRegs) checks.push(['warn', 'Add at least one registration']);
-    else if (hasAccs && jci === 'expired') checks.push(['warn', 'JCI accreditation expired on 15 Nov 2026']);
-    if (!cur.pass) checks.push(['bad', 'Brand colour fails contrast, so it won’t be saved']);
-    checks.push(['info', 'Legal details, registrations and accreditations are verified in KYC']);
     const steps = STEP_NAMES.map((name, i) => ({
       name, n: i + 1, current: i === 0,
       go: i === 0 ? () => window.scrollTo({ top: 0, behavior: smooth() }) : () => PH.soon('The ' + name + ' step')
@@ -563,13 +534,8 @@
         r.onload = () => set({ logo: r.result, logoName: f.name });
         r.readAsDataURL(f);
       },
-      doneCount, donePct: (doneCount * 25) + '%',
       leftText: left === 0 ? 'All required sections complete' : left + (left === 1 ? ' section' : ' sections') + ' left to fill',
-      sections,
-      checks: checks.map((c) => ({ t: c[1], color: C[c[0]], icon: ICON[c[0]] })),
       steps,
-      stagePill: readOnly ? { t: 'Submitted', cls: 'pl-ind' } : left === 0 ? { t: 'Ready to continue', cls: 'pl-ok' } : { t: 'In progress', cls: 'pl-ind' },
-      dueText: readOnly ? 'Submitted by ' + p.lead + ' · Mon 30 Nov' : p.lead + ' · due Fri 4 Dec · 2 days left',
       readOnly, flash: org.flash, ready: org.ready,
       save: org.save, savedAt: org.savedAt,
       canContinue: left === 0 && cur.pass,

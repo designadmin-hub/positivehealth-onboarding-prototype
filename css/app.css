@@ -165,7 +165,6 @@ select.f{appearance:none;-webkit-appearance:none;background-color:#fff;backgroun
 .save{display:inline-flex;align-items:center;gap:8px;min-height:20px}
 .pulse{width:8px;height:8px;border-radius:50%;background:#4650C6;animation:pulse 1s ease-in-out infinite}
 .grow{transition:width .6s var(--ease);animation:grow .9s var(--ease) both}
-.sec-link{border-radius:6px;transition:background .15s,padding .15s}.sec-link:hover{background:#F7F8FC;padding-left:6px!important}
 .spin{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;animation:spin .7s linear infinite;flex:none}
 .spin-d{border-color:#D5D9E6;border-top-color:#4650C6}
 .draw path{stroke-dasharray:24;stroke-dashoffset:24;animation:draw .45s var(--ease) .05s forwards}

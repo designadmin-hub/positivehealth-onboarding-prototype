@@ -24,8 +24,7 @@ PH.orgTemplate = `
 </li>
 </ol>
 </nav>
-<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
-<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:column;gap:16px;min-width:0">
 <div v-if="V.readOnly" data-fx class="ro-banner"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
 <div style="flex:1 1 260px;min-width:0"><b style="color:#1B1F3B">Submitted for final review on Mon 30 Nov.</b> This step is read-only. Reopen it to make changes; the reviewer is told.</div>
 <button type="button" class="b2" @click="V.reopen">Reopen step</button>
@@ -650,42 +649,6 @@ PH.orgTemplate = `
 </template>
 </div>
 </div>
-</div>
-<aside aria-label="Organisation progress and checks" style="flex:1 1 300px;min-width:0;position:sticky;top:16px;display:flex;flex-direction:column;gap:16px">
-<section class="card" aria-labelledby="pr-h" style="padding:18px">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-<h2 id="pr-h" style="margin:0;font-size:16px;font-weight:800">Organisation</h2><span class="pl" :class="V.stagePill.cls" :key="V.stagePill.t" data-fx>{{ V.stagePill.t }}</span>
-</div>
-<div style="font-size:12px;color:#5A6080;margin-top:4px">{{ V.dueText }}</div>
-<div style="height:8px;border-radius:4px;background:#E4E7F0;overflow:hidden;margin-top:14px">
-<div class="grow" :style="'height:100%;width:' + V.donePct + ';background:#4650C6;border-radius:4px'">
-</div>
-</div>
-<div style="font-size:13px;margin-top:8px"><b>{{ V.doneCount }} of 4</b> <span style="color:#5A6080">required sections complete</span>
-</div>
-<ol style="list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column">
-<li v-for="(s, sIdx) in V.sections" :key="sIdx" style="border-top:1px solid #EEF0F6">
-<a :href="s.href" @click.prevent="s.go" class="sec-link" style="display:flex;align-items:center;gap:10px;padding:10px 0;color:#1B1F3B;text-decoration:none">
-<svg v-if="s.done" class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color:#12704B" data-fx><circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" /></svg>
-<svg v-if="s.todo" class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color:#9A4A00" data-fx><circle cx="12" cy="12" r="9" /><path d="M12 7v6M12 16.5h.01" /></svg>
-<svg v-if="s.opt" class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color:#5A6080" data-fx><circle cx="12" cy="12" r="9" stroke-dasharray="3 3" /></svg>
-<span style="flex:1;min-width:0;font-size:13px;font-weight:600">{{ s.name }}</span>
-<span :style="'font-size:12px;font-weight:600;color:' + s.rc">{{ s.right }}</span>
-</a>
-</li>
-</ol>
-</section>
-<section class="card" aria-labelledby="ck-h" style="padding:18px">
-<h2 id="ck-h" style="margin:0;font-size:16px;font-weight:800">Checks</h2>
-<p style="margin:4px 0 0;font-size:12px;color:#5A6080">Format checks run as you type. Official verification happens in KYC.</p>
-<ul style="list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:10px">
-<li v-for="c in V.checks" :key="c.t" data-fx style="display:flex;gap:8px;align-items:flex-start;font-size:13px" :style="{color: c.color}">
-<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="margin-top:1px"><circle cx="12" cy="12" r="9" /><path :d="c.icon" /></svg>
-<span style="overflow-wrap:anywhere">{{ c.t }}</span>
-</li>
-</ul>
-</section>
-</aside>
 </div>
 </main>
 `;
