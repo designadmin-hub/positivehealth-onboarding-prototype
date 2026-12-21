@@ -12,7 +12,7 @@ All data is made up. "Today" is Wednesday 2 December 2026.
 ## How the Organisation step works
 
 - The five sections are an accordion: one is open at a time, the rest collapse to a status and, once complete, a one-line summary.
-- Each section ends with **Save and continue**. It checks the section, shows what needs fixing next to each field, and opens the next section that still needs work. Brand and region is optional and can be skipped.
+- Each section ends with **Save and continue**. It checks the section, shows what needs fixing next to each field, and opens the next section that still needs work. Brand and region is the last section and optional: its button just says **Save**, and it can be skipped.
 - PAN is entered in three boxes (5 letters, 4 digits, 1 letter). Typing or pasting moves on to the next box. The GSTIN is built from parts: the state code follows the registered address, and the PAN part is filled in from the PAN above.
 - The brand colour has six presets that pass contrast, a colour picker and a hex field. A colour that fails gets a darker shade that passes, in one click.
 
