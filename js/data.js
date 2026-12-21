@@ -103,7 +103,13 @@ PH.newProvider = function () {
     slug: '', sugg: null, legal: '', entity: 'pvt', cin: 'U85110GJ2026PTC123456',
     addr1: '', addr2: '', pin: '', city: '', state: '', pan: '', gstin: '', domain: 'newprovider.in',
     fac: ['Main facility'], ce: 'Pending',
-    ppl: { c: [['Ravi Menon', 'Hospital Director', '+91 98000 XXXXX'], ['Anjali Bose', 'Finance Manager', '+91 98111 XXXXX']], a: [['Tarun Gill', 'IT Manager'], ['Isha Kapoor', 'Operations Head']] }
+    ppl: { c: [['Ravi Menon', 'Hospital Director', '+91 98000 XXXXX'], ['Anjali Bose', 'Finance Manager', '+91 98111 XXXXX']], a: [['Tarun Gill', 'IT Manager'], ['Isha Kapoor', 'Operations Head']] },
+    /* What the form holds once filled in: every scenario except "Just started" uses these */
+    sample: {
+      name: 'Riverside Hospital', slug: 'riverside', legal: 'Riverside Hospital Private Limited',
+      addr1: '12 Ring Road', addr2: 'Athwa', pin: '395007', city: 'Surat', state: 'Gujarat',
+      pan: 'AAECR4567H', gstin: '24AAECR4567H1Z3', domain: 'riversidehospital.in', fac: ['Surat', 'Bardoli'], ce: 'GJ/SRT/CE/2026/0311'
+    }
   };
 };
 

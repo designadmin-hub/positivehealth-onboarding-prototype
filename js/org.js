@@ -5,6 +5,7 @@
   const ICON = { ok: OK, warn: WARN, bad: BAD, info: INFO };
   const STEP_NAMES = ['Organisation', 'Facilities', 'Modules', 'Plan and billing', 'KYC', 'Final review'];
   const ORDER = ['identity', 'people', 'legal', 'registration', 'brand'];
+  const LAST = ORDER[ORDER.length - 1];
   const REQUIRED = ['identity', 'people', 'legal', 'registration'];
   const NAMES = { identity: 'Identity', people: 'People', legal: 'Legal and tax', registration: 'Registration and accreditation', brand: 'Brand and region' };
   const SAVE_KEYS = ['v', 'addr', 'entity', 'gst', 'brand', 'custom', 'logo', 'nC', 'nA', 'regs', 'accs', 'confirmed'];
@@ -62,21 +63,28 @@
   PH.ORG_SCENARIOS = [
     { id: 'progress', label: 'In progress', hint: 'Three sections done. Legal and tax is open: the company number is missing.' },
     { id: 'fresh', label: 'Just started', hint: 'Nothing filled in yet. Identity is open, and every section shows its empty state.' },
+    { id: 'filled', label: 'All fields correct', hint: 'Every field filled in and valid. All sections are open so you can check each value.' },
     { id: 'complete', label: 'All sections complete', hint: 'Every section saved and collapsed to a summary. Continue goes to the next step.' },
     { id: 'errors', label: 'Validation errors', hint: 'Taken web address, incomplete PAN, wrong GST state, bad CIN, weak brand colour.' },
     { id: 'readonly', label: 'Submitted (read-only)', hint: 'Locked after submission, with an option to reopen.' }
   ];
-  PH.orgPreset = function (name, p) {
+  /* A new provider has no details until someone types them, so filled-in scenarios borrow its sample values */
+  PH.orgSource = (p, filled) => (p && p.isNew && filled && p.sample ? Object.assign({}, p, p.sample) : p);
+  PH.orgPreset = function (name, prov) {
+    const filled = name !== 'fresh';
+    const p = PH.orgSource(prov, filled);
     const all = { identity: true, people: true, legal: true, registration: true, brand: true };
     const s = {
-      base: PH.orgBase(p, name === 'fresh'), v: {}, addr: p.slug, checked: true, checking: false, checkErr: false,
+      base: PH.orgBase(p, !filled), filled, v: {}, addr: p.slug, checked: true, checking: false, checkErr: false,
       entity: p.entity || 'pvt', gst: 'reg', brand: 'blue', custom: '', hexDraft: null,
       inv1: 'notsent', inv2: 'expired', nC: 2, nA: 2, regs: true, accs: true, jci: 'due',
-      open: null, confirmed: {}, tried: {}, tries: {}, skipped: {},
+      open: null, shut: {}, confirmed: {}, tried: {}, tries: {}, skipped: {},
       ro: false, pinNote: 'filled', copied: false, logo: null, logoName: '', segHint: ''
     };
     if (name === 'progress') Object.assign(s, { confirmed: { identity: true, people: true, registration: true }, open: 'legal' });
     if (name === 'fresh') Object.assign(s, { addr: '', checked: false, nC: 0, nA: 0, regs: false, accs: false, inv2: 'notsent', pinNote: 'typing', open: 'identity' });
+    /* Every field valid: the CIN is filled in, invitations accepted, the JCI certificate current, and every section open to review */
+    if (name === 'filled') Object.assign(s, { v: { idno: p.cin }, inv1: 'accepted', inv2: 'accepted', jci: 'valid', confirmed: Object.assign({}, all), open: 'all' });
     if (name === 'complete' || name === 'readonly') Object.assign(s, { v: { idno: p.cin }, inv1: 'sent', inv2: 'accepted', confirmed: Object.assign({}, all) });
     if (name === 'readonly') s.ro = true;
     if (name === 'errors') {
@@ -125,14 +133,19 @@
   /* Open one section (closing the others) and bring it into view once the accordion settles */
   PH.scrollToSection = function (id, flash) {
     const org = PH.store.org;
-    const wasOpen = org.state.open === id;
-    org.state.open = id;
+    /* With every section open ("all"), only reopen this one if it was closed by hand; the rest stay open */
+    const all = org.state.open === 'all';
+    const shut = org.state.shut || {};
+    const wasOpen = all ? !shut[id] : org.state.open === id;
+    if (all) org.state.shut = Object.assign({}, shut, { [id]: false });
+    else org.state.open = id;
+    const isOpen = () => (org.state.open === 'all' ? !(org.state.shut || {})[id] : org.state.open === id);
     const go = () => {
       const el = document.getElementById(id);
       if (el) {
         el.scrollIntoView({ behavior: smooth(), block: 'start' });
         /* On a slow device the other section may still be closing: if the header ends up above the fold, bring it back */
-        setTimeout(() => { if (org.state.open === id && el.getBoundingClientRect().top < 0) el.scrollIntoView({ behavior: smooth(), block: 'start' }); }, 700);
+        setTimeout(() => { if (isOpen() && el.getBoundingClientRect().top < 0) el.scrollIntoView({ behavior: smooth(), block: 'start' }); }, 700);
       }
       if (flash) {
         org.flash = null;
@@ -157,8 +170,9 @@
     const st = this.state;
     const set = (o) => this.setState(o);
     const org = PH.store.org;
-    const p = org.provider;
+    const p = PH.orgSource(org.provider, st.filled);
     const D = st.base;
+    const isOpen = (k) => (st.open === 'all' ? !(st.shut || {})[k] : st.open === k);
     const v = Object.assign({}, D, st.v || {});
     const conf = st.confirmed || {};
     const show = (k) => !!(st.tried && st.tried[k]) || !!conf[k];
@@ -404,7 +418,7 @@
         PH.scrollToSection(req, true);
         return;
       }
-      set({ open: null });
+      set({ open: null, shut: {} });
       org.ready = true;
       setTimeout(() => { org.ready = false; }, 2600);
       PH.toast('All sections are done. Continue to Facilities when you’re ready.', 'success');
@@ -425,7 +439,8 @@
       const d = Object.assign({}, done, { [k]: true });
       set({ confirmed: Object.assign({}, conf, { [k]: true }) });
       const nk = nextAfter(k, d);
-      if (nk) PH.scrollToSection(nk);
+      /* From the last section, going back up to an unfinished one: flash it so the jump is clear */
+      if (nk) PH.scrollToSection(nk, k === LAST);
       else finish(d);
     };
     const skipBrand = () => {
@@ -449,20 +464,28 @@
       brand: cur.name + ' · ' + v.tz.split(' ')[0] + ' · ' + v.cur.split(' ')[0] + ' · ' + v.lang
     };
     const sec = {};
+    const stillToFill = REQUIRED.filter((x) => !done[x]);
     ORDER.forEach((k) => {
       const nk = nextAfter(k);
       const n = k === 'brand' ? errCount.brand : (show(k) ? errCount[k] : 0);
+      /* Only a section with another one after it says "continue". The last section, or one where everything else
+         is done, just saves: moving on to Facilities is the job of the bar at the bottom. */
+      const goesOn = k !== LAST && !!nk;
+      const hint = goesOn ? 'Next: ' + NAMES[nk]
+        : k !== LAST ? 'Every other section is complete'
+          : stillToFill.length === 1 ? 'Still to fill: ' + NAMES[stillToFill[0]]
+            : stillToFill.length ? stillToFill.length + ' required sections still to fill' : 'This is the last section';
       sec[k] = {
-        id: k, open: st.open === k, done: done[k], status: status(k),
-        toggle: () => set({ open: st.open === k ? null : k }),
-        showSum: st.open !== k && done[k], summary: SUM[k],
-        cta: nk ? 'Save and continue' : 'Save and finish',
-        hint: nk ? 'Next: ' + NAMES[nk] : 'This is the last section',
+        id: k, open: isOpen(k), done: done[k], status: status(k),
+        toggle: () => (st.open === 'all' ? set({ shut: Object.assign({}, st.shut, { [k]: !(st.shut || {})[k] }) }) : set({ open: st.open === k ? null : k })),
+        showSum: !isOpen(k) && done[k], summary: SUM[k],
+        cta: goesOn ? 'Save and continue' : 'Save', arrow: goesOn,
+        hint,
         errCount: n,
         errText: k === 'brand' ? 'Pick a colour that passes contrast, or skip for now.' : n === 1 ? '1 thing to fix before you continue' : n + ' things to fix before you continue',
         tryN: (st.tries || {})[k] || 0,
         save: saveSection(k),
-        skip: k === 'brand' ? skipBrand : null
+        skip: k === 'brand' && pending('brand') ? skipBrand : null
       };
     });
 
@@ -606,7 +629,7 @@
 </div>
 <div class="sec-acts">
 <button v-if="s.skip" type="button" class="b2" @click="s.skip">Skip for now</button>
-<button type="button" class="b1" :class="{shake: s.tryN && s.errCount}" :key="'b' + s.tryN" @click="s.save">{{ s.cta }}<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+<button type="button" class="b1" :class="{shake: s.tryN && s.errCount}" :key="'b' + s.tryN" @click="s.save">{{ s.cta }}<svg v-if="s.arrow" class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
 </div>
 </div>`
   };

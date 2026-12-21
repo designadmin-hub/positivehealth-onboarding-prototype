@@ -23,7 +23,7 @@ Click **Prototype controls** in the header, or press **P**, to open the panel. I
 | Screen | Scenarios |
 | --- | --- |
 | Onboarding list | Mixed progress · All on track · Loading · Couldn't load · No providers yet · Search finds nothing |
-| Organisation step | In progress · Just started · All sections complete · Validation errors · Submitted (read-only) |
+| Organisation step (KD Hospitals, or a new provider) | In progress · Just started · All fields correct (every section open) · All sections complete · Validation errors · Submitted (read-only) |
 
 Finer controls:
 
