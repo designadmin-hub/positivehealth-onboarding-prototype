@@ -9,6 +9,13 @@ A clickable prototype of two Platform Admin screens:
 
 All data is made up. "Today" is Wednesday 2 December 2026.
 
+## How the Organisation step works
+
+- The five sections are an accordion: one is open at a time, the rest collapse to a status and, once complete, a one-line summary.
+- Each section ends with **Save and continue**. It checks the section, shows what needs fixing next to each field, and opens the next section that still needs work. Brand and region is optional and can be skipped.
+- PAN is entered in three boxes (5 letters, 4 digits, 1 letter). Typing or pasting moves on to the next box. The GSTIN is built from parts: the state code follows the registered address, and the PAN part is filled in from the PAN above.
+- The brand colour has six presets that pass contrast, a colour picker and a hex field. A colour that fails gets a darker shade that passes, in one click.
+
 ## Prototype controls
 
 Click **Prototype controls** in the header, or press **P**, to open the panel. It changes the screen live.
@@ -27,7 +34,7 @@ Finer controls:
   - Entity type (changes which company number is asked for) and GST registration.
   - Registrations present or not, and the JCI certificate (valid, renewal due, expired).
   - Brand colour that passes or fails contrast, and autosave that works, hangs or fails.
-  - Expand or collapse all sections.
+  - Which section is open.
 - **Everywhere:** slow network, reduce motion, and highlight clickable areas.
 
 **Copy link to this state** copies a URL that opens the same screen and scenario, for example `#/onboarding/PRV-10048/organisation?s=errors`.
@@ -50,7 +57,7 @@ Vue 3 and the fonts load from a CDN, so you need an internet connection.
 - `js/store.js`: state, routing and scenarios.
 - `js/components.js`: shared bits (icons, count-up, segmented control, switch).
 - `js/list.js`: the onboarding list.
-- `js/org-template.js`: the Organisation step markup, generated from the design.
+- `js/org-template.js`: the Organisation step markup, written as a Vue template.
 - `js/org.js`: the Organisation step logic.
 - `js/controls.js`: the prototype controls panel.
 - `js/app.js`: the shell (sidebar, header, modal, toasts).

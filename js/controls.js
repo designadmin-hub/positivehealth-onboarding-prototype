@@ -75,9 +75,10 @@
 </section>
 <section class="pp-sec">
 <h3>Brand and saving</h3>
-<div class="pp-f">Brand colour<seg v-model="brand" label="Brand colour" :options="[{v: 'blue', l: 'Passes contrast'}, {v: 'custom', l: 'Fails contrast'}]"></seg></div>
+<div class="pp-f">Brand colour<seg v-model="brand" label="Brand colour" :options="[{v: 'pass', l: 'Passes contrast'}, {v: 'fail', l: 'Fails contrast'}]"></seg></div>
 <div class="pp-f">Autosave<seg v-model="saveMode" label="Autosave" :options="[{v: 'auto', l: 'Works'}, {v: 'saving', l: 'Stuck saving'}, {v: 'failed', l: 'Fails'}]"></seg></div>
-<div class="pp-row"><button type="button" class="pp-act" @click="expandAll(true)">Expand all sections</button><button type="button" class="pp-act" @click="expandAll(false)">Collapse all</button></div>
+<label class="pp-f">Open section<select class="sel" v-model="openSec"><option value="">None (all collapsed)</option><option value="identity">1 · Identity</option><option value="people">2 · People</option><option value="legal">3 · Legal and tax</option><option value="registration">4 · Registration and accreditation</option><option value="brand">5 · Brand and region</option></select></label>
+<p class="pp-note">One section is open at a time. Save and continue checks it and opens the next one.</p>
 </section>
 </template>
 
@@ -115,6 +116,22 @@
           Object.assign(O.state, map[val], { checking: false, checkErr: false });
         }
       });
+      const people = computed({
+        get: () => (st().nC || 0) > 0 && (st().nA || 0) > 0,
+        set(val) { Object.assign(O.state, val ? { nC: 2, nA: 2 } : { nC: 0, nA: 0 }); }
+      });
+      const regs = computed({
+        get: () => st().regs !== false,
+        set(val) { Object.assign(O.state, { regs: val, accs: val }); }
+      });
+      const brand = computed({
+        get: () => (PH.contrast(st().brand === 'custom' && st().custom ? st().custom : '#3743B5') >= 4.5 ? 'pass' : 'fail'),
+        set(val) { Object.assign(O.state, val === 'fail' ? { brand: 'custom', custom: '#E9A23B', hexDraft: null } : { brand: 'blue', hexDraft: null }); }
+      });
+      const openSec = computed({
+        get: () => st().open || '',
+        set(val) { if (val) PH.scrollToSection(val); else O.state.open = null; }
+      });
       const saveMode = computed({
         get: () => O.saveMode,
         set(val) { O.saveMode = val; O.save = val === 'auto' ? 'saved' : val; }
@@ -123,14 +140,13 @@
         S, P, L, O, isList,
         listScenarios: PH.LIST_SCENARIOS, orgScenarios: PH.ORG_SCENARIOS,
         web, saveMode,
-        people: field('people'), regs: field('regs'), inv1: field('inv1'), inv2: field('inv2'), entity: field('entity'), gst: field('gst'), jci: field('jci'), brand: field('brand'),
+        people, regs, inv1: field('inv1'), inv2: field('inv2'), entity: field('entity'), gst: field('gst'), jci: field('jci'), brand, openSec,
         admin1: computed(() => 'Invitation · ' + (O.provider ? O.provider.ppl.a[0][0] : '')),
         admin2: computed(() => 'Invitation · ' + (O.provider ? O.provider.ppl.a[1][0] : '')),
         invOpts: [{ v: 'notsent', l: 'Not sent' }, { v: 'sent', l: 'Sent, waiting' }, { v: 'expired', l: 'Expired' }, { v: 'accepted', l: 'Accepted' }],
         go: (h) => PH.go(h),
         setScenario: (id) => PH.setScenario(id),
         replay: () => PH.replayListLoad(),
-        expandAll: (open) => { O.state.closed = open ? {} : { id: true, ppl: true, leg: true, reg: true, br: true }; },
         copyLink: () => {
           try { navigator.clipboard.writeText(location.href); PH.toast('Link copied. It opens this screen and scenario.', 'success'); }
           catch (e) { PH.toast('Couldn’t copy. The link is in the address bar.', 'error'); }

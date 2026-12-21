@@ -7,7 +7,7 @@
     proto: { open: false, slow: false, reduce: reduceDefault, hotspots: false },
     ui: { menu: false, toasts: [], modal: null },
     list: { ready: false, scenario: 'default', role: 'admin', createFails: false, providers: [], status: 'loading', tab: 'all', q: '', lead: 'Anyone', sort: 'golive', filterOpen: false, exiting: null, retrying: false },
-    org: { scenario: 'progress', provider: null, state: {}, save: 'saved', savedAt: '09:12', saveMode: 'auto', checkResult: 'ok', flash: null }
+    org: { scenario: 'progress', provider: null, state: {}, save: 'saved', savedAt: '09:12', saveMode: 'auto', checkResult: 'ok', flash: null, ready: false }
   });
 
   /* Timers belong to the scenario that started them, so switching scenario cancels them. */
@@ -87,7 +87,7 @@
   PH.applyOrgScenario = function (name) {
     const O = PH.store.org;
     PH.bumpGen();
-    Object.assign(O, { scenario: name, save: 'saved', saveMode: 'auto', checkResult: 'ok', flash: null, savedAt: '09:12' });
+    Object.assign(O, { scenario: name, save: 'saved', saveMode: 'auto', checkResult: 'ok', flash: null, ready: false, savedAt: '09:12' });
     O.state = PH.orgPreset(name, O.provider);
   };
 
