@@ -132,8 +132,9 @@
   document.addEventListener('keydown', (e) => {
     const S = PH.store;
     if (e.key === 'Escape') {
-      if (e.target.tagName === 'OPTION' || e.target.closest('[popover]')) return;
+      if (e.target.tagName === 'OPTION' || e.target.closest('[popover]') || document.querySelector('[popover]:popover-open')) return;
       if (S.ui.modal && !S.ui.modal.busy) { S.ui.modal = null; return; }
+      if (S.route.name === 'org' && S.org.state.drawer) { const x = document.querySelector('.pd-h .pp-x'); if (x) x.click(); return; }
       if (S.ui.menu || S.list.filterOpen) { S.ui.menu = false; S.list.filterOpen = false; return; }
       if (S.proto.open) S.proto.open = false;
       return;

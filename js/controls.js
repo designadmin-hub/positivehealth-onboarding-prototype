@@ -58,9 +58,10 @@
 <h3>People</h3>
 <seg v-model="people" label="People" :options="[{v: true, l: 'Filled in'}, {v: false, l: 'Empty'}]"></seg>
 <template v-if="people">
-<label class="pp-f">{{ admin1 }}<select class="sel" v-model="inv1"><option v-for="o in invOpts" :key="o.v" :value="o.v">{{ o.l }}</option></select></label>
-<label class="pp-f">{{ admin2 }}<select class="sel" v-model="inv2"><option v-for="o in invOpts" :key="o.v" :value="o.v">{{ o.l }}</option></select></label>
+<label v-if="hasAdmin" class="pp-f">{{ admin1 }}<select class="sel" v-model="inv1"><option v-for="o in invOpts" :key="o.v" :value="o.v">{{ o.l }}</option></select></label>
+<label v-if="hasAdmin > 1" class="pp-f">{{ admin2 }}<select class="sel" v-model="inv2"><option v-for="o in invOpts" :key="o.v" :value="o.v">{{ o.l }}</option></select></label>
 </template>
+<label class="pp-f">Drawer<select class="sel" v-model="panel"><option value="">Closed</option><option value="c">Add contact</option><option value="a">Add administrator</option><option v-if="people" value="edit">Edit a contact</option></select></label>
 </section>
 <section class="pp-sec">
 <h3>Legal and tax</h3>
@@ -117,8 +118,8 @@
       });
       const source = () => PH.orgSource(O.provider, true);
       const people = computed({
-        get: () => !!st().ppl && !!st().ppl.c[0].f,
-        set(val) { const ppl = PH.orgPeople(source(), val); Object.assign(O.state, { ppl, pedit: PH.orgPeopleOpen(ppl, val), ptried: {} }); }
+        get: () => !!st().ppl && !!st().ppl.c.length,
+        set(val) { const ppl = PH.orgPeople(source(), val); Object.assign(O.state, { ppl, drawer: null }); }
       });
       const regs = computed({
         get: () => !!st().ce,
@@ -127,6 +128,20 @@
       const jci = computed({
         get: () => PH.expiry(((st().certs || {}).JCI || {}).until).k,
         set(val) { O.state.certs = Object.assign({}, O.state.certs, { JCI: Object.assign({ no: '' }, O.state.certs.JCI, { until: PH.JCI_DATES[val] }) }); }
+      });
+      const invField = (i) => computed({
+        get: () => { const a = st().ppl && st().ppl.a[i]; return (a && a.inv) || 'notsent'; },
+        set: (val) => { O.state.ppl = Object.assign({}, O.state.ppl, { a: O.state.ppl.a.map((x, j) => (j === i ? Object.assign({}, x, { inv: val }) : x)) }); }
+      });
+      /* The drawer for adding people, opened through the same buttons a person would use */
+      const panel = computed({
+        get: () => { const d = st().drawer; return !d ? '' : d.id ? 'edit' : d.list; },
+        set(val) {
+          O.state.drawer = null;
+          if (!val) return;
+          O.state.open = O.state.open === 'all' ? 'all' : 'people';
+          Vue.nextTick(() => { const el = document.querySelector(val === 'edit' ? '#people [data-edit]' : '#add-' + val); if (el) el.click(); });
+        }
       });
       const adminName = (i) => { const a = st().ppl && st().ppl.a[i]; return 'Invitation · ' + (a && a.f ? a.f + ' ' + a.l : i ? 'Second administrator' : 'Primary administrator'); };
       const brand = computed({
@@ -162,7 +177,7 @@
         scenarios, scenarioId, scenarioHint: computed(() => (scenarios.value.find((s) => s.id === scenarioId.value) || {}).hint),
         restart: () => PH.restartScenario(),
         web, saveMode,
-        people, regs, inv1: field('inv1'), inv2: field('inv2'), entity: field('entity'), gst: field('gst'), jci, hasJci: computed(() => (st().acc || []).indexOf('JCI') > -1), brand, openSec,
+        people, regs, inv1: invField(0), inv2: invField(1), hasAdmin: computed(() => (st().ppl ? st().ppl.a.length : 0)), panel, entity: field('entity'), gst: field('gst'), jci, hasJci: computed(() => (st().acc || []).indexOf('JCI') > -1), brand, openSec,
         admin1: computed(() => adminName(0)),
         admin2: computed(() => adminName(1)),
         invOpts: [{ v: 'notsent', l: 'Not sent' }, { v: 'sent', l: 'Sent, waiting' }, { v: 'expired', l: 'Expired' }, { v: 'accepted', l: 'Accepted' }],

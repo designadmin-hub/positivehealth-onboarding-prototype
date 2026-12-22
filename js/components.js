@@ -146,38 +146,53 @@
 </div>`
   };
 
-  /* One contact or administrator: name in three parts, role, email, phone and the primary star */
-  PH.PersonRow = {
-    props: { r: Object },
-    template: `<div class="prow" :id="'row-' + r.id" :class="{first: r.first}" role="group" :aria-label="r.label" @keydown.enter="r.onEnter">
-<div class="c-name"><span class="lb">Name</span>
+  /* The drawer for adding or changing one contact or administrator. d comes from PH.orgVals (V.drawer). */
+  PH.PersonDrawer = {
+    props: { d: Object },
+    components: { InfoTip: PH.InfoTip },
+    methods: {
+      /* Tab stays inside the drawer while it is open */
+      trap(e) {
+        const all = [...this.$el.querySelectorAll('button,input,select,[tabindex="0"]')].filter((x) => !x.disabled && x.offsetParent !== null);
+        if (!all.length) return;
+        const first = all[0], last = all[all.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    },
+    template: `<div class="pd-wrap" @keydown.tab="trap">
+<div class="pd-scrim" @mousedown="d.close" @wheel.prevent></div>
+<form class="pd" role="dialog" aria-modal="true" aria-labelledby="pd-t" novalidate @submit.prevent="d.save">
+<div class="pd-h"><h2 id="pd-t">{{ d.title }}</h2><button type="button" class="pp-x" aria-label="Close" @click="d.close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></div>
+<div class="pd-b">
+<div aria-live="polite"><p v-if="d.last" class="pd-ok" :key="d.n" data-fx><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" /></svg>{{ d.last }} added</p></div>
+<div>
 <div class="nm3">
-<input class="f" placeholder="First name" aria-label="First name" autocomplete="off" :class="{bad: r.badF}" :aria-invalid="r.badF ? 'true' : null" :disabled="r.locked" :value="r.f" @input="r.on.f" />
-<input class="f" placeholder="Middle name" aria-label="Middle name, optional" autocomplete="off" :disabled="r.locked" :value="r.m" @input="r.on.m" />
-<input class="f" placeholder="Last name" aria-label="Last name" autocomplete="off" :class="{bad: r.badL}" :aria-invalid="r.badL ? 'true' : null" :disabled="r.locked" :value="r.l" @input="r.on.l" />
+<div><label class="lb" for="pd-f">First name</label><input class="f" id="pd-f" autocomplete="off" :class="{bad: d.badF}" :aria-invalid="d.badF ? 'true' : null" :disabled="d.locked" :value="d.d.f" @input="d.on.f" /></div>
+<div><label class="lb" for="pd-m">Middle name</label><input class="f" id="pd-m" autocomplete="off" placeholder="Optional" :disabled="d.locked" :value="d.d.m" @input="d.on.m" /></div>
+<div><label class="lb" for="pd-l">Last name</label><input class="f" id="pd-l" autocomplete="off" :class="{bad: d.badL}" :aria-invalid="d.badL ? 'true' : null" :disabled="d.locked" :value="d.d.l" @input="d.on.l" /></div>
 </div>
-<div v-if="r.e.name" class="ferr" data-fx>{{ r.e.name }}</div></div>
-<div class="c-rp"><div class="c-role"><label class="lb" :for="r.id + '-role'">Role</label>
-<select class="f" :id="r.id + '-role'" :class="{ph: !r.role, bad: r.e.role}" :aria-invalid="r.e.role ? 'true' : null" :value="r.role" @change="r.on.role"><option value="" disabled>Select role</option><option v-for="o in r.roles" :key="o" :value="o">{{ o }}</option></select>
-<div v-if="r.e.role" class="ferr" data-fx>{{ r.e.role }}</div></div>
-<div class="c-phone"><label class="lb" :for="r.id + '-phone'">Phone</label>
-<input class="f" type="tel" :id="r.id + '-phone'" placeholder="+91 …" autocomplete="off" :class="{bad: r.e.phone}" :aria-invalid="r.e.phone ? 'true' : null" :disabled="r.locked" :value="r.phone" @input="r.on.phone" @change="r.tidyPhone" />
-<div v-if="r.e.phone" class="ferr" data-fx>{{ r.e.phone }}</div></div></div>
-<div class="c-em"><div class="c-email"><label class="lb" :for="r.id + '-email'">Email</label>
-<input class="f" type="email" :id="r.id + '-email'" placeholder="name@hospital.com" autocomplete="off" spellcheck="false" :title="r.email || null" :class="{bad: r.e.email}" :aria-invalid="r.e.email ? 'true' : null" :disabled="r.locked" :value="r.email" @input="r.on.email" />
-<div v-if="r.e.email" class="ferr" data-fx>{{ r.e.email }}</div></div>
-<div class="pact">
-<button v-if="r.remove" type="button" class="pib del" :aria-label="'Remove ' + r.label" title="Remove" @click="r.remove"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg></button>
-<button type="button" class="pib" :aria-pressed="r.primary ? 'true' : 'false'" :aria-label="r.starLabel" :title="r.starLabel" @click="r.star"><svg class="ic" :class="{'star-on': r.primary}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" /></svg></button>
-</div></div>
-<div v-if="r.showSave" class="prow-f" data-fx><button type="button" class="b2 sm" @click="r.saveRow">{{ r.saveLabel }}</button><button v-if="r.cancelRow" type="button" class="lnk" @click="r.cancelRow">Cancel</button></div>
+<div v-if="d.e.name" class="ferr" data-fx>{{ d.e.name }}</div>
+</div>
+<div><div class="lb-r"><label class="lb" for="pd-role">Role</label><info-tip v-if="d.admin" about="administrator roles" :parts="[['Organisation admin', 'Every facility'], ['Facility admin', 'Only the facilities they are given']]"></info-tip></div>
+<select class="f" id="pd-role" :class="{ph: !d.d.role, bad: d.e.role}" :aria-invalid="d.e.role ? 'true' : null" :value="d.d.role" @change="d.on.role"><option value="" disabled>Select role</option><option v-for="o in d.roles" :key="o" :value="o">{{ o }}</option></select>
+<div v-if="d.e.role" class="ferr" data-fx>{{ d.e.role }}</div></div>
+<div><label class="lb" for="pd-phone">Phone</label><input class="f" type="tel" id="pd-phone" placeholder="+91 …" autocomplete="off" :class="{bad: d.e.phone}" :aria-invalid="d.e.phone ? 'true' : null" :disabled="d.locked" :value="d.d.phone" @input="d.on.phone" @change="d.tidyPhone" />
+<div v-if="d.e.phone" class="ferr" data-fx>{{ d.e.phone }}</div></div>
+<div><label class="lb" for="pd-email">Email</label><input class="f" type="email" id="pd-email" placeholder="name@hospital.com" autocomplete="off" spellcheck="false" :class="{bad: d.e.email}" :aria-invalid="d.e.email ? 'true' : null" :disabled="d.locked" :value="d.d.email" @input="d.on.email" />
+<div v-if="d.e.email" class="ferr" data-fx>{{ d.e.email }}</div></div>
+<div class="pd-p"><label class="ck"><input type="checkbox" :checked="d.d.primary" :disabled="d.primaryFixed" @change="d.onPrimary" />Primary {{ d.what }}</label><info-tip :about="'the primary ' + d.what" :text="'There is always one primary ' + d.what + '. To change it, make someone else the primary.'"></info-tip></div>
+</div>
+<div v-if="d.ask" class="pd-foot" role="alert" key="ask" data-fx><b>Discard these details?</b><span class="pd-acts"><button type="button" class="b2" id="pd-keep" @click="d.keep">Keep editing</button><button type="button" class="b1 bad" @click="d.discard">Discard</button></span></div>
+<div v-else class="pd-foot" key="save"><button type="button" class="lnk" @click="d.close">Cancel</button><span class="pd-acts"><button v-if="d.saveMore" type="button" class="b2" @click="d.saveMore">Save and add another</button><button type="submit" class="b1">{{ d.isNew ? 'Save ' + d.what : 'Save changes' }}</button></span></div>
+</form>
 </div>`
   };
 
   /* A saved contact or administrator. The slot holds an administrator's access and invitation. */
   PH.PersonCard = {
     props: { r: Object },
-    template: `<div class="icard" :id="'row-' + r.id" role="group" :aria-label="r.label" data-fx>
+    template: `<div class="icard" :id="'row-' + r.id" role="group" :aria-label="r.label" :class="{bad: r.errs.length}" data-fx>
 <div class="ic-top"><span class="av" aria-hidden="true">{{ r.initials }}</span>
 <div class="ic-id"><b>{{ r.name }}</b><span>{{ r.role }}</span></div>
 <span v-if="r.primary" class="pl-key ic-prim"><svg class="ic star-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" /></svg>Primary</span>
@@ -187,6 +202,7 @@
 <button v-if="r.remove" type="button" class="pib del" :aria-label="'Remove ' + r.name" title="Remove" @click="r.remove"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" /></svg></button>
 </div></div>
 <div class="ic-ct"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg><span>{{ r.email }}</span></span><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" /></svg><span>{{ r.phone }}</span></span></div>
+<div v-if="r.errs.length" class="ic-err"><span><span v-for="x in r.errs" :key="x" class="ferr">{{ x }}</span></span><button v-if="!r.ro" type="button" class="lnk" data-err @click="r.fix">Fix</button></div>
 <slot></slot>
 </div>`
   };
@@ -235,6 +251,14 @@
       esc(e) { if (this.open) { e.stopPropagation(); this.hide(); } }
     },
     template: `<span class="inf" @mouseenter="show" @mouseleave="leave" @click.stop><span ref="btn" class="inf-b" role="button" tabindex="0" :aria-label="'About ' + about" :aria-describedby="id" @click="press" @focus="focus" @blur="hide" @keydown.enter.prevent.stop="press" @keydown.space.prevent.stop="press" @keydown.esc="esc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg></span><span ref="pop" popover="manual" class="inf-p" role="tooltip" :id="id">{{ text }}<span v-if="parts" class="inf-l" :class="{gap: text}"><span v-for="x in parts" :key="x[0]"><b>{{ x[0] }}</b><span>{{ x[1] }}</span></span></span></span></span>`
+  };
+
+  /* The whole number, put together from the boxes beside it. Copy shows once it is complete. */
+  PH.FullNo = {
+    props: { label: String, what: String, text: String, ok: Boolean },
+    components: { get CopyBtn() { return PH.CopyBtn; } },
+    template: `<div><div class="lb-r"><span class="lb">{{ label }}</span><copy-btn v-if="ok" :text="text" :what="what"></copy-btn></div>
+<div class="calc mono" :class="{ok}"><span>{{ text }}</span><svg v-if="ok" class="ic draw" viewBox="0 0 24 24" aria-label="Complete" role="img"><circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" /></svg></div></div>`
   };
 
   /* Copies a whole value, then says so. A span, so it still works when the form around it is read-only. */

@@ -68,8 +68,8 @@
       { max: 6, bad: NUM, cap: 'Registration no.', d: '6 digits', name: 'the registration number', hint: 'The registration number is 6 digits.', ph: '000000', flex: '4 1 0' }
     ],
     llpin: [
-      { max: 3, bad: AZ, cap: 'First part', d: '3 letters', name: 'the 3 letters', hint: 'An LLPIN starts with 3 letters.', ph: 'AAB', flex: '3 1 0' },
-      { max: 4, bad: NUM, cap: 'Second part', d: '4 digits', name: 'the 4 digits', hint: 'The last part is 4 digits.', ph: '0000', flex: '4 1 0' }
+      { max: 3, bad: AZ, cap: 'First part', d: '3 letters', name: 'the 3 letters', hint: 'An LLPIN starts with 3 letters.', ph: 'AAB', flex: '1 1 0' },
+      { max: 4, bad: NUM, cap: 'Second part', d: '4 digits', name: 'the 4 digits', hint: 'The last part is 4 digits.', ph: '0000', flex: '1 1 0' }
     ]
   };
   const ID_KIND = { pvt: 'cin', pub: 'cin', llp: 'llpin', trust: 'reg' };
@@ -89,15 +89,12 @@
     const w = name.replace(/^Dr\s+/, '').split(' ');
     return Object.assign(blankPerson(), { f: w[0], m: w.slice(1, -1).join(' '), l: w.length > 1 ? w[w.length - 1] : '', role, phone, email: w.join('.').toLowerCase() + '@' + domain });
   };
-  /* One contact and two administrator rows are always there to type into. pc and pa are the starred (primary) rows. */
-  PH.orgPeople = function (p, filled) {
-    const c = filled ? p.ppl.c.map((x) => makePerson(x[0], x[1], x[2], p.domain)) : [blankPerson()];
-    const a = filled ? p.ppl.a.map((x, i) => makePerson(x[0], ADMIN_ROLES[i], ['+91 97240 XXXXX', '+91 98790 XXXXX'][i], p.domain)) : [blankPerson(), blankPerson()];
-    return { c, a, pc: c[0].id, pa: a[0].id, same: false };
+  /* pc and pa are the starred (primary) people. An administrator's invitation status sits on their row. */
+  PH.orgPeople = function (p, filled, inv) {
+    const c = filled ? p.ppl.c.map((x) => makePerson(x[0], x[1], x[2], p.domain)) : [];
+    const a = filled ? p.ppl.a.map((x, i) => Object.assign(makePerson(x[0], ADMIN_ROLES[i], ['+91 97240 XXXXX', '+91 98790 XXXXX'][i], p.domain), { inv: (inv || ['notsent', 'expired'])[i] || 'notsent' })) : [];
+    return { c, a, pc: c.length ? c[0].id : null, pa: a.length ? a[0].id : null, same: false };
   };
-  /* Rows shown as fields. Everyone else shows as a card. */
-  PH.orgPeopleOpen = (ppl, filled) => (filled ? {} : { [ppl.c[0].id]: true, [ppl.a[0].id]: true, [ppl.a[1].id]: true });
-  const isBlank = (r) => !['f', 'm', 'l', 'role', 'email', 'phone'].some((k) => String(r[k] || '').trim());
   const fullName = (r) => [r.f, r.m, r.l].map((x) => String(x || '').trim()).filter(Boolean).join(' ');
   /* 10 digits after the country code. Sample numbers hide their last five digits with X. */
   const digits = (s) => {
@@ -110,7 +107,7 @@
     if (!f || !l) x.name = !f && !l ? 'Enter the first and last name.' : !f ? 'Enter the first name.' : 'Enter the last name.';
     if (!r.role) x.role = 'Choose a role.';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(r.email || '').trim())) x.email = r.email ? 'Enter a full email, like name@hospital.com.' : 'Enter an email.';
-    if (!phoneOk(r.phone)) x.phone = r.phone ? 'Enter all 10 digits.' : 'Enter a phone number.';
+    if (!phoneOk(r.phone)) x.phone = r.phone ? 'Enter all 10 digits of the phone number.' : 'Enter a phone number.';
     return x;
   };
 
@@ -128,7 +125,7 @@
   PH.ORG_SCENARIOS = [
     { id: 'progress', label: 'In progress', hint: 'Three sections done. Legal and tax is open: the company number is missing.' },
     { id: 'fresh', label: 'Just started', hint: 'Nothing filled in yet. Identity is open, and every section has empty fields to fill.' },
-    { id: 'identity', label: 'First section filled', hint: 'Identity is saved. People is open next, and the other sections are still empty.' },
+    { id: 'identity', label: 'First section filled', hint: 'Identity is saved. People is open next with nobody added, and the other sections are still empty.' },
     { id: 'filled', label: 'All fields correct', hint: 'Every field filled in and valid. All sections are open so you can check each value.' },
     { id: 'complete', label: 'All sections complete', hint: 'Every section saved and collapsed to a summary. Continue goes to the next step.' },
     { id: 'errors', label: 'Validation errors', hint: 'Taken web address, incomplete email and phone, bad PAN and CIN, wrong GST state, missing certificate number, weak brand colour.' },
@@ -146,11 +143,11 @@
     if (first) base.orgName = p.name;
     const entity = p.entity || 'pvt', kind = ID_KIND[entity];
     const id = (s) => (kind ? { [kind]: splitId(kind, s) } : {});
-    const ppl = PH.orgPeople(p, rest);
+    const ppl = PH.orgPeople(p, rest, name === 'filled' ? ['accepted', 'accepted'] : name === 'complete' || name === 'readonly' ? ['sent', 'accepted'] : null);
     const s = {
       base, filled, v: {}, addr: p.slug, checked: true, checking: false, checkErr: false,
       entity, idp: {}, gst: 'reg', brand: 'blue', custom: '', hexDraft: null,
-      inv1: 'notsent', inv2: rest ? 'expired' : 'notsent', ppl, pedit: PH.orgPeopleOpen(ppl, rest), ptried: {},
+      ppl, drawer: null,
       ce: rest ? p.ce : '', acc: rest ? ACC_TYPES.slice() : [], certs: rest ? PH.orgCerts('due') : {}, regForm: !rest, regQuiet: false, regSnap: null,
       open: null, shut: {}, confirmed: {}, tried: {}, tries: {}, skipped: {},
       ro: false, pinNote: rest ? 'filled' : 'typing', copied: false, logo: null, logoName: '', segHint: null
@@ -159,8 +156,8 @@
     if (name === 'fresh') Object.assign(s, { addr: '', checked: false, open: 'identity' });
     if (first) Object.assign(s, { confirmed: { identity: true }, open: 'people' });
     /* Every field valid: the CIN is filled in, invitations accepted, the JCI certificate current, and every section open to review */
-    if (name === 'filled') Object.assign(s, { idp: id(p.cin), inv1: 'accepted', inv2: 'accepted', certs: PH.orgCerts('valid'), confirmed: Object.assign({}, all), open: 'all' });
-    if (name === 'complete' || name === 'readonly') Object.assign(s, { idp: id(p.cin), inv1: 'sent', inv2: 'accepted', confirmed: Object.assign({}, all) });
+    if (name === 'filled') Object.assign(s, { idp: id(p.cin), certs: PH.orgCerts('valid'), confirmed: Object.assign({}, all), open: 'all' });
+    if (name === 'complete' || name === 'readonly') Object.assign(s, { idp: id(p.cin), confirmed: Object.assign({}, all) });
     if (name === 'readonly') s.ro = true;
     if (name === 'errors') {
       const wrong = codeFor(p.state) === '27' ? '24' : '27';
@@ -299,6 +296,8 @@
       PH.later(PH.delay(1100), () => {
         if (org.checkResult === 'error') set({ checking: false, checkErr: true, checked: false });
         else set({ checking: false, checked: true });
+        /* The button goes away once the address is reserved, so put the keyboard back in the field */
+        Vue.nextTick(() => { if (document.activeElement === document.body) { const el = document.getElementById('f-web'); if (el) el.focus({ preventScroll: true }); } });
       });
     };
     const sI = show('identity');
@@ -311,88 +310,124 @@
     const sP = show('people');
     const ppl = st.ppl;
     const setPpl = (o) => set({ ppl: Object.assign({}, ppl, o) });
-    const mainContact = ppl.c.find((r) => r.id === ppl.pc) || ppl.c[0];
-    const sendInv = (k, name) => () => {
-      set({ [k]: 'sending' });
-      PH.later(PH.delay(1000), () => { set({ [k]: 'sent' }); PH.toast('Invitation sent to ' + name + '.', 'success'); });
-    };
+    const mainContact = ppl.c.find((r) => r.id === ppl.pc) || null;
+    const FIELDS = ['f', 'm', 'l', 'role', 'email', 'phone'];
+    const borrowed = mainContact ? { f: mainContact.f, m: mainContact.m, l: mainContact.l, email: mainContact.email, phone: mainContact.phone } : {};
     /* The primary administrator can borrow the primary contact's details, so nobody is typed in twice */
-    const adminRows = ppl.a.map((r) => (ppl.same && r.id === ppl.pa ? Object.assign({}, r, { f: mainContact.f, m: mainContact.m, l: mainContact.l, email: mainContact.email, phone: mainContact.phone, locked: true }) : r));
-    let peopleErrs = 0, peopleShown = 0;
-    const pedit = st.pedit || {}, ptried = st.ptried || {};
-    const omit = (o, id) => { const x = Object.assign({}, o); delete x[id]; return x; };
-    const BLANK = { f: '', m: '', l: '', role: '', email: '', phone: '' };
+    const adminRows = ppl.a.map((r) => (ppl.same && r.id === ppl.pa ? Object.assign({}, r, borrowed, { locked: true }) : r));
     const tidy = (r) => { const d = digits(r.phone); return phoneOk(r.phone) ? Object.assign({}, r, { phone: '+91 ' + d.slice(0, 5) + ' ' + d.slice(5) }) : r; };
-    const inRow = (id, sel) => Vue.nextTick(() => { const box = document.getElementById('row-' + id); const el = box && box.querySelector(sel); if (el) el.focus(); });
-    const personRow = (list, r, i) => {
-      const admin = list === 'a', what = admin ? 'administrator' : 'contact', prim = admin ? 'pa' : 'pc';
-      const primary = r.id === ppl[prim], name = fullName(r), blank = isBlank(r);
-      /* Only the starred row is required. Another row counts once something is typed in it. */
-      const er = primary || !blank ? personErrors(r) : {};
-      if (admin && !er.email && !blank && adminRows.some((x, j) => j < i && x.email && x.email.trim().toLowerCase() === r.email.trim().toLowerCase())) er.email = 'Already used for the other administrator.';
-      const n = Object.keys(er).length, how = pedit[r.id];
-      const loud = !!ptried[r.id] || (sP && how !== 'new');
+    const focusIn = (sel) => Vue.nextTick(() => { const el = document.querySelector(sel); if (el) el.focus({ preventScroll: true }); });
+    const checkPerson = (list, r) => {
+      const er = personErrors(r);
+      if (list === 'a' && !er.email && adminRows.some((x) => x.id !== r.id && trim(x.email).toLowerCase() === trim(r.email).toLowerCase())) er.email = 'Already used for another administrator.';
+      return er;
+    };
+    /* A new primary. If the old primary administrator was borrowing the contact's details, those details stay with them. */
+    const withPrimary = (o, list, id) => {
+      const next = Object.assign({}, o, { [list === 'a' ? 'pa' : 'pc']: id });
+      if (list === 'a' && o.same && id !== o.pa) Object.assign(next, { same: false, a: o.a.map((r) => (r.id === o.pa ? Object.assign({}, r, borrowed, { auto: false }) : r)) });
+      return next;
+    };
+    const setInv = (id, inv) => set({ ppl: Object.assign({}, st.ppl, { a: st.ppl.a.map((x) => (x.id === id ? Object.assign({}, x, { inv }) : x)) }) });
+    let peopleErrs = 0, peopleShown = 0;
+    const personCard = (list, r, i) => {
+      const admin = list === 'a', what = admin ? 'administrator' : 'contact';
+      const primary = r.id === ppl[admin ? 'pa' : 'pc'], name = fullName(r);
+      const er = personErrors(r);
+      if (admin && !er.email && adminRows.some((x, j) => j < i && trim(x.email).toLowerCase() === trim(r.email).toLowerCase())) er.email = 'Already used for another administrator.';
+      const n = Object.keys(er).length;
       peopleErrs += n;
-      if (loud) peopleShown += n;
-      const put = (k, val) => {
-        const o = { ppl: Object.assign({}, ppl, { [list]: ppl[list].map((x) => (x.id === r.id ? Object.assign({}, x, { [k]: val }) : x)) }) };
-        /* Once someone types in a row it stays open until they save it */
-        if (!how) o.pedit = Object.assign({}, pedit, { [r.id]: true });
-        set(o);
-      };
-      const on = {};
-      ['f', 'm', 'l', 'role', 'email', 'phone'].forEach((k) => { on[k] = (ev) => put(k, ev.target.value); });
-      const inv = 'inv' + (i + 1);
-      const saveRow = () => {
-        if (n || blank) {
-          set({ ptried: Object.assign({}, ptried, { [r.id]: true }), pedit: Object.assign({}, pedit, { [r.id]: how || true }) });
-          inRow(r.id, blank ? 'input' : '[aria-invalid="true"]');
-          return;
-        }
-        set({ ppl: Object.assign({}, ppl, { [list]: ppl[list].map((x) => (x.id === r.id ? tidy(x) : x)) }), pedit: omit(pedit, r.id), ptried: omit(ptried, r.id) });
-        inRow(r.id, '[data-edit]');
-      };
-      /* Cancel puts back what was there: the old details, no row at all, or an empty administrator slot */
-      const cancelRow = () => {
-        const back = typeof how === 'object' ? how : null;
-        const rows = back ? ppl[list].map((x) => (x.id === r.id ? back : x)) : admin ? ppl.a.map((x) => (x.id === r.id ? Object.assign({}, x, BLANK) : x)) : ppl.c.filter((x) => x.id !== r.id);
-        set({ ppl: Object.assign({}, ppl, { [list]: rows }), pedit: omit(pedit, r.id), ptried: omit(ptried, r.id) });
-        if (back) inRow(r.id, '[data-edit]');
-      };
-      const canCancel = typeof how === 'object' || how === 'new' || (how === true && !primary && !blank);
-      const removeRow = () => {
-        const before = { ppl, pedit, inv1: st.inv1, inv2: st.inv2 };
-        const rows = admin ? ppl.a.map((x) => (x.id === r.id ? Object.assign({}, x, BLANK) : x)) : ppl.c.filter((x) => x.id !== r.id);
-        set(Object.assign({ ppl: Object.assign({}, ppl, { [list]: rows }), pedit: omit(pedit, r.id) }, admin ? { [inv]: 'notsent' } : {}));
-        PH.toast((name || 'The empty ' + what) + ' removed.', 'info', { label: 'Undo', run: () => set(before) });
-      };
+      if (sP) peopleShown += n;
       return Object.assign({}, r, {
-        on, primary, admin, name, label: name || (primary ? 'Primary ' : 'Other ') + what, ready: !blank && !n,
-        /* fields while someone is being added or changed, a card once the details are complete, a button for an empty optional slot */
-        view: st.ro ? (blank ? 'none' : 'card') : how || n || (blank && (primary || !admin)) ? 'form' : blank ? 'slot' : 'card',
+        primary, admin, name, label: name || what,
         initials: (trim(r.f).charAt(0) + trim(r.l).charAt(0)).toUpperCase(), ro: !!st.ro,
-        roles: admin ? ADMIN_ROLES : (r.role && CONTACT_ROLES.indexOf(r.role) < 0 ? [r.role].concat(CONTACT_ROLES) : CONTACT_ROLES),
-        e: loud ? er : {}, badF: loud && !!er.name && !trim(r.f), badL: loud && !!er.name && !trim(r.l),
-        star: () => { if (!primary) setPpl({ [prim]: r.id }); },
-        starLabel: primary ? 'Primary ' + what : 'Make ' + (name || 'this person') + ' the primary ' + what,
-        remove: !primary && !st.ro && !(how && canCancel) && (!admin || !blank) ? removeRow : null,
-        showSave: !!how && (!blank || how === 'new'), saveLabel: typeof how === 'object' ? 'Save changes' : 'Save ' + what, saveRow, cancelRow: canCancel ? cancelRow : null,
-        edit: () => { set({ pedit: Object.assign({}, pedit, { [r.id]: ppl[list].find((x) => x.id === r.id) }) }); inRow(r.id, r.locked ? 'select' : 'input'); },
-        fill: () => { set({ pedit: Object.assign({}, pedit, { [r.id]: 'new' }) }); inRow(r.id, 'input'); },
-        onEnter: (ev) => { if (ev.target.tagName === 'INPUT' && !blank) { ev.preventDefault(); saveRow(); } },
-        tidyPhone: () => { if (phoneOk(r.phone)) put('phone', tidy(r).phone); },
-        inv: st[inv] || 'notsent', send: sendInv(inv, name), same: !!r.locked,
+        errs: sP ? Object.keys(er).map((k) => er[k]) : [],
+        star: () => set({ ppl: withPrimary(ppl, list, r.id) }),
+        starLabel: 'Make ' + name + ' the primary ' + what,
+        remove: primary || st.ro ? null : () => {
+          const before = ppl;
+          setPpl({ [list]: ppl[list].filter((x) => x.id !== r.id) });
+          PH.toast(name + ' removed.', 'info', { label: 'Undo', run: () => set({ ppl: before }) });
+        },
+        edit: () => openDrawer(list, r.id, false),
+        fix: () => openDrawer(list, r.id, true),
+        inv: r.inv || 'notsent', same: !!r.locked,
+        send: () => { setInv(r.id, 'sending'); PH.later(PH.delay(1000), () => { setInv(r.id, 'sent'); PH.toast('Invitation sent to ' + name + '.', 'success'); }); },
         access: r.role === ADMIN_ROLES[1] ? fac.slice(0, 2).join(' and ') : 'all facilities'
       });
     };
-    /* The first row of fields after a card (or at the top) carries the column labels */
-    const headed = (rows) => rows.map((r, i) => Object.assign(r, { first: r.view === 'form' && (i === 0 || rows[i - 1].view !== 'form') }));
-    const contacts = headed(ppl.c.map((r, i) => personRow('c', r, i)));
-    const admins = headed(adminRows.map((r, i) => personRow('a', r, i)));
-    const addContact = () => {
-      const row = blankPerson();
-      set({ ppl: Object.assign({}, ppl, { c: ppl.c.concat([row]) }), pedit: Object.assign({}, pedit, { [row.id]: 'new' }) });
-      inRow(row.id, 'input');
+    const contacts = ppl.c.map((r, i) => personCard('c', r, i));
+    const admins = adminRows.map((r, i) => personCard('a', r, i));
+    [['contact', contacts, 'Add at least one contact.'], ['admin', admins, 'Add at least one administrator.']].forEach(([k, rows, msg]) => {
+      e[k] = '';
+      if (rows.length) return;
+      peopleErrs++;
+      if (sP) { peopleShown++; e[k] = msg; }
+    });
+
+    /* Adding and changing people happens in a drawer on the right. The page behind keeps its place. */
+    const newDraft = (list, last) => {
+      const d = { f: '', m: '', l: '', role: '', email: '', phone: '', primary: !ppl[list].length && !last };
+      return { list, id: null, d, start: JSON.stringify(d), tried: false, ask: false, last: last || '', n: (st.drawer ? st.drawer.n : 0) + 1 };
+    };
+    const openDrawer = (list, id, tried) => {
+      if (st.ro) return;
+      if (!id) { set({ drawer: newDraft(list) }); focusIn('#pd-f'); return; }
+      const r = (list === 'a' ? adminRows : ppl.c).find((x) => x.id === id);
+      const d = { primary: id === ppl[list === 'a' ? 'pa' : 'pc'] };
+      FIELDS.forEach((k) => { d[k] = r[k] || ''; });
+      set({ drawer: { list, id, d, start: JSON.stringify(d), tried: !!tried, ask: false, last: '', n: 1, locked: !!r.locked } });
+      focusIn(tried ? '.pd [aria-invalid="true"]' : r.locked ? '#pd-role' : '#pd-f');
+    };
+    const dw = st.drawer;
+    let drawer = null;
+    if (dw) {
+      const admin = dw.list === 'a', what = admin ? 'administrator' : 'contact', d = dw.d;
+      const put = (o) => set({ drawer: Object.assign({}, st.drawer, o) });
+      const val = (k, x) => put({ d: Object.assign({}, st.drawer.d, { [k]: x }), ask: false });
+      const er = checkPerson(dw.list, Object.assign({ id: dw.id }, d));
+      const back = () => (dw.id ? '#row-' + dw.id + ' [data-edit]' : '#add-' + dw.list);
+      const close = () => { const to = back(); set({ drawer: null }); focusIn(to); };
+      const save = (more) => {
+        if (Object.keys(er).length) { put({ tried: true, ask: false }); focusIn('.pd [aria-invalid="true"]'); return; }
+        const old = dw.id ? ppl[dw.list].find((x) => x.id === dw.id) : null;
+        let row = Object.assign({}, old || blankPerson(), admin && !old ? { inv: 'notsent' } : {});
+        /* Borrowed details stay with the contact, so only the role is kept here */
+        FIELDS.forEach((k) => { if (!dw.locked || k === 'role') row[k] = trim(d[k]); });
+        row = tidy(row);
+        /* An invitation goes to an email, so a new email needs a new one */
+        if (admin && old && !dw.locked && old.email !== row.email) row.inv = 'notsent';
+        let next = Object.assign({}, ppl, { [dw.list]: old ? ppl[dw.list].map((x) => (x.id === row.id ? row : x)) : ppl[dw.list].concat([row]) });
+        if (d.primary && ppl[admin ? 'pa' : 'pc'] !== row.id) next = withPrimary(next, dw.list, row.id);
+        set({ ppl: next, drawer: more ? newDraft(dw.list, fullName(row)) : null });
+        focusIn(more ? '#pd-f' : '#row-' + row.id + ' [data-edit]');
+      };
+      drawer = {
+        list: dw.list, n: dw.n, admin, what, d, locked: !!dw.locked, isNew: !dw.id, last: dw.last, ask: dw.ask,
+        title: dw.id ? 'Edit ' + (fullName(d) || what) : 'Add ' + what,
+        roles: admin ? ADMIN_ROLES : (d.role && CONTACT_ROLES.indexOf(d.role) < 0 ? [d.role].concat(CONTACT_ROLES) : CONTACT_ROLES),
+        e: dw.tried ? er : {}, badF: dw.tried && !!er.name && !trim(d.f), badL: dw.tried && !!er.name && !trim(d.l),
+        on: FIELDS.reduce((o, k) => Object.assign(o, { [k]: (ev) => val(k, ev.target.value) }), {}),
+        tidyPhone: () => { if (phoneOk(st.drawer && st.drawer.d.phone)) val('phone', tidy({ phone: st.drawer.d.phone }).phone); },
+        onPrimary: (ev) => val('primary', ev.target.checked),
+        /* There is always one primary, so the first person is it, and it moves by choosing someone else */
+        primaryFixed: dw.id ? dw.id === ppl[admin ? 'pa' : 'pc'] : !ppl[dw.list].length,
+        save: () => save(false), saveMore: dw.id ? null : () => save(true),
+        close: () => (JSON.stringify(d) !== dw.start ? (put({ ask: true }), focusIn('#pd-keep')) : close()),
+        keep: () => { put({ ask: false }); focusIn('#pd-f'); }, discard: close
+      };
+    }
+    /* Ticking "same as the primary contact" with no administrator yet adds one, and unticking takes that one away again */
+    const onSame = (ev) => {
+      if (ev.target.checked) {
+        if (ppl.pa) { setPpl({ same: true }); return; }
+        const row = Object.assign(blankPerson(), { role: ADMIN_ROLES[0], inv: 'notsent', auto: true });
+        setPpl({ same: true, a: [row], pa: row.id });
+        return;
+      }
+      const cur = ppl.a.find((r) => r.id === ppl.pa);
+      const a = cur && cur.auto ? ppl.a.filter((r) => r !== cur) : ppl.a;
+      setPpl({ same: false, a, pa: a === ppl.a ? ppl.pa : (a[0] || {}).id || null });
     };
 
     /* ---------- Legal and tax ---------- */
@@ -409,6 +444,8 @@
     const idSpec = ID_PARTS[E[0]] || null;
     const idVals = !showId ? [] : (st.idp && st.idp[E[0]]) || (idSpec ? idSpec.map(() => '') : ['']);
     const idText = E[0] === 'llpin' ? (idVals[0] || idVals[1] ? idVals.join('-') : '') : idVals.join('');
+    /* The whole number as it builds up, with a gap for each character still missing */
+    const idFull = idSpec ? idSpec.map((x, i) => (idVals[i] || '').padEnd(x.max, '_')).join(E[0] === 'llpin' ? '-' : '') : '';
     const idEmpty = showId && !idVals.some((x) => trim(x));
     const idGaps = idSpec ? idSpec.filter((x, i) => idVals[i].length < x.max) : [];
     const idOk = showId && !idEmpty && !idGaps.length;
@@ -418,6 +455,7 @@
 
     /* PAN in three boxes: 5 letters, 4 digits, 1 letter */
     const pan = (v.panA || '') + (v.panB || '') + (v.panC || '');
+    const panFull = (v.panA || '').padEnd(5, '_') + (v.panB || '').padEnd(4, '_') + (v.panC || '_');
     const panOk = /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan);
     const focusEl = (id, end) => { const el = document.getElementById(id); if (el) { el.focus(); if (end && el.setSelectionRange) { const n = el.value.length; el.setSelectionRange(n, n); } else if (el.select) el.select(); } };
     const segMsg = (g, msg, ms) => { set({ segHint: msg ? { g, t: msg } : null }); clearTimeout(hintTimer); if (msg) hintTimer = setTimeout(() => set({ segHint: null }), ms || 2400); };
@@ -510,44 +548,32 @@
     const sR = show('registration');
     const acc = st.acc || [];
     const certs = st.certs || {};
-    const noAcc = acc[0] === 'None';
     const held = ACC_TYPES.filter((x) => acc.indexOf(x) > -1);
-    const draft = certs.draft || {};
     let regErrs = 0, regShown = 0;
     const need = (bad, msg) => { if (!bad) return ''; regErrs++; if (!sR || st.regQuiet) return ''; regShown++; return msg; };
     /* Typing keeps the fields open until they are saved */
     const setReg = (o) => set(Object.assign(st.regForm ? {} : { regForm: true }, o));
     e.ce = need(!trim(st.ce), 'Enter the registration number.');
-    e.acc = need(!noAcc && !held.length && !!(trim(draft.no) || draft.until), 'Choose NABH or JCI for this certificate.');
-    /* One line per certificate held. Before a type is chosen, a single line is ready to type into. */
-    const certRows = (held.length ? held : ['draft']).map((k) => {
-      const c = certs[k] || {}, real = k !== 'draft', x = PH.expiry(c.until);
+    /* One row per certificate held */
+    const certRows = held.map((k) => {
+      const c = certs[k] || {}, x = PH.expiry(c.until);
       const put = (o) => setReg({ certs: Object.assign({}, certs, { [k]: Object.assign({ no: '', until: '' }, c, o) }) });
       return {
-        k, id: 'f-cert-' + k, off: noAcc, no: noAcc ? '' : c.no || '', until: noAcc ? '' : c.until || '',
-        noLabel: held.length > 1 ? k + ' certificate number' : 'Certificate number', untilLabel: held.length > 1 ? k + ' valid until' : 'Valid until',
-        noPh: noAcc ? 'Not needed' : k === 'JCI' ? 'JCI-2021-0884' : 'NABH H-2019-0457', untilPh: noAcc ? 'Not needed' : 'Pick a date',
-        eNo: need(real && !trim(c.no), 'Enter the certificate number.'), eUntil: need(real && !c.until, 'Pick the expiry date.'),
-        note: noAcc ? '' : x.t, noteColor: x.k === 'expired' ? '#B42318' : '#8A5A00',
+        k, id: 'f-cert-' + k, no: c.no || '', until: c.until || '', noPh: k === 'JCI' ? 'JCI-2021-0884' : 'NABH H-2019-0457',
+        eNo: need(!trim(c.no), 'Enter the certificate number.'), eUntil: need(!c.until, 'Pick the expiry date.'),
+        note: x.t, noteColor: x.k === 'expired' ? '#B42318' : '#8A5A00',
         onNo: (ev) => put({ no: ev.target.value }), onUntil: (s) => put({ until: s })
       };
     });
-    const accOpts = ['None'].concat(ACC_TYPES).map((x) => ({
-      v: x, on: acc.indexOf(x) > -1,
-      pick: () => {
-        const had = acc.indexOf(x) > -1;
-        if (x === 'None') { setReg({ acc: had ? [] : ['None'] }); return; }
-        const next = { acc: had ? held.filter((y) => y !== x) : held.concat([x]) };
-        /* Details typed before choosing a type belong to the first one chosen */
-        if (!had && !held.length && (draft.no || draft.until) && !certs[x]) next.certs = Object.assign({}, certs, { [x]: draft, draft: null });
-        setReg(next);
-      }
+    const accOpts = ACC_TYPES.map((x) => ({
+      v: x, on: held.indexOf(x) > -1,
+      pick: () => setReg({ acc: held.indexOf(x) > -1 ? held.filter((y) => y !== x) : ACC_TYPES.filter((y) => y === x || held.indexOf(y) > -1) })
     }));
 
-    /* Cards once the details are saved: the registration, then one for each accreditation held */
+    /* One summary box once the details are saved: the registration, then a row for each accreditation held */
     const regOpen = !st.ro && (!!st.regForm || regErrs > 0);
-    const focusReg = (id) => Vue.nextTick(() => focusEl(id, true));
-    const openReg = (id, more) => { set(Object.assign({ regForm: true, regQuiet: true, regSnap: { ce: st.ce, acc, certs } }, more || {})); focusReg(id); };
+    const editReg = () => { set({ regForm: true, regQuiet: true, regSnap: { ce: st.ce, acc, certs } }); Vue.nextTick(() => focusEl('f-ce', true)); };
+    const cancelReg = st.regSnap ? () => { set(Object.assign({ regForm: false, regQuiet: false, regSnap: null }, st.regSnap)); focusIn('#registration [data-edit]'); } : null;
     const saveReg = () => {
       if (regErrs) {
         set({ tried: Object.assign({}, st.tried, { registration: true }), regQuiet: false, regForm: true });
@@ -555,24 +581,15 @@
         return;
       }
       set({ regForm: false, regQuiet: false, regSnap: null });
-      Vue.nextTick(() => { const el = document.querySelector('#registration [data-edit]'); if (el) el.focus(); });
+      focusIn('#registration [data-edit]');
     };
     const ABOUT = { NABH: 'India’s national accreditation', JCI: 'Joint Commission International' };
-    const regCards = [{ k: 'ce', title: 'CE registration', sub: 'Clinical Establishments Act', rows: [{ l: 'Registration number', t: st.ce, mono: true }], edit: () => openReg('f-ce'), remove: null }]
+    const regRows = [{ k: 'ce', title: 'CE registration', sub: 'Clinical Establishments Act', rows: [{ l: 'Registration number', t: st.ce, mono: true }] }]
       .concat(held.map((k) => {
         const c = certs[k] || {}, x = PH.expiry(c.until);
-        return {
-          k, title: k, sub: ABOUT[k],
-          rows: [{ l: 'Certificate number', t: c.no, mono: true }, { l: 'Valid until', t: c.until ? PH.fmtDay(c.until) : '', note: x.t, color: x.k === 'expired' ? '#B42318' : '#8A5A00' }],
-          edit: () => openReg('f-cert-' + k),
-          remove: () => { const before = { acc, certs }; set({ acc: held.filter((y) => y !== k), certs: omit(certs, k) }); PH.toast(k + ' accreditation removed.', 'info', { label: 'Undo', run: () => set(before) }); }
-        };
-      }));
-    const missing = ACC_TYPES.filter((x) => held.indexOf(x) < 0);
-    const regAdd = st.ro || !missing.length ? null : {
-      label: held.length ? 'Add ' + missing[0] + ' accreditation' : noAcc ? 'No accreditation' : 'Add an accreditation', note: held.length ? 'Optional' : noAcc ? 'Add NABH or JCI if that changes' : 'NABH or JCI, if the provider holds one',
-      go: () => (held.length ? openReg('f-cert-' + missing[0], { acc: ACC_TYPES.slice() }) : openReg('acc-NABH', { acc: [] }))
-    };
+        return { k, title: k, sub: ABOUT[k], rows: [{ l: 'Certificate number', t: c.no, mono: true }, { l: 'Valid until', t: c.until ? PH.fmtDay(c.until) : '', note: x.t, color: x.k === 'expired' ? '#B42318' : '#8A5A00' }] };
+      }))
+      .concat(held.length ? [] : [{ k: 'none', title: 'No accreditation', sub: 'NABH and JCI not held', rows: [] }]);
 
     /* ---------- Brand ---------- */
     const customHex = isHex(st.custom) ? st.custom.toUpperCase() : '';
@@ -644,11 +661,9 @@
       if (!valid[k]) {
         const tries = Object.assign({}, st.tries);
         tries[k] = (tries[k] || 0) + 1;
-        const loudRows = {};
-        if (k === 'people') ppl.c.concat(ppl.a).forEach((r) => { loudRows[r.id] = true; });
-        set(Object.assign({ tried: Object.assign({}, st.tried, { [k]: true }), tries }, k === 'people' ? { ptried: loudRows } : k === 'registration' ? { regQuiet: false } : {}));
+        set(Object.assign({ tried: Object.assign({}, st.tried, { [k]: true }), tries }, k === 'registration' ? { regQuiet: false } : {}));
         Vue.nextTick(() => {
-          const el = document.querySelector('#' + k + ' [aria-invalid="true"], #' + k + ' .ferr');
+          const el = document.querySelector('#' + k + ' [aria-invalid="true"], #' + k + ' [data-err], #' + k + ' .ferr');
           if (!el) return;
           el.scrollIntoView({ behavior: smooth(), block: 'center' });
           if (/^(INPUT|SELECT|BUTTON)$/.test(el.tagName)) el.focus({ preventScroll: true });
@@ -657,8 +672,7 @@
       }
       const d = Object.assign({}, done, { [k]: true });
       set(Object.assign({ confirmed: Object.assign({}, conf, { [k]: true }) },
-        k === 'people' ? { pedit: {}, ptried: {}, ppl: Object.assign({}, ppl, { c: ppl.c.filter((r) => r.id === ppl.pc || !isBlank(r)).map(tidy), a: ppl.a.map(tidy) }) }
-          : k === 'registration' ? { regForm: false, regQuiet: false, regSnap: null } : {}));
+        k === 'registration' ? { regForm: false, regQuiet: false, regSnap: null } : {}));
       const nk = nextAfter(k, d);
       /* From the last section, going back up to an unfinished one: flash it so the jump is clear */
       if (nk) PH.scrollToSection(nk, k === LAST);
@@ -679,7 +693,7 @@
     };
     const SUM = {
       identity: title + ' · ' + loginHost,
-      people: fullName(mainContact) + ' · ' + plural(ppl.c.filter((r) => !isBlank(r)).length, 'contact') + ' · ' + plural(adminRows.filter((r) => !isBlank(r)).length, 'administrator'),
+      people: (mainContact ? fullName(mainContact) : '') + ' · ' + plural(ppl.c.length, 'contact') + ' · ' + plural(ppl.a.length, 'administrator'),
       legal: ENTITY_LABEL[entity] + ' · PAN ' + pan + (gst === 'reg' ? ' · GSTIN ' + gstin : gst === 'none' ? ' · Not registered for GST' : ' · GST applied for'),
       registration: 'Registration ' + st.ce + ' · ' + (held.length ? held.join(' and ') : 'No accreditation'),
       brand: cur.name + ' · ' + v.tz.split(' ')[0] + ' · ' + v.cur.split(' ')[0] + ' · ' + v.lang
@@ -697,17 +711,19 @@
         : k !== LAST ? 'Every other section is complete.'
           : stillToFill.length === 1 ? 'Still to fill: ' + NAMES[stillToFill[0]] + '.'
             : stillToFill.length ? stillToFill.length + ' required sections still to fill.' : 'This is the last section.';
+      /* Changing saved accreditation details: the section's own buttons save or cancel the change */
+      const editing = k === 'registration' && !!cancelReg;
       const foot = (skip ? 'If you skip this, PositiveHealth defaults are used: Clinical Blue, Asia/Kolkata, INR and English. You can change them before go-live. ' : '') + hint;
       sec[k] = {
         id: k, open: isOpen(k), done: done[k], status: status(k),
         toggle: () => (st.open === 'all' ? set({ shut: Object.assign({}, st.shut, { [k]: !(st.shut || {})[k] }) }) : set({ open: st.open === k ? null : k })),
         showSum: !isOpen(k) && done[k], summary: SUM[k],
-        cta: goesOn ? 'Save and continue' : 'Save', arrow: goesOn,
-        hint: foot,
+        cta: editing ? 'Save changes' : goesOn ? 'Save and continue' : 'Save', arrow: goesOn && !editing,
+        hint: editing ? '' : foot, cancel: editing ? cancelReg : null,
         errCount: n,
         errText: k === 'brand' ? 'Pick a colour that passes contrast, or skip for now.' : n === 1 ? '1 thing to fix before you continue' : n + ' things to fix before you continue',
         tryN: (st.tries || {})[k] || 0,
-        save: saveSection(k),
+        save: editing ? saveReg : saveSection(k),
         skip
       };
     });
@@ -730,22 +746,20 @@
       webBad: (!fmtOk && fmt !== 'empty') || showTaken || (checkErr && !checking) || !!e.web,
       sugg: suggest(v.orgName, p).map((x) => ({ s: x, pick: () => set({ addr: x, checked: false, checkErr: false }) })),
       loginHost,
-      contacts, admins, addContact, sameAsContact: ppl.same, onSame: (ev) => setPpl({ same: ev.target.checked }),
+      contacts, admins, addContact: () => openDrawer('c'), addAdmin: () => openDrawer('a'), drawer, sameAsContact: ppl.same, canSame: !!mainContact, onSame,
       entity, onEntity: (ev) => set({ entity: ev.target.value }),
       showId, noId: !showId, idLabel: E[1], idHint: E[2], idPh: E[3], idNeed: E[4],
       idEmpty, idOk, idText, idBoxes, idPaste, idOne: idSpec ? '' : idVals[0], onIdOne: (ev) => putId([ev.target.value.toUpperCase()]), idShort: E[5],
       idTip: E[4] + (E[2] ? ' ' + E[2] : '') + (idSpec ? ' Paste the full ' + E[5] + ' into any box to fill them all.' : ''), idPartsTip: idSpec ? idSpec.map((x) => [x.cap, x.d]) : null,
-      idFull: idSpec ? 'Type or paste the full ' + E[5] + '. Pasting fills every box.' : '',
-      seg, segBad, segHint: st.segHint || {}, pan, panOk, panPaste, gstPaste,
+      idFull,
+      seg, segBad, segHint: st.segHint || {}, pan, panFull, panOk, panPaste, gstPaste,
       gstReg: gst === 'reg', gstNone: gst === 'none', gstPending: gst === 'pending',
       setGstReg: () => set({ gst: 'reg' }), setGstNone: () => set({ gst: 'none' }), setGstPending: () => set({ gst: 'pending' }),
       gstStates: PH.GST_STATES, gCode, gAuto, gStateName, gEnt, gChk, gstin, gstOk,
       onGstState: (ev) => set({ v: Object.assign({}, v, { gstState: ev.target.value }) }),
       onGstEnt: oneChar('gstEnt', /[^0-9A-Z]/g, 'f-gstChk'), onGstChk: oneChar('gstChk', /[^0-9A-Z]/g, null),
-      ce: st.ce, onCe: (ev) => setReg({ ce: ev.target.value.toUpperCase() }), accOpts, certRows,
-      regOpen, regCards, regAdd, saveReg, cancelReg: st.regSnap ? () => set(Object.assign({ regForm: false, regQuiet: false, regSnap: null }, st.regSnap)) : null,
-      regSave: st.regForm && (!!trim(st.ce) || !!acc.length || !!trim(draft.no) || !!draft.until), regEnter: (ev) => { if (ev.target.tagName === 'INPUT') { ev.preventDefault(); saveReg(); } },
-      contactForm: contacts.some((r) => r.view === 'form'),
+      ce: st.ce, onCe: (ev) => setReg({ ce: ev.target.value.toUpperCase() }), accOpts, certRows, regOpen, regRows, editReg,
+      regEnter: (ev) => { if (ev.target.tagName === 'INPUT' && ev.target.type !== 'checkbox') { ev.preventDefault(); sec.registration.save(); } },
       sec,
       swatches, custom, brandHex: cur.hex, brandName: cur.name, brandRatio: cur.ratio, brandPass: cur.pass, brandFail: !cur.pass,
       brandTint: tint(cur.hex, 0.88), brandSoft: tint(cur.hex, 0.94),
@@ -821,7 +835,8 @@
 <span v-if="s.errCount" class="sec-err" :key="'e' + s.tryN" data-fx><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v6M12 16.5h.01" /></svg>{{ s.errText }}</span>
 </div>
 <div class="sec-acts">
-<info-tip about="saving this section" :text="s.hint"></info-tip>
+<info-tip v-if="s.hint" about="saving this section" :text="s.hint"></info-tip>
+<button v-if="s.cancel" type="button" class="b2" @click="s.cancel">Cancel</button>
 <button v-if="s.skip" type="button" class="b2" @click="s.skip">Skip for now</button>
 <button type="button" class="b1" :class="{shake: s.tryN && s.errCount}" :key="'b' + s.tryN" @click="s.save">{{ s.cta }}<svg v-if="s.arrow" class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
 </div>
@@ -830,7 +845,7 @@
 
   PH.OrgScreen = {
     name: 'OrgScreen',
-    components: { SecHead: PH.SecHead, SecFoot: PH.SecFoot, PersonRow: PH.PersonRow, PersonCard: PH.PersonCard, CopyBtn: PH.CopyBtn, InfoTip: PH.InfoTip, DateField: PH.DateField },
+    components: { SecHead: PH.SecHead, SecFoot: PH.SecFoot, PersonCard: PH.PersonCard, PersonDrawer: PH.PersonDrawer, CopyBtn: PH.CopyBtn, FullNo: PH.FullNo, InfoTip: PH.InfoTip, DateField: PH.DateField },
     template: PH.orgTemplate,
     setup() {
       const org = PH.store.org;

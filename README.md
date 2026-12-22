@@ -13,10 +13,11 @@ All data is made up. "Today" is Wednesday 2 December 2026.
 
 - The five sections are an accordion: one is open at a time, the rest collapse to a status and, once complete, a one-line summary.
 - Each section ends with **Save and continue**. It checks the section, shows what needs fixing next to each field, and opens the next section that still needs work. Brand and region is the last section and optional: its button just says **Save**, and it can be skipped.
-- People and Accreditation start as fields. Once someone is saved they show as a card, with edit, remove (and undo) and make primary. Accreditation shows a card for the CE registration and one for each certificate.
+- People are added and changed in a drawer on the right, with **Save and add another** for adding several in a row. Each person shows as a card, with edit, remove (and undo) and make primary.
+- Accreditation starts as fields: the registration number, a checkbox each for NABH and JCI, then one row per certificate. Once saved it is a single box with one Edit button.
 - Every section sits on the same three-column grid (two on tablets, one on phones). A field fills one column, 360px at most on a large screen, and rows can end early. The grid classes are under "Page grid" in `css/app.css`.
 - Help text sits behind an info icon next to the label it explains (`<info-tip>` in `js/components.js`). It opens on hover, keyboard focus or a tap, and Esc closes it. Errors and live status stay on the page.
-- PAN is entered in three boxes (5 letters, 4 digits, 1 letter), and the CIN in six. Typing moves on to the next box. Copy takes the whole number, and pasting a whole PAN, GSTIN or CIN into any box fills them all. The GSTIN is built from parts: the state code follows the registered address, and the PAN part is filled in from the PAN above.
+- PAN is entered in three boxes (5 letters, 4 digits, 1 letter), and the CIN in six. Typing moves on to the next box. The whole PAN, GSTIN and CIN show in the last column, with Copy above each once it is complete. Pasting a whole PAN, GSTIN or CIN into any box fills them all. The GSTIN is built from parts: the state code follows the registered address, and the PAN part is filled in from the PAN above.
 - The brand colour has six presets that pass contrast, a colour picker and a hex field. A colour that fails gets a darker shade that passes, in one click.
 
 ## Prototype controls
@@ -33,7 +34,7 @@ Finer controls:
 - **List:** signed-in role (super admin or read-only viewer), and whether "Create provider" succeeds or fails.
 - **Organisation step:**
   - Web address state (available, unchecked, taken, reserved, invalid, empty) and a server error on the availability check.
-  - People filled in or empty, and each administrator's invitation (not sent, sent, expired, accepted).
+  - People filled in or empty, each administrator's invitation (not sent, sent, expired, accepted), and the drawer (add a contact, add an administrator, edit).
   - Entity type (changes which company number is asked for) and GST registration.
   - Accreditation filled in or empty, and when the JCI certificate expires (valid, renewal due, expired). JCI is Joint Commission International.
   - Brand colour that passes or fails contrast, and autosave that works, hangs or fails.

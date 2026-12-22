@@ -30,7 +30,7 @@ PH.orgTemplate = `
 <button type="button" class="b2" @click="V.reopen">Reopen step</button>
 </div>
 <section id="identity" class="card sec" :class="{flash: V.flash === 'identity', open: V.sec.identity.open}" aria-labelledby="s1h">
-<sec-head :s="V.sec.identity" :n="1" title="Identity" desc="Organisation name, type and web address" hid="s1h"></sec-head>
+<sec-head :s="V.sec.identity" :n="1" title="Identity" desc="Organisation name, type, hosting and web address" hid="s1h"></sec-head>
 <div class="clps" id="b-identity" :class="{closed: !V.sec.identity.open}" :inert="!V.sec.identity.open ? '' : null">
 <fieldset class="clps-in" :disabled="V.readOnly">
 <div class="sb">
@@ -45,48 +45,39 @@ PH.orgTemplate = `
 <select class="f" id="f-type" :value="V.v.orgType" @change="V.h.orgType"><option>Multi-speciality hospital</option><option>Single-speciality hospital</option><option>Clinic or clinic chain</option><option>Diagnostic centre</option><option>Hospital network</option>
 </select>
 </div>
-</div>
-<div class="gr web">
-<div>
-<div class="lb-r"><label class="lb" for="f-web">Web address</label><info-tip about="web address" text="Staff use this address to sign in. Check availability reserves it: the server confirms it before the address is held."></info-tip></div>
-<div class="wf" :class="{bad: V.webBad}" style="display:flex;border:1px solid #CDD2E0;border-radius:10px;overflow:hidden;background:#fff">
-<input id="f-web" :value="V.addr" @input="V.onAddr" :aria-invalid="V.webBad ? 'true' : null" aria-describedby="web-msg" autocomplete="off" spellcheck="false" style="flex:1;min-width:0;border:0;outline:0;height:42px;padding:0 4px 0 14px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;color:#1B1F3B;background:transparent" />
-<span class="mono" style="display:flex;align-items:center;padding:0 11px;background:#F4F5FA;border-left:1px solid #E2E5EF;font-size:13px;color:#4A5070">.positivehealth.com</span>
-</div>
-</div>
-<button type="button" class="b2 w-chk" @click="V.checkAddr" :disabled="V.cantCheck"><span v-if="V.checking" class="spin spin-d" aria-hidden="true"></span>{{ V.checking ? 'Checking…' : 'Check availability' }}</button>
-<div class="w-msg">
-<div id="web-msg" aria-live="polite" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;font-size:13px">
-<span v-if="V.e.web" class="ferr" style="margin:0" data-fx>{{ V.e.web }}</span>
-<span v-if="V.fmtBad" style="color:#B42318;display:flex;align-items:center;gap:6px;font-weight:600" data-fx><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9 9l6 6M15 9l-6 6" /></svg>{{ V.fmtMsg }}</span>
-<span v-if="V.showAvail" style="color:#12704B;display:flex;align-items:center;gap:6px;font-weight:600" data-fx><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" /></svg>Available. Reserved for this onboarding until Wed 9 Dec.</span>
-<span v-if="V.showTaken" style="color:#B42318;display:flex;align-items:center;gap:6px;font-weight:600" data-fx><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9 9l6 6M15 9l-6 6" /></svg>Already taken by another provider. Try a suggestion below.</span>
-<span v-if="V.showUnchecked" style="color:#4A5070;display:flex;align-items:center;gap:6px" data-fx><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>Not reserved yet</span>
-<span v-if="V.showChecking" style="color:#4A5070;display:flex;align-items:center;gap:8px" data-fx><span class="spin spin-d" aria-hidden="true"></span>Checking with the server…</span>
-<span v-if="V.showCheckErr" style="color:#B42318;display:flex;align-items:center;gap:6px;font-weight:600" data-fx><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9 9l6 6M15 9l-6 6" /></svg>Couldn’t check right now. The server didn’t respond. Try again.</span>
-</div>
-<div v-if="V.sugg.length && !V.showAvail && !V.readOnly" class="w-sug">Suggestions
-<button v-for="(sg, sgIdx) in V.sugg" :key="sgIdx" @click="sg.pick" class="mono" style="height:30px;padding:0 10px;border-radius:8px;border:1px solid #D5D9E6;background:#fff;color:#2F379E;font-size:12px;cursor:pointer">{{ sg.s }}</button>
-</div>
-</div>
-<div class="w-out">
-<div class="lb-r"><span class="lb">Staff sign-in address</span><copy-btn :text="'https://' + V.loginHost" what="sign-in address"></copy-btn></div>
-<div class="calc mono">https://{{ V.loginHost }}</div>
-</div>
-</div>
-<div class="sub">
-<div class="sub-h"><h3>Address and hosting</h3><info-tip about="address and hosting" text="The positivehealth.com address is always created, even with a custom domain."></info-tip></div>
-<div class="gr">
-<div>
-<div class="lb-r"><label class="lb" for="f-primary">Primary sign-in address</label><info-tip about="the primary sign-in address" text="Custom domains are set up in Domains &amp; Deployments."></info-tip></div>
-<select class="f" id="f-primary" :value="V.v.primary" @change="V.h.primary"><option value="sub">{{ V.loginHost }}</option><option value="custom">Custom domain, set up later</option>
-</select>
-</div>
 <div>
 <div class="lb-r"><label class="lb" for="f-host">Hosting</label><info-tip about="hosting" text="Dedicated hosting needs Solutions team approval."></info-tip></div>
 <select class="f" id="f-host" :value="V.v.hosting" @change="V.h.hosting"><option>Shared SaaS</option><option>Dedicated</option>
 </select>
 </div>
+</div>
+<div class="gr">
+<div>
+<div class="lb-r"><label class="lb" for="f-web">Web address</label><info-tip about="web address" text="Staff use this address to sign in. Check availability reserves it: the server confirms it before the address is held."></info-tip><button v-if="!V.readOnly && !V.showAvail" type="button" class="cpy" @click="V.checkAddr" :disabled="V.cantCheck">Check availability</button></div>
+<div class="wf" :class="{bad: V.webBad}" style="display:flex;border:1px solid #CDD2E0;border-radius:10px;overflow:hidden;background:#fff">
+<input id="f-web" :value="V.addr" @input="V.onAddr" :aria-invalid="V.webBad ? 'true' : null" aria-describedby="web-msg" autocomplete="off" spellcheck="false" style="flex:1;min-width:0;border:0;outline:0;height:42px;padding:0 4px 0 14px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;color:#1B1F3B;background:transparent" />
+<span class="mono" style="display:flex;align-items:center;padding:0 11px;background:#F4F5FA;border-left:1px solid #E2E5EF;font-size:13px;color:#4A5070">.positivehealth.com</span>
+</div>
+<div class="w-msg">
+<div id="web-msg" aria-live="polite" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;font-size:12px">
+<span v-if="V.e.web" class="ferr" style="margin:0" data-fx>{{ V.e.web }}</span>
+<span v-if="V.fmtBad" style="color:#B42318;display:flex;align-items:center;gap:6px;font-weight:600" data-fx><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9 9l6 6M15 9l-6 6" /></svg>{{ V.fmtMsg }}</span>
+<span v-if="V.showAvail" style="color:#12704B;display:flex;align-items:center;gap:6px;font-weight:600" data-fx><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" /></svg>Available. Reserved until Wed 9 Dec.</span>
+<span v-if="V.showTaken" style="color:#B42318;display:flex;align-items:center;gap:6px;font-weight:600" data-fx><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9 9l6 6M15 9l-6 6" /></svg>Already taken by another provider.</span>
+<span v-if="V.showUnchecked" style="color:#4A5070;display:flex;align-items:center;gap:6px" data-fx><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>Not reserved yet</span>
+<span v-if="V.showChecking" style="color:#4A5070;display:flex;align-items:center;gap:8px" data-fx><span class="spin spin-d" aria-hidden="true"></span>Checking…</span>
+<span v-if="V.showCheckErr" style="color:#B42318;display:flex;align-items:center;gap:6px;font-weight:600" data-fx><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9 9l6 6M15 9l-6 6" /></svg>Couldn’t check. Try again.</span>
+</div>
+<div v-if="V.sugg.length && !V.showAvail && !V.readOnly" class="w-sug">Try
+<button v-for="(sg, sgIdx) in V.sugg" :key="sgIdx" @click="sg.pick" class="mono" style="height:30px;padding:0 10px;border-radius:8px;border:1px solid #D5D9E6;background:#fff;color:#2F379E;font-size:12px;cursor:pointer">{{ sg.s }}</button>
+</div>
+</div>
+</div>
+<full-no label="Staff sign-in address" what="sign-in address" :text="'https://' + V.loginHost" :ok="V.showAvail"></full-no>
+<div>
+<div class="lb-r"><label class="lb" for="f-primary">Primary sign-in address</label><info-tip about="the primary sign-in address" text="The positivehealth.com address is always created, even with a custom domain. Custom domains are set up in Domains &amp; Deployments."></info-tip></div>
+<select class="f" id="f-primary" :value="V.v.primary" @change="V.h.primary"><option value="sub">{{ V.loginHost }}</option><option value="custom">Custom domain, set up later</option>
+</select>
 </div>
 </div>
 </div>
@@ -101,17 +92,18 @@ PH.orgTemplate = `
 <div class="sb">
 <div class="sub">
 <div class="sub-h"><h3>Contacts</h3><info-tip about="contacts" text="The star marks the primary contact."></info-tip>
-<button v-if="!V.readOnly" type="button" class="addb" @click="V.addContact"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Add contact</button>
+<button v-if="!V.readOnly && V.contacts.length" type="button" class="addb" id="add-c" @click="V.addContact"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Add contact</button>
 </div>
-<div class="plist"><template v-for="r in V.contacts" :key="r.id"><person-row v-if="r.view === 'form'" :r="r"></person-row><person-card v-else :r="r"></person-card></template></div>
+<div class="plist"><person-card v-for="r in V.contacts" :key="r.id" :r="r"></person-card>
+<button v-if="!V.contacts.length" type="button" class="islot" id="add-c" :class="{bad: V.e.contact}" :data-err="V.e.contact ? '' : null" @click="V.addContact"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg><span><b>Add a contact</b><small>At least one is needed</small></span></button></div>
+<div v-if="V.e.contact" class="ferr" style="margin-top:-6px" data-fx>{{ V.e.contact }}</div>
 </div>
 <div class="sub">
-<div class="sub-h"><h3>Hospital administrators</h3><info-tip about="hospital administrators" text="Administrators get an email invitation to sign in; contacts don’t. The star marks the primary administrator. The second administrator is optional."></info-tip>
-<label class="ck"><input type="checkbox" :checked="V.sameAsContact" @change="V.onSame" />Primary is the same as the primary contact</label>
+<div class="sub-h"><h3>Hospital administrators</h3><info-tip about="hospital administrators" text="Administrators get an email invitation to sign in; contacts don’t. At least one is needed. The star marks the primary administrator."></info-tip>
+<label class="ck"><input type="checkbox" :checked="V.sameAsContact" :disabled="!V.canSame" @change="V.onSame" />Primary is the same as the primary contact</label>
+<button v-if="!V.readOnly && V.admins.length" type="button" class="addb" id="add-a" @click="V.addAdmin"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Add administrator</button>
 </div>
-<div class="plist"><template v-for="r in V.admins" :key="r.id"><person-row v-if="r.view === 'form'" :r="r"></person-row>
-<button v-else-if="r.view === 'slot'" type="button" class="islot" @click="r.fill"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg><span><b>Add another administrator</b><small>Optional</small></span></button>
-<person-card v-else-if="r.view === 'card'" :r="r">
+<div class="plist"><person-card v-for="r in V.admins" :key="r.id" :r="r">
 <div class="pnote" aria-live="polite"><span class="pn-a">Access to {{ r.access }}<template v-if="r.same"> · same as the primary contact</template></span>
 <template v-if="r.inv === 'notsent'"><span>Invitation not sent</span><button v-if="!V.readOnly" type="button" class="lnk" @click="r.send">Send invitation</button></template>
 <template v-else-if="r.inv === 'expired'"><span style="color:#9A4A00;font-weight:600">Invitation expired Mon 30 Nov</span><button v-if="!V.readOnly" type="button" class="lnk" @click="r.send">Resend</button></template>
@@ -119,7 +111,9 @@ PH.orgTemplate = `
 <template v-else-if="r.inv === 'sent'"><span style="color:#12704B;font-weight:600">Invitation sent, expires Wed 9 Dec</span><button v-if="!V.readOnly" type="button" class="lnk" @click="r.send">Resend</button></template>
 <template v-else><span style="color:#12704B;font-weight:600">Invitation accepted Tue 1 Dec</span></template>
 </div>
-</person-card></template></div>
+</person-card>
+<button v-if="!V.admins.length" type="button" class="islot" id="add-a" :class="{bad: V.e.admin}" :data-err="V.e.admin ? '' : null" @click="V.addAdmin"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg><span><b>Add an administrator</b><small>At least one is needed</small></span></button></div>
+<div v-if="V.e.admin" class="ferr" style="margin-top:-6px" data-fx>{{ V.e.admin }}</div>
 </div></div>
 <sec-foot v-if="!V.readOnly" :s="V.sec.people"></sec-foot>
 </fieldset>
@@ -180,17 +174,21 @@ PH.orgTemplate = `
 <div class="sub-h"><h3>Tax details</h3><info-tip about="checking these numbers" text="Only the format is checked here. Arjun Mehta in Compliance verifies the PAN, GSTIN and company number in KYC."></info-tip>
 <span class="pl pl-pend">Verification pending</span></div>
 <div class="gr">
-<div>
-<div class="lb-r"><span class="lb" id="pan-l">PAN</span><info-tip about="PAN" text="5 letters, 4 digits and 1 letter. Paste the full PAN into any box to fill them all."></info-tip><copy-btn v-if="V.panOk" :text="V.pan" what="PAN"></copy-btn></div>
-<div class="segs" role="group" aria-labelledby="pan-l" @paste="V.panPaste">
-<div class="pseg" style="flex:5 1 0"><input class="f mono seg-in" id="f-panA" autocomplete="off" spellcheck="false" placeholder="AAAAA" aria-label="PAN, first 5 letters" :class="{bad: V.segBad.panA}" :aria-invalid="V.segBad.panA ? 'true' : null" :value="V.v.panA" @input="V.seg.panA.input" @keydown="V.seg.panA.key" /></div>
-<div class="pseg" style="flex:4 1 0"><input class="f mono seg-in" id="f-panB" autocomplete="off" inputmode="numeric" placeholder="0000" aria-label="PAN, 4 digits" :class="{bad: V.segBad.panB}" :aria-invalid="V.segBad.panB ? 'true' : null" :value="V.v.panB" @input="V.seg.panB.input" @keydown="V.seg.panB.key" /></div>
-<div class="pseg" style="flex:0 0 58px"><input class="f mono seg-in" id="f-panC" maxlength="1" autocomplete="off" spellcheck="false" placeholder="A" aria-label="PAN, last letter" :class="{bad: V.segBad.panC}" :aria-invalid="V.segBad.panC ? 'true' : null" :value="V.v.panC" @input="V.seg.panC.input" @keydown="V.seg.panC.key" /></div>
+<div class="s2">
+<div class="lb-r"><span class="lb" id="pan-l">PAN</span><info-tip about="PAN" text="5 letters, 4 digits and 1 letter. Paste the full PAN into any box to fill them all."></info-tip></div>
+<div class="gr2 keep" role="group" aria-labelledby="pan-l" @paste="V.panPaste">
+<div class="pseg"><input class="f mono seg-in" id="f-panA" autocomplete="off" spellcheck="false" placeholder="AAAAA" aria-label="PAN, first 5 letters" :class="{bad: V.segBad.panA}" :aria-invalid="V.segBad.panA ? 'true' : null" :value="V.v.panA" @input="V.seg.panA.input" @keydown="V.seg.panA.key" /></div>
+<div class="segs">
+<div class="pseg" style="flex:1 1 0"><input class="f mono seg-in" id="f-panB" autocomplete="off" inputmode="numeric" placeholder="0000" aria-label="PAN, 4 digits" :class="{bad: V.segBad.panB}" :aria-invalid="V.segBad.panB ? 'true' : null" :value="V.v.panB" @input="V.seg.panB.input" @keydown="V.seg.panB.key" /></div>
+<div class="pseg pan-c"><input class="f mono seg-in" id="f-panC" maxlength="1" autocomplete="off" spellcheck="false" placeholder="A" aria-label="PAN, last letter" :class="{bad: V.segBad.panC}" :aria-invalid="V.segBad.panC ? 'true' : null" :value="V.v.panC" @input="V.seg.panC.input" @keydown="V.seg.panC.key" /></div>
+</div>
 </div>
 <div v-if="V.segHint.g === 'pan'" class="hn amb" :key="V.segHint.t" data-fx>{{ V.segHint.t }}</div>
 <div v-else-if="V.e.pan" class="ferr" data-fx>{{ V.e.pan }}</div>
 </div>
-<div class="tx-gst s2" role="radiogroup" aria-labelledby="gstr-l"><div class="lb-r"><span class="lb" id="gstr-l">GST registration</span><info-tip about="GST registration" :parts="[['Registered', 'Enter the GSTIN below.'], ['Not registered', 'Invoices are raised without GST. A declaration of non-registration is collected in KYC.'], ['Applied for', 'Enter the application number for now.']]"></info-tip></div>
+<full-no label="Full PAN" what="PAN" :text="V.panFull" :ok="V.panOk"></full-no>
+</div>
+<div role="radiogroup" aria-labelledby="gstr-l"><div class="lb-r"><span class="lb" id="gstr-l">GST registration</span><info-tip about="GST registration" :parts="[['Registered', 'Enter the GSTIN below.'], ['Not registered', 'Invoices are raised without GST. A declaration of non-registration is collected in KYC.'], ['Applied for', 'Enter the application number for now.']]"></info-tip></div>
 <div class="radios">
 <label>
 <input type="radio" name="gst" :checked="V.gstReg" @change="V.setGstReg" />GST registered</label>
@@ -198,7 +196,6 @@ PH.orgTemplate = `
 <input type="radio" name="gst" :checked="V.gstNone" @change="V.setGstNone" />Not registered for GST</label>
 <label>
 <input type="radio" name="gst" :checked="V.gstPending" @change="V.setGstPending" />Registration applied for</label>
-</div>
 </div>
 </div>
 <div v-if="V.gstReg" class="gr" data-fx>
@@ -216,10 +213,7 @@ PH.orgTemplate = `
 <div v-if="V.e.gstEnt" class="ferr" data-fx>{{ V.e.gstEnt }}</div>
 <div v-if="V.e.gstChk" class="ferr" data-fx>{{ V.e.gstChk }}</div>
 </div>
-<div>
-<div class="lb-r"><span class="lb">Full GSTIN</span><copy-btn v-if="V.gstOk" :text="V.gstin" what="GSTIN"></copy-btn></div>
-<div class="calc mono" :class="{ok: V.gstOk}"><span>{{ V.gstin }}</span><svg v-if="V.gstOk" class="ic draw" viewBox="0 0 24 24" aria-label="Complete" role="img"><circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" /></svg></div>
-</div>
+<full-no label="Full GSTIN" what="GSTIN" :text="V.gstin" :ok="V.gstOk"></full-no>
 </div>
 <div v-if="V.gstPending" class="gr" data-fx><div>
 <div class="lb-r"><label class="lb" for="f-arn">GST application number (ARN) <small>(optional)</small></label><info-tip about="the application number" text="Add the GSTIN here once it is issued. We’ll remind the billing contact."></info-tip></div>
@@ -228,15 +222,17 @@ PH.orgTemplate = `
 </div>
 <div class="sub">
 <div class="sub-h"><h3>Company registration</h3></div>
-<div v-if="V.showId" class="gr" data-fx><div :class="{s2: V.idBoxes.length > 2}">
-<div class="lb-r"><component :is="V.idBoxes.length ? 'span' : 'label'" class="lb" id="id-l" :for="V.idBoxes.length ? null : 'f-id'">{{ V.idLabel }}</component><info-tip :about="V.idLabel" :text="V.idTip" :parts="V.idPartsTip"></info-tip><copy-btn v-if="V.idOk" :text="V.idText" :what="V.idShort"></copy-btn></div>
-<div v-if="V.idBoxes.length" class="segs idparts" role="group" aria-labelledby="id-l" @paste="V.idPaste">
+<div v-if="V.showId" class="gr" data-fx><div :class="{s2: V.idBoxes.length}">
+<div class="lb-r"><component :is="V.idBoxes.length ? 'span' : 'label'" class="lb" id="id-l" :for="V.idBoxes.length ? null : 'f-id'">{{ V.idLabel }}</component><info-tip :about="V.idLabel" :text="V.idTip" :parts="V.idPartsTip"></info-tip><copy-btn v-if="V.idOk && !V.idBoxes.length" :text="V.idText" :what="V.idShort"></copy-btn></div>
+<div v-if="V.idBoxes.length" class="segs idparts" :class="{two: V.idBoxes.length === 2}" role="group" aria-labelledby="id-l" @paste="V.idPaste">
 <div v-for="b in V.idBoxes" :key="b.id" class="pseg" :style="{flex: b.flex}"><input class="f mono seg-in" :id="b.id" autocomplete="off" spellcheck="false" :inputmode="b.num ? 'numeric' : null" :placeholder="b.ph" :aria-label="b.aria" :class="{bad: b.bad}" :aria-invalid="b.bad ? 'true' : null" :value="b.val" @input="b.on.input" @keydown="b.on.key" /></div>
 </div>
 <input v-else class="f mono" id="f-id" autocomplete="off" :placeholder="V.idPh" :class="{bad: V.e.idno}" :aria-invalid="V.e.idno ? 'true' : null" :value="V.idOne" @input="V.onIdOne" style="letter-spacing:.04em" />
 <div v-if="V.segHint.g === 'id'" class="hn amb" :key="V.segHint.t" data-fx>{{ V.segHint.t }}</div>
 <div v-else-if="V.e.idno" class="ferr" data-fx>{{ V.e.idno }}</div>
-</div></div>
+</div>
+<full-no v-if="V.idBoxes.length" :label="'Full ' + V.idShort" :what="V.idShort" :text="V.idFull" :ok="V.idOk"></full-no>
+</div>
 <div v-if="V.noId" class="gr" data-fx><div>
 <div class="lb-r"><span class="lb">Company number</span><info-tip about="the company number" :text="V.idNeed"></info-tip></div>
 <div class="calc">Not needed for this entity type</div>
@@ -252,48 +248,37 @@ PH.orgTemplate = `
 <div class="clps" id="b-registration" :class="{closed: !V.sec.registration.open}" :inert="!V.sec.registration.open ? '' : null">
 <fieldset class="clps-in" :disabled="V.readOnly">
 <div class="sb">
-<div v-if="V.regOpen" @keydown.enter="V.regEnter"><div class="gr">
+<div v-if="V.regOpen" class="gr" @keydown.enter="V.regEnter">
 <div>
 <div class="lb-r"><label class="lb" for="f-ce">Registration no. <small>CE Act</small></label><info-tip about="the registration number" text="CE Act is the Clinical Establishments Act."></info-tip></div>
 <input class="f mono" id="f-ce" autocomplete="off" spellcheck="false" placeholder="GJ/AMC/CE/2019/0457" :class="{bad: V.e.ce}" :aria-invalid="V.e.ce ? 'true' : null" :value="V.ce" @input="V.onCe" />
 <div v-if="V.e.ce" class="ferr" data-fx>{{ V.e.ce }}</div>
 </div>
-<div>
-<div class="lb-r"><span class="lb" id="acc-l">Accreditation</span><info-tip about="accreditation" text="Select both if the provider holds both." :parts="[['NABH', 'India’s national hospital accreditation'], ['JCI', 'Joint Commission International, the international one']]"></info-tip></div>
-<div class="aseg" :class="{bad: V.e.acc}" role="group" aria-labelledby="acc-l">
-<button v-for="o in V.accOpts" :key="o.v" :id="'acc-' + o.v" type="button" :class="{on: o.on}" :aria-pressed="o.on ? 'true' : 'false'" @click="o.pick"><svg v-if="o.on" class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>{{ o.v }}</button>
+<div class="s3" role="group" aria-labelledby="acc-l">
+<div class="lb-r"><span class="lb" id="acc-l">Accreditation <small>(optional)</small></span><info-tip about="accreditation" text="Tick each one the provider holds. Leave both empty if there is none." :parts="[['NABH', 'India’s national hospital accreditation'], ['JCI', 'Joint Commission International, the international one']]"></info-tip></div>
+<div class="radios"><label v-for="o in V.accOpts" :key="o.v"><input type="checkbox" :id="'acc-' + o.v" :checked="o.on" @change="o.pick" />{{ o.v }}</label></div>
 </div>
-<div v-if="V.e.acc" class="ferr" data-fx>{{ V.e.acc }}</div>
-</div>
-<div class="certs">
-<div v-for="c in V.certRows" :key="c.k" class="cert">
-<div>
-<label class="lb" :for="c.id">{{ c.noLabel }}</label>
-<input class="f mono" :id="c.id" autocomplete="off" spellcheck="false" :placeholder="c.noPh" :disabled="c.off" :class="{bad: c.eNo}" :aria-invalid="c.eNo ? 'true' : null" :value="c.no" @input="c.onNo" />
+<template v-for="c in V.certRows" :key="c.k">
+<div class="nr" data-fx>
+<label class="lb" :for="c.id">{{ c.k }} certificate number</label>
+<input class="f mono" :id="c.id" autocomplete="off" spellcheck="false" :placeholder="c.noPh" :class="{bad: c.eNo}" :aria-invalid="c.eNo ? 'true' : null" :value="c.no" @input="c.onNo" />
 <div v-if="c.eNo" class="ferr" data-fx>{{ c.eNo }}</div>
 </div>
-<div>
-<label class="lb" :for="c.id + '-until'">{{ c.untilLabel }}</label>
-<date-field :id="c.id + '-until'" :label="c.untilLabel" :placeholder="c.untilPh" :disabled="c.off" :bad="!!c.eUntil" :model-value="c.until" @update:model-value="c.onUntil"></date-field>
+<div data-fx>
+<label class="lb" :for="c.id + '-until'">{{ c.k }} valid until</label>
+<date-field :id="c.id + '-until'" :label="c.k + ' valid until'" placeholder="Pick a date" :bad="!!c.eUntil" :model-value="c.until" @update:model-value="c.onUntil"></date-field>
 <div v-if="c.eUntil" class="ferr" data-fx>{{ c.eUntil }}</div>
 <div v-else-if="c.note" class="hn" style="font-weight:600" :style="{color: c.noteColor}" :key="c.note" data-fx>{{ c.note }}</div>
 </div>
+</template>
 </div>
+<div v-else class="rbox" data-fx>
+<div v-for="c in V.regRows" :key="c.k" class="rrow" role="group" :aria-label="c.title">
+<div class="r-id"><span class="av sq" :class="{off: c.k === 'none'}" aria-hidden="true"><svg v-if="c.k === 'ce'" class="ic" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6" /></svg><svg v-else class="ic" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6" /><path d="M8.5 14L7 22l5-3 5 3-1.5-8" /></svg></span>
+<div class="ic-id"><b>{{ c.title }}</b><span>{{ c.sub }}</span></div></div>
+<dl v-if="c.rows.length" class="ic-dl"><div v-for="x in c.rows" :key="x.l"><dt>{{ x.l }}</dt><dd :class="{mono: x.mono}">{{ x.t }}</dd><dd v-if="x.note" class="ic-n" :style="{color: x.color}">{{ x.note }}</dd></div></dl>
 </div>
-</div>
-<div v-if="V.regSave || V.cancelReg" class="prow-f" data-fx><button type="button" class="b2 sm" @click="V.saveReg">{{ V.cancelReg ? 'Save changes' : 'Save details' }}</button><button v-if="V.cancelReg" type="button" class="lnk" @click="V.cancelReg">Cancel</button></div>
-</div>
-<div v-else class="gr icards">
-<div v-for="c in V.regCards" :key="c.k" class="icard" role="group" :aria-label="c.title" data-fx>
-<div class="ic-top"><span class="av sq" aria-hidden="true"><svg v-if="c.k === 'ce'" class="ic" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6" /></svg><svg v-else class="ic" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6" /><path d="M8.5 14L7 22l5-3 5 3-1.5-8" /></svg></span>
-<div class="ic-id"><b>{{ c.title }}</b><span>{{ c.sub }}</span></div>
-<div v-if="!V.readOnly" class="ic-act">
-<button type="button" class="pib" data-edit :aria-label="'Edit ' + c.title" title="Edit" @click="c.edit"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" /></svg></button>
-<button v-if="c.remove" type="button" class="pib del" :aria-label="'Remove ' + c.title" title="Remove" @click="c.remove"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" /></svg></button>
-</div></div>
-<dl class="ic-dl"><div v-for="x in c.rows" :key="x.l"><dt>{{ x.l }}</dt><dd :class="{mono: x.mono}">{{ x.t }}</dd><dd v-if="x.note" class="ic-n" :style="{color: x.color}">{{ x.note }}</dd></div></dl>
-</div>
-<button v-if="V.regAdd" type="button" class="islot" @click="V.regAdd.go"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg><span><b>{{ V.regAdd.label }}</b><small>{{ V.regAdd.note }}</small></span></button>
+<button v-if="!V.readOnly" type="button" class="addb r-edit" data-edit aria-label="Edit registration and accreditation" @click="V.editReg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" /></svg>Edit</button>
 </div>
 </div>
 <sec-foot v-if="!V.readOnly" :s="V.sec.registration"></sec-foot>
@@ -463,5 +448,6 @@ PH.orgTemplate = `
 </div>
 </div>
 </div>
+<transition name="pd"><person-drawer v-if="V.drawer" :d="V.drawer"></person-drawer></transition>
 </main>
 `;
