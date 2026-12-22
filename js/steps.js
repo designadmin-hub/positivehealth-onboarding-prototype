@@ -70,11 +70,10 @@
      c.names   what each is called
      c.errs    how many things are wrong or missing in each
      c.sums    one line about each, shown once it is complete
-     c.locked  sections that wait for another one: { id: 'After plan' }
      c.next    the step that follows */
   PH.sections = function (me, c) {
     const st = me.state, org = PH.store.org;
-    const conf = st.confirmed, tried = st.tried, tries = st.tries, locked = c.locked || {};
+    const conf = st.confirmed, tried = st.tried, tries = st.tries;
     const isOpen = (k) => (st.open === 'all' ? !st.shut[k] : st.open === k);
     const done = {};
     c.order.forEach((k) => { done[k] = !!conf[k] && !c.errs[k]; });
@@ -95,10 +94,10 @@
     const sec = {};
     c.order.forEach((k) => {
       const nk = nextAfter(k, done), last = k === c.order[c.order.length - 1], goesOn = !!nk && !last;
-      const seen = !!tried[k] || !!conf[k], n = seen && !locked[k] ? c.errs[k] : 0;
+      const seen = !!tried[k] || !!conf[k], n = seen ? c.errs[k] : 0;
       sec[k] = {
-        id: k, open: isOpen(k), done: done[k], seen, locked: !!locked[k],
-        status: done[k] ? { t: 'Complete', cls: 'pl-ok' } : locked[k] ? { t: locked[k], cls: 'pl-grey' } : n ? { t: 'Needs fixing', cls: 'pl-bad' } : { t: c.errs[k] ? c.errs[k] + ' to fill' : 'Ready to save', cls: 'pl-fill' },
+        id: k, open: isOpen(k), done: done[k], seen,
+        status: done[k] ? { t: 'Complete', cls: 'pl-ok' } : n ? { t: 'Needs fixing', cls: 'pl-bad' } : { t: c.errs[k] ? c.errs[k] + ' to fill' : 'Ready to save', cls: 'pl-fill' },
         toggle: () => (st.open === 'all' ? me.set({ shut: Object.assign({}, st.shut, { [k]: !st.shut[k] }) }) : me.set({ open: st.open === k ? null : k })),
         showSum: !isOpen(k) && done[k], summary: c.sums[k],
         cta: goesOn ? 'Save and continue' : 'Save', arrow: goesOn, cancel: null, skip: null,
@@ -215,7 +214,6 @@
 </div>
 <p class="sec-d"><span v-if="s.showSum" data-fx>{{ s.summary }}</span></p>
 <span class="pl" :class="s.status.cls" :key="s.status.t" data-fx>{{ s.status.t }}</span>
-<button v-if="s.remove" type="button" class="pib del sec-rm" :aria-label="'Remove ' + title" title="Remove" @click.stop="s.remove"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" /></svg></button>
 <svg class="ic chev-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
 </div>`
   };
@@ -257,10 +255,10 @@
   /* Pick one of a few short options, in a box the height of a field */
   let pickN = 0;
   PH.Pick = {
-    props: { modelValue: [String, Number], options: Array, label: String, bad: Boolean, id: String },
+    props: { modelValue: [String, Number], options: Array, label: String, id: String },
     emits: ['update:modelValue'],
     data() { return { name: 'pick-' + (++pickN) }; },
-    template: `<div class="pick" :class="{bad}" role="radiogroup" :aria-label="label" :aria-invalid="bad ? 'true' : null">
+    template: `<div class="pick" role="radiogroup" :aria-label="label">
 <label v-for="(o, i) in options" :key="o.v"><input type="radio" :id="i ? null : id" :name="name" :checked="modelValue === o.v" @change="$emit('update:modelValue', o.v)" /><span>{{ o.l }}</span></label>
 </div>`
   };

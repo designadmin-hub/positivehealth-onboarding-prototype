@@ -4,7 +4,7 @@ A clickable prototype of the Platform Admin screens for onboarding a healthcare 
 
 1. **Provider onboarding list**: every provider in onboarding, with status, progress, overdue tasks, next step, go-live date and lead.
 2. **Organisation**, step 1 of 6: identity, people, legal and tax, registration and accreditation, brand and region.
-3. **Facilities**, step 2: each place the provider runs.
+3. **Facilities**, step 2: a card for each place the provider runs.
 4. **Modules**, step 3: what the provider has bought.
 5. **Plan and billing**, step 4: plan and contract, invoicing, payment and commercial terms.
 6. **KYC**, step 5: the documents, then the agreement and its e-signatures.
@@ -38,7 +38,8 @@ All data is made up. "Today" is Wednesday 2 December 2026.
 
 ### Facilities
 
-- One section per facility, up to 25. The first starts with the city, registration and accreditation from the Organisation step.
+- One container holds a card per facility, up to 25. Facilities are added and changed in a drawer on the right, with **Save and add another**. The first starts with the city, registration and accreditation from the Organisation step.
+- A card with something missing says what, and **Fill in** opens it.
 - City is a search. GST is registered state by state, so a facility in another state asks for its own GSTIN.
 - Two facilities can't share a name or a registration number. Removing one can be undone.
 
@@ -49,6 +50,7 @@ All data is made up. "Today" is Wednesday 2 December 2026.
 
 ### Plan and billing
 
+- Every choice starts with the usual answer picked: Professional, billed yearly for one year from the first of next month, with 100 users, paid by bank transfer within 30 days (`usual` in `js/plan.js`).
 - Prices, the end date and the first invoice are worked out as you go (`PH.planCalc` in `js/plan.js`).
 - Yearly billing takes 10% off the plan price. A discount comes off the recurring charges only. GST is 18%. Users and facilities over the plan's limits are added every month.
 - Enterprise is always a custom contract.

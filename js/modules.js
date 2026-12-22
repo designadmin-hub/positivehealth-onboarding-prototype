@@ -68,7 +68,7 @@
         title: 'Configure ' + m.name, parts: group('parts', m.parts), facs: group('facs', facs), tried: dw.tried,
         save: () => {
           const d = st.drawer;
-          if (!d.parts.length || !d.facs.length) { me.set({ drawer: Object.assign({}, d, { tried: true }) }); return; }
+          if (!d.parts.length || (facs.length && !d.facs.length)) { me.set({ drawer: Object.assign({}, d, { tried: true }) }); return; }
           me.set({ drawer: null });
           change(m.id, { parts: d.parts.length === m.parts.length ? null : d.parts, facs: d.facs.length === facs.length ? null : d.facs });
           PH.toast(m.name + ' updated.', 'success');
@@ -81,7 +81,7 @@
       const c = mods[m.id], fs = c.facs && c.facs.filter((x) => facs.indexOf(x) > -1);
       return {
         id: m.id, name: m.name, icon: m.icon, on: c.on, tip: m.about + ' It covers ' + m.parts.join(', ').toLowerCase() + '.',
-        sum: some(c.parts, m.parts.length, 'features') + ' · ' + (fs ? fs.length + ' of ' + facs.length : facs.length) + (facs.length === 1 ? ' facility' : ' facilities'),
+        sum: some(c.parts, m.parts.length, 'features') + (!facs.length ? '' : ' · ' + (fs ? fs.length + ' of ' + facs.length : facs.length) + (facs.length === 1 ? ' facility' : ' facilities')),
         flip: (ev) => { change(m.id, { on: ev.target.checked }); if (ev.target.checked) me.set({ need: false }); },
         configure: () => me.set({ drawer: { id: m.id, parts: (c.parts || m.parts).slice(), facs: (fs || facs).slice(), tried: false } })
       };
@@ -145,7 +145,7 @@
 </div></fieldset>
 </section>
 <template #over><transition name="pd"><side-drawer v-if="V.drawer" :title="V.drawer.title" :close="V.close" :submit="V.drawer.save">
-<fieldset v-for="g in [{k: 'parts', l: 'Features', d: V.drawer.parts, e: 'Keep at least one feature.'}, {k: 'facs', l: 'Facilities', d: V.drawer.facs, e: 'Keep at least one facility.'}]" :key="g.k" class="cks"><legend class="sr">{{ g.l }}</legend>
+<fieldset v-for="g in [{k: 'parts', l: 'Features', d: V.drawer.parts, e: 'Keep at least one feature.'}, {k: 'facs', l: 'Facilities', d: V.drawer.facs, e: 'Keep at least one facility.'}].filter((g) => g.d.items.length)" :key="g.k" class="cks"><legend class="sr">{{ g.l }}</legend>
 <div class="lb-r"><span class="lb" aria-hidden="true">{{ g.l }}</span><button type="button" class="addb" @click="g.d.toggleAll">{{ g.d.all ? 'Clear all' : 'Select all' }}</button></div>
 <div class="opts" :class="{one: g.k === 'facs'}"><label v-for="o in g.d.items" :key="o.v"><input type="checkbox" :checked="o.on" @change="o.pick" /><span>{{ o.v }}</span></label></div>
 <div v-if="V.drawer.tried && g.d.none" class="ferr" data-fx>{{ g.e }}</div>
