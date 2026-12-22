@@ -18,7 +18,7 @@ All data is made up. "Today" is Wednesday 2 December 2026.
 
 ## Prototype controls
 
-Click **Prototype controls** in the header, or press **P**, to open the panel. It changes the screen live.
+Click **Prototype controls** in the header, or press **P**, to open the panel. Pick a **Screen** and a **Scenario** from the two dropdowns; the screen changes live. The button beside Scenario restarts it.
 
 | Screen | Scenarios |
 | --- | --- |

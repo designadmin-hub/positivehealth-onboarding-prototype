@@ -2,13 +2,14 @@
 (function () {
   const { computed } = Vue;
 
+  /* Screens in the Screen dropdown, grouped by flow. Add a row here when a new screen is built. */
   PH.PROTO_SCREENS = [
     {
       name: 'Provider onboarding',
       items: [
-        { id: 'list', label: 'Onboarding list', hint: 'Every provider and how far along it is', icon: 'list', hash: '#/onboarding', match: (r) => r.name === 'list' },
-        { id: 'org', label: 'Organisation step', hint: 'Step 1 for KD Hospitals, part done', icon: 'form', hash: '#/onboarding/PRV-10048/organisation', match: (r) => r.name === 'org' && r.id !== 'new' },
-        { id: 'new', label: 'New provider', hint: 'Step 1 for a provider just created', icon: 'newDoc', hash: '#/onboarding/new/organisation', match: (r) => r.name === 'org' && r.id === 'new' }
+        { id: 'list', label: 'Onboarding list', hint: () => 'Every provider and how far along it is.', hash: '#/onboarding', match: (r) => r.name === 'list' },
+        { id: 'org', label: 'Organisation step', hint: (p) => 'Step 1 for ' + p.name + '.', hash: '#/onboarding/PRV-10048/organisation', match: (r) => r.name === 'org' && r.id !== 'new' },
+        { id: 'new', label: 'New provider', hint: () => 'Step 1 for a provider just created.', hash: '#/onboarding/new/organisation', match: (r) => r.name === 'org' && r.id === 'new' }
       ]
     }
   ];
@@ -26,27 +27,15 @@
 <div class="pp-body">
 
 <section class="pp-sec">
-<h3 id="pp-scr-h">Screen</h3>
-<div class="pp-screens">
-<label v-if="screenCount > 6" class="pp-find"><icon n="search" :size="15"></icon><input v-model="find" type="search" placeholder="Find a screen" aria-label="Find a screen" /></label>
-<div v-for="g in screenGroups" :key="g.name">
-<p class="pp-grp-h">{{ g.name }}</p>
-<ul class="pp-grp" :aria-label="g.name">
-<li v-for="x in g.items" :key="x.id"><button type="button" class="pp-scr" :class="{on: x.on}" :aria-current="x.on ? 'page' : null" @click="go(x.hash)"><span class="pp-scr-i"><icon :n="x.icon" :size="16"></icon></span><span class="pp-scr-t"><b>{{ x.label }}</b><small>{{ x.hint }}</small></span><icon v-if="x.on" class="pp-scr-ck" n="checkC" :size="18"></icon></button></li>
-</ul>
-</div>
-<p v-if="!screenGroups.length" class="pp-note">No screen matches “{{ find }}”.</p>
-</div>
+<div class="pp-f"><label for="pp-screen">Screen</label>
+<select class="sel" id="pp-screen" v-model="screenId" aria-describedby="pp-screen-d"><optgroup v-for="g in screens" :key="g.name" :label="g.name"><option v-for="x in g.items" :key="x.id" :value="x.id">{{ x.label }}</option></optgroup></select>
+<p class="pp-note" id="pp-screen-d">{{ screenHint }}</p></div>
+<div class="pp-f"><label for="pp-scenario">Scenario</label>
+<div class="pp-pick"><select class="sel" id="pp-scenario" :key="isList ? 'list' : 'org'" v-model="scenarioId" aria-describedby="pp-scenario-d"><option v-for="s in scenarios" :key="s.id" :value="s.id">{{ s.label }}</option></select><button type="button" class="pp-re" aria-label="Restart this scenario" title="Restart this scenario" @click="restart"><icon n="refresh"></icon></button></div>
+<p class="pp-note" id="pp-scenario-d">{{ scenarioHint }}</p></div>
 </section>
 
 <template v-if="isList">
-<section class="pp-sec">
-<h3>Scenario</h3>
-<div class="pp-cards" role="radiogroup" aria-label="List scenario">
-<button v-for="s in listScenarios" :key="s.id" type="button" role="radio" :aria-checked="L.scenario === s.id ? 'true' : 'false'" :class="{on: L.scenario === s.id}" @click="setScenario(s.id)"><b>{{ s.label }}</b><span>{{ s.hint }}</span></button>
-</div>
-<button type="button" class="pp-act" @click="replay"><icon n="refresh"></icon>Replay page load</button>
-</section>
 <section class="pp-sec">
 <h3>Who is signed in</h3>
 <seg v-model="L.role" label="Role" :options="[{v: 'admin', l: 'Super admin'}, {v: 'viewer', l: 'Read-only viewer'}]"></seg>
@@ -60,12 +49,6 @@
 </template>
 
 <template v-else>
-<section class="pp-sec">
-<h3>Scenario · {{ O.provider ? O.provider.name : '' }}</h3>
-<div class="pp-cards" role="radiogroup" aria-label="Organisation step scenario">
-<button v-for="s in orgScenarios" :key="s.id" type="button" role="radio" :aria-checked="O.scenario === s.id ? 'true' : 'false'" :class="{on: O.scenario === s.id}" @click="setScenario(s.id)"><b>{{ s.label }}</b><span>{{ s.hint }}</span></button>
-</div>
-</section>
 <section class="pp-sec">
 <h3>Identity</h3>
 <label class="pp-f">Web address<select class="sel" v-model="web"><option value="available">Available (checked)</option><option value="unchecked">Valid, not checked yet</option><option value="taken">Taken by another provider</option><option value="reserved">Reserved name</option><option value="invalid">Invalid characters</option><option value="empty">Empty</option></select></label>
@@ -152,31 +135,31 @@
           if (val) PH.scrollToSection(val); else O.state.open = null;
         }
       });
-      /* Screens, grouped by flow. Add a row here when a new screen is built. */
-      const find = Vue.ref('');
-      const screenCount = PH.PROTO_SCREENS.reduce((n, g) => n + g.items.length, 0);
-      const screenGroups = computed(() => {
-        const q = find.value.trim().toLowerCase();
-        return PH.PROTO_SCREENS.map((g) => ({
-          name: g.name,
-          items: g.items.filter((x) => !q || (x.label + ' ' + x.hint).toLowerCase().indexOf(q) > -1).map((x) => Object.assign({}, x, { on: x.match(S.route) }))
-        })).filter((g) => g.items.length);
+      const allScreens = PH.PROTO_SCREENS.reduce((a, g) => a.concat(g.items), []);
+      const screen = computed(() => allScreens.find((x) => x.match(S.route)) || allScreens[0]);
+      const screenId = computed({
+        get: () => screen.value.id,
+        set: (id) => PH.go(allScreens.find((x) => x.id === id).hash)
+      });
+      const scenarios = computed(() => (isList.value ? PH.LIST_SCENARIOS : PH.ORG_SCENARIOS));
+      const scenarioId = computed({
+        get: () => (isList.value ? L.scenario : O.scenario),
+        set: (id) => PH.setScenario(id)
       });
       const saveMode = computed({
         get: () => O.saveMode,
         set(val) { O.saveMode = val; O.save = val === 'auto' ? 'saved' : val; }
       });
       return {
-        S, P, L, O, isList, find, screenCount, screenGroups,
-        listScenarios: PH.LIST_SCENARIOS, orgScenarios: PH.ORG_SCENARIOS,
+        S, P, L, O, isList,
+        screens: PH.PROTO_SCREENS, screenId, screenHint: computed(() => screen.value.hint(O.provider || {})),
+        scenarios, scenarioId, scenarioHint: computed(() => (scenarios.value.find((s) => s.id === scenarioId.value) || {}).hint),
+        restart: () => PH.restartScenario(),
         web, saveMode,
         people, regs, inv1: field('inv1'), inv2: field('inv2'), entity: field('entity'), gst: field('gst'), jci: field('jci'), brand, openSec,
         admin1: computed(() => 'Invitation · ' + (O.provider ? O.provider.ppl.a[0][0] : '')),
         admin2: computed(() => 'Invitation · ' + (O.provider ? O.provider.ppl.a[1][0] : '')),
         invOpts: [{ v: 'notsent', l: 'Not sent' }, { v: 'sent', l: 'Sent, waiting' }, { v: 'expired', l: 'Expired' }, { v: 'accepted', l: 'Accepted' }],
-        go: (h) => PH.go(h),
-        setScenario: (id) => PH.setScenario(id),
-        replay: () => PH.replayListLoad(),
         copyLink: () => {
           try { navigator.clipboard.writeText(location.href); PH.toast('Link copied. It opens this screen and scenario.', 'success'); }
           catch (e) { PH.toast('Couldn’t copy. The link is in the address bar.', 'error'); }

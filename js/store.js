@@ -64,12 +64,6 @@
       L.status = 'ready';
     });
   };
-  PH.replayListLoad = function () {
-    const L = PH.store.list;
-    PH.bumpGen();
-    L.status = 'loading';
-    PH.later(PH.delay(1100), () => { L.status = L.scenario === 'error' ? 'error' : 'ready'; });
-  };
   PH.retryList = function () {
     const L = PH.store.list;
     L.retrying = true;
@@ -103,6 +97,12 @@
     if (PH.store.route.name === 'org') PH.applyOrgScenario(s);
     else PH.applyListScenario(s);
     PH.setUrlScenario(s);
+  };
+
+  /* Put the current scenario back to its starting point. On the list this also replays the page load. */
+  PH.restartScenario = function () {
+    if (PH.store.route.name === 'org') PH.applyOrgScenario(PH.store.org.scenario);
+    else PH.applyListScenario(PH.store.list.scenario, { firstLoad: true });
   };
 
   /* ---------- Router ---------- */
