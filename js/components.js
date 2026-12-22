@@ -191,6 +191,52 @@
 </div>`
   };
 
+  /* Help text behind an info icon. Opens on hover, focus or a tap, and closes with Esc.
+     A span, so it still works when the form around it is read-only. parts: [[name, meaning]] */
+  let tipN = 0, tipOpen = null;
+  PH.InfoTip = {
+    props: { about: String, text: String, parts: Array },
+    data() { return { id: 'tip-' + (++tipN), open: false }; },
+    beforeUnmount() { this.hide(); },
+    methods: {
+      place() {
+        if (!this.$refs.btn) return;
+        const b = this.$refs.btn.getBoundingClientRect(), p = this.$refs.pop, w = p.offsetWidth, h = p.offsetHeight, mid = b.left + b.width / 2;
+        const left = Math.max(8, Math.min(mid - w / 2, document.documentElement.clientWidth - w - 8)), below = b.top < h + 14;
+        p.style.left = left + 'px';
+        p.style.top = (below ? b.bottom + 6 : b.top - h - 6) + 'px';
+        p.style.setProperty('--ax', mid - left + 'px');
+        p.classList.toggle('below', below);
+      },
+      show() {
+        clearTimeout(this.timer);
+        if (this.open || !this.$refs.pop) return;
+        if (tipOpen) tipOpen.hide();
+        tipOpen = this;
+        this.open = true;
+        this.$refs.pop.showPopover();
+        this.place();
+        window.addEventListener('scroll', this.place, true);
+        window.addEventListener('resize', this.place);
+      },
+      hide() {
+        clearTimeout(this.timer);
+        this.pinned = false;
+        if (!this.open) return;
+        this.open = false;
+        if (tipOpen === this) tipOpen = null;
+        if (this.$refs.pop) this.$refs.pop.hidePopover();
+        window.removeEventListener('scroll', this.place, true);
+        window.removeEventListener('resize', this.place);
+      },
+      leave() { clearTimeout(this.timer); if (!this.pinned) this.timer = setTimeout(this.hide, 140); },
+      focus() { if (this.$refs.btn.matches(':focus-visible')) { this.show(); this.pinned = true; } },
+      press() { const was = this.pinned; this.show(); this.pinned = !was; },
+      esc(e) { if (this.open) { e.stopPropagation(); this.hide(); } }
+    },
+    template: `<span class="inf" @mouseenter="show" @mouseleave="leave" @click.stop><span ref="btn" class="inf-b" role="button" tabindex="0" :aria-label="'About ' + about" :aria-describedby="id" @click="press" @focus="focus" @blur="hide" @keydown.enter.prevent.stop="press" @keydown.space.prevent.stop="press" @keydown.esc="esc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg></span><span ref="pop" popover="manual" class="inf-p" role="tooltip" :id="id">{{ text }}<span v-if="parts" class="inf-l" :class="{gap: text}"><span v-for="x in parts" :key="x[0]"><b>{{ x[0] }}</b><span>{{ x[1] }}</span></span></span></span></span>`
+  };
+
   /* Copies a whole value, then says so. A span, so it still works when the form around it is read-only. */
   PH.CopyBtn = {
     props: { text: String, what: String, iconOnly: Boolean },

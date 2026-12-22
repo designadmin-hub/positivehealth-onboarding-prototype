@@ -4,7 +4,7 @@
 
   PH.ListScreen = {
     name: 'ListScreen',
-    components: { CountUp: PH.CountUp, Icon: PH.Icon },
+    components: { InfoTip: PH.InfoTip, CountUp: PH.CountUp, Icon: PH.Icon },
     template: `
 <main class="page" style="padding:20px 28px 40px;display:flex;flex-direction:column;gap:20px;box-sizing:border-box;width:100%;max-width:1440px">
 <div class="ph">
@@ -71,7 +71,7 @@
 <thead><tr>
 <th scope="col" style="width:22%">Provider</th>
 <th scope="col" style="width:14%">Status</th>
-<th scope="col" style="width:16%">Progress</th>
+<th scope="col" style="width:16%"><span class="th-i">Progress<info-tip about="progress" text="The share of all five stages that is complete."></info-tip></span></th>
 <th scope="col" style="width:8%">Overdue</th>
 <th scope="col" style="width:17%">Next step</th>
 <th scope="col" style="width:11%">Go-live</th>
@@ -120,7 +120,7 @@
 </div>
 </template>
 
-<div class="tfoot"><span>Progress is the share of all five stages that is complete.</span><span v-if="!loading && L.status !== 'error'">Showing {{ rows.length }} of {{ L.providers.length }} providers</span></div>
+<div class="tfoot"><span v-if="!loading && L.status !== 'error'">Showing {{ rows.length }} of {{ L.providers.length }} providers</span></div>
 </section>
 </main>`,
     setup() {

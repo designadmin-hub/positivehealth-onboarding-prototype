@@ -15,6 +15,7 @@ All data is made up. "Today" is Wednesday 2 December 2026.
 - Each section ends with **Save and continue**. It checks the section, shows what needs fixing next to each field, and opens the next section that still needs work. Brand and region is the last section and optional: its button just says **Save**, and it can be skipped.
 - People and Accreditation start as fields. Once someone is saved they show as a card, with edit, remove (and undo) and make primary. Accreditation shows a card for the CE registration and one for each certificate.
 - Every section sits on the same three-column grid (two on tablets, one on phones). A field fills one column, 360px at most on a large screen, and rows can end early. The grid classes are under "Page grid" in `css/app.css`.
+- Help text sits behind an info icon next to the label it explains (`<info-tip>` in `js/components.js`). It opens on hover, keyboard focus or a tap, and Esc closes it. Errors and live status stay on the page.
 - PAN is entered in three boxes (5 letters, 4 digits, 1 letter), and the CIN in six. Typing moves on to the next box. Copy takes the whole number, and pasting a whole PAN, GSTIN or CIN into any box fills them all. The GSTIN is built from parts: the state code follows the registered address, and the PAN part is filled in from the PAN above.
 - The brand colour has six presets that pass contrast, a colour picker and a hex field. A colour that fails gets a darker shade that passes, in one click.
 

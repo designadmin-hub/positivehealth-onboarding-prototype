@@ -60,16 +60,16 @@
   const AZ = /[^A-Z]/g, NUM = /[^0-9]/g;
   const ID_PARTS = {
     cin: [
-      { max: 1, bad: /[^LU]/g, cap: 'L or U', name: 'the first letter', hint: 'A CIN starts with L (listed) or U (not listed).', ph: 'U', flex: '2.2 1 0' },
-      { max: 5, bad: NUM, cap: 'Industry code', name: 'the industry code', hint: 'The industry code is 5 digits.', ph: '00000', flex: '4.8 1 0' },
-      { max: 2, bad: AZ, cap: 'State', name: 'the state', hint: 'The state is 2 letters, like GJ.', ph: 'GJ', flex: '3 1 0' },
-      { max: 4, bad: NUM, cap: 'Year', name: 'the year', hint: 'The year is 4 digits.', ph: '0000', flex: '3.3 1 0' },
-      { max: 3, bad: AZ, cap: 'Type', name: 'the company type', hint: 'The company type is 3 letters, like PTC.', ph: 'PTC', flex: '2.7 1 0' },
-      { max: 6, bad: NUM, cap: 'Registration no.', name: 'the registration number', hint: 'The registration number is 6 digits.', ph: '000000', flex: '4 1 0' }
+      { max: 1, bad: /[^LU]/g, cap: 'L or U', d: 'Listed or not listed', name: 'the first letter', hint: 'A CIN starts with L (listed) or U (not listed).', ph: 'U', flex: '2.2 1 0' },
+      { max: 5, bad: NUM, cap: 'Industry code', d: '5 digits', name: 'the industry code', hint: 'The industry code is 5 digits.', ph: '00000', flex: '4.8 1 0' },
+      { max: 2, bad: AZ, cap: 'State', d: '2 letters, like GJ', name: 'the state', hint: 'The state is 2 letters, like GJ.', ph: 'GJ', flex: '3 1 0' },
+      { max: 4, bad: NUM, cap: 'Year', d: '4 digits', name: 'the year', hint: 'The year is 4 digits.', ph: '0000', flex: '3.3 1 0' },
+      { max: 3, bad: AZ, cap: 'Type', d: '3 letters, like PTC', name: 'the company type', hint: 'The company type is 3 letters, like PTC.', ph: 'PTC', flex: '2.7 1 0' },
+      { max: 6, bad: NUM, cap: 'Registration no.', d: '6 digits', name: 'the registration number', hint: 'The registration number is 6 digits.', ph: '000000', flex: '4 1 0' }
     ],
     llpin: [
-      { max: 3, bad: AZ, cap: '3 letters', name: 'the 3 letters', hint: 'An LLPIN starts with 3 letters.', ph: 'AAB', flex: '3 1 0' },
-      { max: 4, bad: NUM, cap: '4 digits', name: 'the 4 digits', hint: 'The last part is 4 digits.', ph: '0000', flex: '4 1 0' }
+      { max: 3, bad: AZ, cap: 'First part', d: '3 letters', name: 'the 3 letters', hint: 'An LLPIN starts with 3 letters.', ph: 'AAB', flex: '3 1 0' },
+      { max: 4, bad: NUM, cap: 'Second part', d: '4 digits', name: 'the 4 digits', hint: 'The last part is 4 digits.', ph: '0000', flex: '4 1 0' }
     ]
   };
   const ID_KIND = { pvt: 'cin', pub: 'cin', llp: 'llpin', trust: 'reg' };
@@ -274,7 +274,7 @@
       };
     });
     const pn = !v.pin ? 'typing' : st.pinNote || 'filled';
-    const pinMsg = pn === 'filled' ? 'City and state filled in from PIN ' + v.pin + '. Change them if they’re wrong.' : pn === 'unknown' ? 'We couldn’t find this PIN. Enter the city and state yourself.' : pn === 'typing' ? 'Enter a 6-digit PIN to fill in the city and state.' : 'City and state edited by hand.';
+    const pinMsg = pn === 'unknown' ? 'We couldn’t find this PIN. Enter the city and state yourself.' : '';
     const title = trim(v.orgName) || (p.isNew ? 'New provider' : p.name);
 
     /* ---------- Identity ---------- */
@@ -692,21 +692,23 @@
       /* Only a section with another one after it says "continue". The last section, or one where everything else
          is done, just saves: moving on to Facilities is the job of the bar at the bottom. */
       const goesOn = k !== LAST && !!nk;
-      const hint = goesOn ? 'Next: ' + NAMES[nk]
-        : k !== LAST ? 'Every other section is complete'
-          : stillToFill.length === 1 ? 'Still to fill: ' + NAMES[stillToFill[0]]
-            : stillToFill.length ? stillToFill.length + ' required sections still to fill' : 'This is the last section';
+      const skip = k === 'brand' && pending('brand') ? skipBrand : null;
+      const hint = goesOn ? 'Saves this section and opens ' + NAMES[nk] + '.'
+        : k !== LAST ? 'Every other section is complete.'
+          : stillToFill.length === 1 ? 'Still to fill: ' + NAMES[stillToFill[0]] + '.'
+            : stillToFill.length ? stillToFill.length + ' required sections still to fill.' : 'This is the last section.';
+      const foot = (skip ? 'If you skip this, PositiveHealth defaults are used: Clinical Blue, Asia/Kolkata, INR and English. You can change them before go-live. ' : '') + hint;
       sec[k] = {
         id: k, open: isOpen(k), done: done[k], status: status(k),
         toggle: () => (st.open === 'all' ? set({ shut: Object.assign({}, st.shut, { [k]: !(st.shut || {})[k] }) }) : set({ open: st.open === k ? null : k })),
         showSum: !isOpen(k) && done[k], summary: SUM[k],
         cta: goesOn ? 'Save and continue' : 'Save', arrow: goesOn,
-        hint,
+        hint: foot,
         errCount: n,
         errText: k === 'brand' ? 'Pick a colour that passes contrast, or skip for now.' : n === 1 ? '1 thing to fix before you continue' : n + ' things to fix before you continue',
         tryN: (st.tries || {})[k] || 0,
         save: saveSection(k),
-        skip: k === 'brand' && pending('brand') ? skipBrand : null
+        skip
       };
     });
 
@@ -732,6 +734,7 @@
       entity, onEntity: (ev) => set({ entity: ev.target.value }),
       showId, noId: !showId, idLabel: E[1], idHint: E[2], idPh: E[3], idNeed: E[4],
       idEmpty, idOk, idText, idBoxes, idPaste, idOne: idSpec ? '' : idVals[0], onIdOne: (ev) => putId([ev.target.value.toUpperCase()]), idShort: E[5],
+      idTip: E[4] + (E[2] ? ' ' + E[2] : '') + (idSpec ? ' Paste the full ' + E[5] + ' into any box to fill them all.' : ''), idPartsTip: idSpec ? idSpec.map((x) => [x.cap, x.d]) : null,
       idFull: idSpec ? 'Type or paste the full ' + E[5] + '. Pasting fills every box.' : '',
       seg, segBad, segHint: st.segHint || {}, pan, panOk, panPaste, gstPaste,
       gstReg: gst === 'reg', gstNone: gst === 'none', gstPending: gst === 'pending',
@@ -796,12 +799,14 @@
   /* Section header: number (or a tick when complete), title, a summary once complete, status and chevron */
   PH.SecHead = {
     props: { s: Object, n: Number, title: String, desc: String, hid: String },
+    components: { InfoTip: PH.InfoTip },
     template: `<div class="sec-h" @click="s.toggle">
-<span class="sec-n" :class="{ok: s.done}"><svg v-if="s.done" class="ic draw" viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;stroke-width:2.8"><path d="M5 12l5 5 9-10" /></svg><template v-else>{{ n }}</template></span>
 <div class="sec-hx">
+<span class="sec-n" :class="{ok: s.done}"><svg v-if="s.done" class="ic draw" viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;stroke-width:2.8"><path d="M5 12l5 5 9-10" /></svg><template v-else>{{ n }}</template></span>
 <h2 :id="hid" class="sec-t"><button type="button" class="sec-btn" :aria-expanded="s.open ? 'true' : 'false'" :aria-controls="'b-' + s.id">{{ title }}</button></h2>
-<p class="sec-d" :class="{sum: s.showSum}" :key="s.showSum ? 'sum' : 'desc'" data-fx>{{ s.showSum ? s.summary : desc }}</p>
+<info-tip :about="title" :text="desc + '.'"></info-tip>
 </div>
+<p class="sec-d"><span v-if="s.showSum" data-fx>{{ s.summary }}</span></p>
 <span class="pl" :class="s.status.cls" :key="s.status.t" data-fx>{{ s.status.t }}</span>
 <svg class="ic chev-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
 </div>`
@@ -810,12 +815,13 @@
   /* Section footer: what's left to fix, and the Save and continue button */
   PH.SecFoot = {
     props: { s: Object },
+    components: { InfoTip: PH.InfoTip },
     template: `<div class="sec-foot">
 <div aria-live="polite" style="flex:1 1 220px;min-width:0">
 <span v-if="s.errCount" class="sec-err" :key="'e' + s.tryN" data-fx><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v6M12 16.5h.01" /></svg>{{ s.errText }}</span>
-<span v-else class="sec-hint">{{ s.hint }}</span>
 </div>
 <div class="sec-acts">
+<info-tip about="saving this section" :text="s.hint"></info-tip>
 <button v-if="s.skip" type="button" class="b2" @click="s.skip">Skip for now</button>
 <button type="button" class="b1" :class="{shake: s.tryN && s.errCount}" :key="'b' + s.tryN" @click="s.save">{{ s.cta }}<svg v-if="s.arrow" class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
 </div>
@@ -824,7 +830,7 @@
 
   PH.OrgScreen = {
     name: 'OrgScreen',
-    components: { SecHead: PH.SecHead, SecFoot: PH.SecFoot, PersonRow: PH.PersonRow, PersonCard: PH.PersonCard, CopyBtn: PH.CopyBtn, DateField: PH.DateField },
+    components: { SecHead: PH.SecHead, SecFoot: PH.SecFoot, PersonRow: PH.PersonRow, PersonCard: PH.PersonCard, CopyBtn: PH.CopyBtn, InfoTip: PH.InfoTip, DateField: PH.DateField },
     template: PH.orgTemplate,
     setup() {
       const org = PH.store.org;
