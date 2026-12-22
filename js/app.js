@@ -131,12 +131,13 @@
   document.addEventListener('keydown', (e) => {
     const S = PH.store;
     if (e.key === 'Escape') {
+      if (e.target.tagName === 'OPTION' || e.target.closest('[popover]')) return;
       if (S.ui.modal && !S.ui.modal.busy) { S.ui.modal = null; return; }
       if (S.ui.menu || S.list.filterOpen) { S.ui.menu = false; S.list.filterOpen = false; return; }
       if (S.proto.open) S.proto.open = false;
       return;
     }
-    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
+    const typing = /^(INPUT|TEXTAREA|SELECT|OPTION)$/.test(e.target.tagName) || e.target.isContentEditable;
     if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'p' || e.key === 'P')) {
       e.preventDefault();
       S.proto.open = !S.proto.open;

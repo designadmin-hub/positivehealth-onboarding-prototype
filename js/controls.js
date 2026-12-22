@@ -56,7 +56,7 @@
 </section>
 <section class="pp-sec">
 <h3>People</h3>
-<seg v-model="people" label="People" :options="[{v: true, l: 'Added'}, {v: false, l: 'None yet'}]"></seg>
+<seg v-model="people" label="People" :options="[{v: true, l: 'Filled in'}, {v: false, l: 'Empty'}]"></seg>
 <template v-if="people">
 <label class="pp-f">{{ admin1 }}<select class="sel" v-model="inv1"><option v-for="o in invOpts" :key="o.v" :value="o.v">{{ o.l }}</option></select></label>
 <label class="pp-f">{{ admin2 }}<select class="sel" v-model="inv2"><option v-for="o in invOpts" :key="o.v" :value="o.v">{{ o.l }}</option></select></label>
@@ -68,15 +68,15 @@
 <div class="pp-f">GST<seg v-model="gst" label="GST registration" :options="[{v: 'reg', l: 'Registered'}, {v: 'none', l: 'Not registered'}, {v: 'pending', l: 'Applied'}]"></seg></div>
 </section>
 <section class="pp-sec">
-<h3>Registration and accreditation</h3>
-<seg v-model="regs" label="Registrations" :options="[{v: true, l: 'Added'}, {v: false, l: 'None yet'}]"></seg>
-<div v-if="regs" class="pp-f">JCI certificate<seg v-model="jci" label="JCI certificate" :options="[{v: 'valid', l: 'Valid'}, {v: 'due', l: 'Renewal due'}, {v: 'expired', l: 'Expired'}]"></seg></div>
+<h3>Accreditation</h3>
+<seg v-model="regs" label="Accreditation" :options="[{v: true, l: 'Filled in'}, {v: false, l: 'Empty'}]"></seg>
+<div v-if="hasJci" class="pp-f">JCI certificate expiry<seg v-model="jci" label="JCI certificate" :options="[{v: 'valid', l: 'Valid'}, {v: 'due', l: 'Renewal due'}, {v: 'expired', l: 'Expired'}]"></seg><p class="pp-note">JCI is Joint Commission International, an international hospital accreditation. This moves its expiry date.</p></div>
 </section>
 <section class="pp-sec">
 <h3>Brand and saving</h3>
 <div class="pp-f">Brand colour<seg v-model="brand" label="Brand colour" :options="[{v: 'pass', l: 'Passes contrast'}, {v: 'fail', l: 'Fails contrast'}]"></seg></div>
 <div class="pp-f">Autosave<seg v-model="saveMode" label="Autosave" :options="[{v: 'auto', l: 'Works'}, {v: 'saving', l: 'Stuck saving'}, {v: 'failed', l: 'Fails'}]"></seg></div>
-<label class="pp-f">Open section<select class="sel" v-model="openSec"><option value="">None (all collapsed)</option><option value="all">All sections (to review every field)</option><option value="identity">1 · Identity</option><option value="people">2 · People</option><option value="legal">3 · Legal and tax</option><option value="registration">4 · Registration and accreditation</option><option value="brand">5 · Brand and region</option></select></label>
+<label class="pp-f">Open section<select class="sel" v-model="openSec"><option value="">None (all collapsed)</option><option value="all">All sections (to review every field)</option><option value="identity">1 · Identity</option><option value="people">2 · People</option><option value="legal">3 · Legal and tax</option><option value="registration">4 · Accreditation</option><option value="brand">5 · Brand and region</option></select></label>
 <p class="pp-note">One section is open at a time. Save and continue checks it and opens the next one.</p>
 </section>
 </template>
@@ -115,14 +115,20 @@
           Object.assign(O.state, map[val], { checking: false, checkErr: false });
         }
       });
+      const source = () => PH.orgSource(O.provider, true);
       const people = computed({
-        get: () => (st().nC || 0) > 0 && (st().nA || 0) > 0,
-        set(val) { Object.assign(O.state, val ? { nC: 2, nA: 2 } : { nC: 0, nA: 0 }); }
+        get: () => !!st().ppl && !!st().ppl.c[0].f,
+        set(val) { Object.assign(O.state, { ppl: PH.orgPeople(source(), val) }); }
       });
       const regs = computed({
-        get: () => st().regs !== false,
-        set(val) { Object.assign(O.state, { regs: val, accs: val }); }
+        get: () => !!st().ce,
+        set(val) { Object.assign(O.state, val ? { ce: source().ce, acc: ['NABH', 'JCI'], certs: PH.orgCerts('due') } : { ce: '', acc: [], certs: {} }); }
       });
+      const jci = computed({
+        get: () => PH.expiry(((st().certs || {}).JCI || {}).until).k,
+        set(val) { O.state.certs = Object.assign({}, O.state.certs, { JCI: Object.assign({ no: '' }, O.state.certs.JCI, { until: PH.JCI_DATES[val] }) }); }
+      });
+      const adminName = (i) => { const a = st().ppl && st().ppl.a[i]; return 'Invitation · ' + (a && a.f ? a.f + ' ' + a.l : i ? 'Second administrator' : 'Primary administrator'); };
       const brand = computed({
         get: () => (PH.contrast(st().brand === 'custom' && st().custom ? st().custom : '#3743B5') >= 4.5 ? 'pass' : 'fail'),
         set(val) { Object.assign(O.state, val === 'fail' ? { brand: 'custom', custom: '#E9A23B', hexDraft: null } : { brand: 'blue', hexDraft: null }); }
@@ -156,9 +162,9 @@
         scenarios, scenarioId, scenarioHint: computed(() => (scenarios.value.find((s) => s.id === scenarioId.value) || {}).hint),
         restart: () => PH.restartScenario(),
         web, saveMode,
-        people, regs, inv1: field('inv1'), inv2: field('inv2'), entity: field('entity'), gst: field('gst'), jci: field('jci'), brand, openSec,
-        admin1: computed(() => 'Invitation · ' + (O.provider ? O.provider.ppl.a[0][0] : '')),
-        admin2: computed(() => 'Invitation · ' + (O.provider ? O.provider.ppl.a[1][0] : '')),
+        people, regs, inv1: field('inv1'), inv2: field('inv2'), entity: field('entity'), gst: field('gst'), jci, hasJci: computed(() => (st().acc || []).indexOf('JCI') > -1), brand, openSec,
+        admin1: computed(() => adminName(0)),
+        admin2: computed(() => adminName(1)),
         invOpts: [{ v: 'notsent', l: 'Not sent' }, { v: 'sent', l: 'Sent, waiting' }, { v: 'expired', l: 'Expired' }, { v: 'accepted', l: 'Accepted' }],
         copyLink: () => {
           try { navigator.clipboard.writeText(location.href); PH.toast('Link copied. It opens this screen and scenario.', 'success'); }

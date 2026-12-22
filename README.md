@@ -30,9 +30,9 @@ Finer controls:
 - **List:** signed-in role (super admin or read-only viewer), and whether "Create provider" succeeds or fails.
 - **Organisation step:**
   - Web address state (available, unchecked, taken, reserved, invalid, empty) and a server error on the availability check.
-  - People present or not, and each administrator's invitation (not sent, sent, expired, accepted).
+  - People filled in or empty, and each administrator's invitation (not sent, sent, expired, accepted).
   - Entity type (changes which company number is asked for) and GST registration.
-  - Registrations present or not, and the JCI certificate (valid, renewal due, expired).
+  - Accreditation filled in or empty, and when the JCI certificate expires (valid, renewal due, expired). JCI is Joint Commission International.
   - Brand colour that passes or fails contrast, and autosave that works, hangs or fails.
   - Which section is open.
 - **Everywhere:** slow network, reduce motion, and highlight clickable areas.

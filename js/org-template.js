@@ -68,7 +68,7 @@ PH.orgTemplate = `
 <span v-if="V.showChecking" style="color:#4A5070;display:flex;align-items:center;gap:8px" data-fx><span class="spin spin-d" aria-hidden="true"></span>Checking with the server…</span>
 <span v-if="V.showCheckErr" style="color:#B42318;display:flex;align-items:center;gap:6px;font-weight:600" data-fx><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9 9l6 6M15 9l-6 6" /></svg>Couldn’t check right now. The server didn’t respond. Try again.</span>
 </div>
-<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:12px;color:#5A6080">Suggestions from the name:
+<div v-if="V.sugg.length" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:12px;color:#5A6080">Suggestions from the name:
 <button v-for="(sg, sgIdx) in V.sugg" :key="sgIdx" @click="sg.pick" class="mono" style="height:30px;padding:0 10px;border-radius:8px;border:1px solid #D5D9E6;background:#fff;color:#2F379E;font-size:12px;cursor:pointer">{{ sg.s }}</button>
 </div>
 <div style="margin-top:12px;display:flex;align-items:center;gap:12px;background:#F7F8FC;border:1px solid #E6E8F0;border-radius:10px;padding:12px 14px">
@@ -103,96 +103,30 @@ PH.orgTemplate = `
 </div>
 </section>
 <section id="people" class="card sec" :class="{flash: V.flash === 'people', open: V.sec.people.open}" aria-labelledby="s2h">
-<sec-head :s="V.sec.people" :n="2" title="People" desc="Organisation contacts and hospital administrators" hid="s2h"></sec-head>
+<sec-head :s="V.sec.people" :n="2" title="People" desc="Primary contact, other contacts and hospital administrators" hid="s2h"></sec-head>
 <div class="clps" id="b-people" :class="{closed: !V.sec.people.open}" :inert="!V.sec.people.open ? '' : null">
 <fieldset class="clps-in" :disabled="V.readOnly">
-<div style="border-top:1px solid #EEF0F6;padding:20px 22px 22px;display:flex;flex-direction:column;gap:20px">
-<div style="display:flex;gap:10px;align-items:flex-start;background:#F4F5FE;border:1px solid #DCDFF8;border-radius:10px;padding:12px 14px;font-size:13px;color:#2F3570">
-<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="margin-top:1px"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
-<div><b>Three separate things.</b> A job title says what someone does. A contact role says who we call. System access says what they can do in PositiveHealth. Being a contact never grants access.</div>
+<div style="border-top:1px solid #EEF0F6;padding:16px 22px 22px">
+<div class="pl-h">
+<h3 class="kb">Contacts</h3>
+<div class="pl-r"><span class="pl-key"><svg class="ic star-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" /></svg>Primary contact</span>
+<button v-if="!V.readOnly" type="button" class="addb" @click="V.addContact"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Add contact</button></div>
 </div>
-<div>
-<div class="sub-h">
-<h3 class="h3">Organisation contacts</h3>
-<button type="button" class="addb" @click="V.addContact"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Add contact</button>
+<div class="plist"><person-row v-for="r in V.contacts" :key="r.id" :r="r"></person-row></div>
+<div class="pl-h" style="margin-top:20px;padding-top:14px;border-top:1px dashed #D9DCE8">
+<h3 class="kb">Hospital administrators</h3>
+<label class="ck"><input type="checkbox" :checked="V.sameAsContact" @change="V.onSame" />Primary is the same as the primary contact</label>
 </div>
-<div v-if="V.contacts.length" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px">
-<div v-for="c in V.contacts" :key="c.email" class="rec">
-<div style="display:flex;gap:12px;align-items:flex-start">
-<span class="av">{{ c.ini }}</span>
-<div style="flex:1;min-width:0">
-<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:14px">{{ c.name }}</b><span class="pl" :class="c.primary ? 'pl-ind' : 'pl-grey'">{{ c.role }}</span>
+<div class="plist"><person-row v-for="r in V.admins" :key="r.id" :r="r">
+<div v-if="r.ready" class="pnote" aria-live="polite" data-fx><span>Access to {{ r.access }}</span><span aria-hidden="true">·</span>
+<template v-if="r.inv === 'notsent'"><span>Invitation not sent</span><button v-if="!V.readOnly" type="button" class="lnk" @click="r.send">Send invitation</button></template>
+<template v-else-if="r.inv === 'expired'"><span style="color:#9A4A00;font-weight:600">Invitation expired Mon 30 Nov</span><button v-if="!V.readOnly" type="button" class="lnk" @click="r.send">Resend</button></template>
+<template v-else-if="r.inv === 'sending'"><span class="spin spin-d" aria-hidden="true"></span><span>Sending invitation…</span></template>
+<template v-else-if="r.inv === 'sent'"><span style="color:#12704B;font-weight:600">Invitation sent, expires Wed 9 Dec</span><button v-if="!V.readOnly" type="button" class="lnk" @click="r.send">Resend</button></template>
+<template v-else><span style="color:#12704B;font-weight:600">Invitation accepted Tue 1 Dec</span></template>
 </div>
-<div style="font-size:13px;color:#5A6080;margin-top:2px">{{ c.title }}</div>
-<div style="display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:13px;color:#3A3F5C"><span style="display:flex;align-items:center;gap:8px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>{{ c.email }}</span><span style="display:flex;align-items:center;gap:8px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" /></svg>{{ c.phone }}</span>
-</div>
-</div>
-<button type="button" class="more" :aria-label="'More actions for ' + c.name" @click="V.soon('Contact actions')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.2" /><circle cx="12" cy="12" r="1.2" /><circle cx="12" cy="19" r="1.2" /></svg>
-</button>
-</div>
-<div style="margin-top:12px;padding-top:10px;border-top:1px solid #EEF0F6;font-size:12px;color:#5A6080;display:flex;align-items:center;gap:6px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM4 4l16 16" /></svg>No system access</div>
-</div>
-</div>
-<div v-else class="empty-card" :class="{bad: V.e.contacts}" data-fx><span class="empty-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M19 8v6M16 11h6" /></svg></span>
-<div style="flex:1 1 240px;min-width:0"><b style="font-size:14px">No contacts yet</b>
-<div style="font-size:13px;color:#5A6080;margin-top:2px">Add the person we call about this onboarding. One contact must be primary.</div>
-</div>
-<button type="button" class="b2" @click="V.addContact">Add contact</button>
-</div>
-<div v-if="V.e.contacts" class="ferr" data-fx>{{ V.e.contacts }}</div>
-<div v-if="V.contacts.length" class="hn">The primary contact can only be removed after someone else is made primary.</div>
-</div>
-<div style="border-top:1px solid #EEF0F6;padding-top:18px">
-<div class="sub-h">
-<h3 class="h3">Hospital administrators</h3>
-<button type="button" class="addb" @click="V.addAdmin"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Add administrator</button>
-</div>
-<button v-if="V.contacts.length" type="button" class="link-card" @click="V.soon('Making a contact an administrator')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color:#3B44B0"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg><span style="flex:1;min-width:0"><span style="display:block;font-size:14px;font-weight:700">Make an existing contact an administrator</span><span style="display:block;font-size:12px;color:#5A6080;margin-top:2px">Reuses their details, so nobody is entered twice. A duplicate email is matched to the existing person.</span></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
-</button>
-<div v-if="V.admins.length" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px">
-<div v-for="a in V.admins" :key="a.email" class="rec">
-<div style="display:flex;gap:12px;align-items:flex-start">
-<span class="av">{{ a.ini }}</span>
-<div style="flex:1;min-width:0">
-<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:14px">{{ a.name }}</b><span v-if="a.primary" class="pl pl-ind">Primary admin</span>
-</div>
-<div style="font-size:13px;color:#5A6080;margin-top:2px">{{ a.title }} · {{ a.email }}</div>
-</div>
-<button type="button" class="more" :aria-label="'More actions for ' + a.name" @click="V.soon('Administrator actions')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.2" /><circle cx="12" cy="12" r="1.2" /><circle cx="12" cy="19" r="1.2" /></svg>
-</button>
-</div>
-<dl style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:12px 0 0;font-size:13px">
-<dt style="color:#5A6080">System access</dt>
-<dd style="margin:0;font-weight:600">{{ a.access }}</dd>
-<dt style="color:#5A6080">Facilities</dt>
-<dd style="margin:0;font-weight:600">{{ a.fac }}</dd>
-</dl>
-<div class="inv" aria-live="polite">
-<template v-if="a.inv === 'notsent'"><span style="color:#5A6080">Invitation not sent</span>
-<button type="button" class="lnk" @click="a.send">Send invitation</button>
-</template>
-<template v-else-if="a.inv === 'expired'"><span style="color:#9A4A00;font-weight:600">Invitation expired Mon 30 Nov</span>
-<button type="button" class="lnk" @click="a.send">Resend</button>
-</template>
-<template v-else-if="a.inv === 'sending'"><span style="color:#4A5070;display:flex;align-items:center;gap:8px"><span class="spin spin-d" aria-hidden="true"></span>Sending invitation…</span>
-</template>
-<template v-else-if="a.inv === 'sent'"><span data-fx style="color:#12704B;font-weight:600;display:flex;align-items:center;gap:6px"><svg class="ic draw" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" /></svg>Invitation sent · expires Wed 9 Dec</span>
-<button type="button" class="lnk" @click="a.send">Resend</button>
-</template>
-<template v-else><span data-fx style="color:#12704B;font-weight:600;display:flex;align-items:center;gap:6px"><svg class="ic draw" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" /></svg>Accepted · signed in Tue 1 Dec</span>
-</template>
-</div>
-</div>
-</div>
-<div v-else class="empty-card" :class="{bad: V.e.admins}" data-fx><span class="empty-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px"><circle cx="8" cy="15" r="4" /><path d="M11 12l9-9M17 6l3 3" /></svg></span>
-<div style="flex:1 1 240px;min-width:0"><b style="font-size:14px">No administrators yet</b>
-<div style="font-size:13px;color:#5A6080;margin-top:2px">Administrators get system access to PositiveHealth. Invite at least one organisation administrator.</div>
-</div>
-<button type="button" class="b2" @click="V.addAdmin">Add administrator</button>
-</div>
-<div v-if="V.e.admins" class="ferr" data-fx>{{ V.e.admins }}</div>
-<div class="hn">If an administrator leaves, their access is revoked and their facilities can be reassigned.</div>
-</div>
+</person-row></div>
+<div class="hn" style="margin-top:12px">Administrators can sign in to PositiveHealth; contacts can’t. The second administrator is optional.</div>
 </div>
 <sec-foot v-if="!V.readOnly" :s="V.sec.people"></sec-foot>
 </fieldset>
@@ -330,132 +264,40 @@ PH.orgTemplate = `
 </div>
 </section>
 <section id="registration" class="card sec" :class="{flash: V.flash === 'registration', open: V.sec.registration.open}" aria-labelledby="s4h">
-<sec-head :s="V.sec.registration" :n="4" title="Registration and accreditation" desc="Licences to operate, and quality certificates" hid="s4h"></sec-head>
+<sec-head :s="V.sec.registration" :n="4" title="Accreditation" desc="CE registration and accreditation" hid="s4h"></sec-head>
 <div class="clps" id="b-registration" :class="{closed: !V.sec.registration.open}" :inert="!V.sec.registration.open ? '' : null">
 <fieldset class="clps-in" :disabled="V.readOnly">
-<div style="border-top:1px solid #EEF0F6;padding:20px 22px 22px;display:flex;flex-direction:column;gap:20px">
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
-<div style="background:#F7F8FC;border-radius:10px;padding:12px 14px"><span class="kb">Registration</span>
-<div style="font-size:13px;color:#3A3F5C;margin-top:4px">A licence to operate, issued by a government authority. Often required by law.</div>
-</div>
-<div style="background:#F7F8FC;border-radius:10px;padding:12px 14px"><span class="kb">Accreditation</span>
-<div style="font-size:13px;color:#3A3F5C;margin-top:4px">A voluntary quality certificate, such as NABH or JCI. A hospital can hold several.</div>
-</div>
+<div style="border-top:1px solid #EEF0F6;padding:20px 22px 22px">
+<div class="acw"><div class="acg">
+<div>
+<label class="lb" for="f-ce">Registration no. <small>CE Act</small></label>
+<input class="f mono" id="f-ce" autocomplete="off" spellcheck="false" placeholder="GJ/AMC/CE/2019/0457" :class="{bad: V.e.ce}" :aria-invalid="V.e.ce ? 'true' : null" :value="V.ce" @input="V.onCe" />
+<div v-if="V.e.ce" class="ferr" data-fx>{{ V.e.ce }}</div>
 </div>
 <div>
-<div class="sub-h">
-<h3 class="h3">Regulatory registrations</h3>
-<button type="button" class="addb" @click="V.addReg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Add registration</button>
+<span class="lb" id="acc-l">Accreditation</span>
+<div class="aseg" :class="{bad: V.e.acc}" role="group" aria-labelledby="acc-l">
+<button v-for="o in V.accOpts" :key="o.v" type="button" :class="{on: o.on}" :aria-pressed="o.on ? 'true' : 'false'" @click="o.pick"><svg v-if="o.on" class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>{{ o.v }}</button>
 </div>
-<div v-if="V.hasRegs" class="rec" data-fx>
-<div style="display:flex;gap:12px;align-items:flex-start">
-<div style="flex:1;min-width:0"><b style="font-size:14px">Clinical Establishment registration</b>
-<div style="font-size:12px;color:#5A6080;margin-top:2px">Issued by the District Registering Authority, {{ V.fac1 }}</div>
+<div v-if="V.e.acc" class="ferr" style="max-width:190px" data-fx>{{ V.e.acc }}</div>
 </div>
-<span class="pl pl-pend">Verification pending</span>
-<button type="button" class="more" aria-label="More actions for Clinical Establishment registration" @click="V.soon('Registration actions')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.2" /><circle cx="12" cy="12" r="1.2" /><circle cx="12" cy="19" r="1.2" /></svg>
-</button>
-</div>
-<dl class="kv">
+<div class="certs">
+<div v-for="c in V.certRows" :key="c.k" class="cert">
 <div>
-<dt class="kb">Registration number</dt>
-<dd class="mono" style="margin:4px 0 0;font-size:13px">{{ V.ceNo }}</dd>
+<label class="lb" :for="c.id">{{ c.noLabel }}</label>
+<input class="f mono" :id="c.id" autocomplete="off" spellcheck="false" :placeholder="c.noPh" :disabled="c.off" :class="{bad: c.eNo}" :aria-invalid="c.eNo ? 'true' : null" :value="c.no" @input="c.onNo" />
+<div v-if="c.eNo" class="ferr" data-fx>{{ c.eNo }}</div>
 </div>
 <div>
-<dt class="kb">Applies to</dt>
-<dd style="margin:4px 0 0;font-size:13px;font-weight:600">Whole organisation</dd>
-</div>
-<div>
-<dt class="kb">Valid until</dt>
-<dd style="margin:4px 0 0;font-size:13px;font-weight:600">No expiry date</dd>
-</div>
-</dl>
-</div>
-<div v-else class="empty-card" :class="{bad: V.e.regs}" data-fx><span class="empty-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M9 13h6M9 17h6" /></svg></span>
-<div style="flex:1 1 240px;min-width:0"><b style="font-size:14px">No registration added</b>
-<div style="font-size:13px;color:#5A6080;margin-top:2px">Add the Clinical Establishment registration or state licence this provider operates under. It’s needed to continue.</div>
-</div>
-<button type="button" class="b2" @click="V.addReg">Add registration</button>
-</div>
-<div v-if="V.e.regs" class="ferr" data-fx>{{ V.e.regs }}</div>
-</div>
-<div>
-<div class="sub-h">
-<h3 class="h3">Accreditations</h3>
-<button type="button" class="addb" @click="V.addAcc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Add accreditation</button>
-</div>
-<div v-if="V.hasAccs" style="display:flex;flex-direction:column;gap:12px">
-<div class="rec">
-<div style="display:flex;gap:12px;align-items:flex-start">
-<span class="acc-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><circle cx="12" cy="9" r="6" /><path d="M8.5 14L7 22l5-3 5 3-1.5-8" /></svg></span>
-<div style="flex:1;min-width:0"><b style="font-size:14px">NABH</b>
-<div style="font-size:12px;color:#5A6080;margin-top:2px">National accreditation</div>
-</div>
-<span class="pl pl-pend">Verification pending</span>
-<button type="button" class="more" aria-label="More actions for NABH" @click="V.soon('Accreditation actions')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.2" /><circle cx="12" cy="12" r="1.2" /><circle cx="12" cy="19" r="1.2" /></svg>
-</button>
-</div>
-<dl class="kv">
-<div>
-<dt class="kb">Certificate number</dt>
-<dd class="mono" style="margin:4px 0 0;font-size:13px">NABH H-2019-0457</dd>
-</div>
-<div>
-<dt class="kb">Applies to</dt>
-<dd style="margin:4px 0 0;font-size:13px;font-weight:600">{{ V.fac12 }}</dd>
-</div>
-<div>
-<dt class="kb">Valid until</dt>
-<dd style="margin:4px 0 0;font-size:13px;font-weight:600">30 Jun 2027</dd>
-</div>
-</dl>
-</div>
-<div class="rec" :class="{'rec-bad': V.jci === 'expired'}">
-<div style="display:flex;gap:12px;align-items:flex-start">
-<span class="acc-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><circle cx="12" cy="9" r="6" /><path d="M8.5 14L7 22l5-3 5 3-1.5-8" /></svg></span>
-<div style="flex:1;min-width:0"><b style="font-size:14px">JCI</b>
-<div style="font-size:12px;color:#5A6080;margin-top:2px">International accreditation</div>
-</div>
-<span v-if="V.jci === 'expired'" data-fx class="pl pl-bad">Expired</span><span v-else class="pl pl-pend">Verification pending</span>
-<button type="button" class="more" aria-label="More actions for JCI" @click="V.soon('Accreditation actions')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.2" /><circle cx="12" cy="12" r="1.2" /><circle cx="12" cy="19" r="1.2" /></svg>
-</button>
-</div>
-<dl class="kv">
-<div>
-<dt class="kb">Certificate number</dt>
-<dd class="mono" style="margin:4px 0 0;font-size:13px">JCI-2021-0884</dd>
-</div>
-<div>
-<dt class="kb">Applies to</dt>
-<dd style="margin:4px 0 0;font-size:13px;font-weight:600">{{ V.fac1 }}</dd>
-</div>
-<div>
-<dt class="kb">Valid until</dt>
-<dd style="margin:4px 0 0;font-size:13px;font-weight:600">{{ V.jciUntil }}<span v-if="V.jciNote" :key="V.jciNote" data-fx style="display:block;font-size:12px;font-weight:600;margin-top:2px" :style="{color: V.jciNoteColor}">{{ V.jciNote }}</span>
-</dd>
-</div>
-</dl>
-<div v-if="V.jci === 'expired'" data-fx class="rec-alert">Upload the renewed certificate to keep JCI on this provider’s profile. Until then, patients don’t see it.</div>
-</div>
-</div>
-<div v-else class="empty-card" data-fx><span class="empty-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><circle cx="12" cy="9" r="6" /><path d="M8.5 14L7 22l5-3 5 3-1.5-8" /></svg></span>
-<div style="flex:1 1 240px;min-width:0"><b style="font-size:14px">No accreditations</b>
-<div style="font-size:13px;color:#5A6080;margin-top:2px">Optional. Add NABH, JCI or others now, or later before go-live.</div>
-</div>
-<button type="button" class="b2" @click="V.addAcc">Add accreditation</button>
-</div>
-</div>
-<div v-if="V.hasAccs">
-<span class="kb" style="margin-bottom:8px">Coverage by facility</span>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
-<div v-for="f in V.coverage" :key="f.name" style="border:1px solid #E2E5EF;border-radius:10px;padding:12px 14px">
-<div style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color:#3B44B0"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M3 21h18M8 7h4M8 11h4M8 15h4" /></svg>{{ f.name }}</div>
-<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><span v-for="b in f.badges" :key="b.t" class="pl" :class="b.cls">{{ b.t }}</span>
+<label class="lb" :for="c.id + '-until'">{{ c.untilLabel }}</label>
+<date-field :id="c.id + '-until'" :label="c.untilLabel" :placeholder="c.untilPh" :disabled="c.off" :bad="!!c.eUntil" :model-value="c.until" @update:model-value="c.onUntil"></date-field>
+<div v-if="c.eUntil" class="ferr" data-fx>{{ c.eUntil }}</div>
+<div v-else-if="c.note" class="hn" style="font-weight:600" :style="{color: c.noteColor}" :key="c.note" data-fx>{{ c.note }}</div>
 </div>
 </div>
 </div>
-<div class="hn">Not accredited yet? You can continue and add certificates later. Certificates for one facility can also be added under Facilities.</div>
-</div>
+</div></div>
+<div class="hn" style="margin-top:14px;line-height:1.5">CE Act is the Clinical Establishments Act. NABH is India’s national hospital accreditation, and JCI (Joint Commission International) is the international one. Select both if the provider holds both.</div>
 </div>
 <sec-foot v-if="!V.readOnly" :s="V.sec.registration"></sec-foot>
 </fieldset>

@@ -74,4 +74,103 @@
     template: `<label class="tog"><span style="flex:1;min-width:0"><span class="tog-l">{{ label }}</span><span v-if="hint" class="tog-h">{{ hint }}</span></span>
 <input type="checkbox" role="switch" :checked="modelValue" @change="$emit('update:modelValue', $event.target.checked)"><span class="tog-t" aria-hidden="true"></span></label>`
   };
+
+  /* Date field: a button that opens a calendar in the top layer, so the accordion never clips it */
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const day = (s) => new Date(s + 'T00:00:00');
+  PH.fmtDay = (s) => { const d = day(s); return d.getDate() + ' ' + MONTHS[d.getMonth()].slice(0, 3) + ' ' + d.getFullYear(); };
+  PH.DateField = {
+    props: { modelValue: String, id: String, placeholder: String, bad: Boolean, label: String, disabled: Boolean },
+    emits: ['update:modelValue'],
+    data() { return { cur: this.modelValue || PH.TODAY, isOpen: false, wd: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] }; },
+    computed: {
+      shown() { return this.modelValue ? PH.fmtDay(this.modelValue) : ''; },
+      month() { const d = day(this.cur); return MONTHS[d.getMonth()] + ' ' + d.getFullYear(); },
+      days() {
+        const c = day(this.cur), y = c.getFullYear(), m = c.getMonth();
+        const lead = (new Date(y, m, 1).getDay() + 6) % 7;
+        return Array.from({ length: 42 }, (_, i) => {
+          const d = new Date(y, m, 1 - lead + i), s = iso(d);
+          return { s, n: d.getDate(), out: d.getMonth() !== m, on: s === this.modelValue, now: s === PH.TODAY, label: d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() };
+        });
+      }
+    },
+    mounted() { this.follow = () => { if (this.isOpen) this.place(); }; window.addEventListener('scroll', this.follow, true); window.addEventListener('resize', this.follow); },
+    beforeUnmount() { window.removeEventListener('scroll', this.follow, true); window.removeEventListener('resize', this.follow); },
+    methods: {
+      place() {
+        const b = this.$refs.btn.getBoundingClientRect(), p = this.$refs.pop, h = p.offsetHeight || 384;
+        const below = b.bottom + 6 + h <= window.innerHeight || b.top < h + 6;
+        p.style.top = (below ? b.bottom + 6 : b.top - h - 6) + 'px';
+        p.style.left = Math.max(8, Math.min(b.right - 304, window.innerWidth - 312)) + 'px';
+      },
+      toggled(e) {
+        this.isOpen = e.newState === 'open';
+        if (!this.isOpen) return;
+        this.cur = this.modelValue || PH.TODAY;
+        this.place();
+        this.focusDay();
+      },
+      focusDay() { this.$nextTick(() => { const el = this.$refs.pop.querySelector('[tabindex="0"]'); if (el) el.focus({ preventScroll: true }); }); },
+      move(days, months) {
+        const d = day(this.cur);
+        if (months) { const n = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + months); d.setDate(Math.min(n, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); }
+        else d.setDate(d.getDate() + days);
+        this.cur = iso(d);
+      },
+      pick(s) { this.$emit('update:modelValue', s); this.$refs.pop.hidePopover(); this.$refs.btn.focus({ preventScroll: true }); },
+      key(e) {
+        const K = { ArrowLeft: [-1], ArrowRight: [1], ArrowUp: [-7], ArrowDown: [7], PageUp: [0, e.shiftKey ? -12 : -1], PageDown: [0, e.shiftKey ? 12 : 1] }[e.key];
+        if (!K) return;
+        e.preventDefault();
+        this.move(K[0], K[1]);
+        this.focusDay();
+      }
+    },
+    template: `<div class="dp">
+<button type="button" ref="btn" class="f dp-b" :class="{bad, ph: !modelValue}" :id="id" :disabled="disabled" :aria-invalid="bad ? 'true' : null" aria-haspopup="dialog" :aria-expanded="isOpen ? 'true' : 'false'" :popovertarget="id + '-cal'"><span>{{ shown || placeholder }}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg></button>
+<div popover="auto" ref="pop" class="cal" :id="id + '-cal'" role="dialog" :aria-label="label" @toggle="toggled" @keydown="key">
+<div class="cal-h">
+<button type="button" class="cal-n" aria-label="Previous year" @click="move(0, -12)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6l-6 6 6 6M19 6l-6 6 6 6" /></svg></button>
+<button type="button" class="cal-n" aria-label="Previous month" @click="move(0, -1)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></button>
+<b aria-live="polite">{{ month }}</b>
+<button type="button" class="cal-n" aria-label="Next month" @click="move(0, 1)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></button>
+<button type="button" class="cal-n" aria-label="Next year" @click="move(0, 12)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l6 6-6 6M12 6l6 6-6 6" /></svg></button>
+</div>
+<div class="cal-g"><span v-for="w in wd" :key="w" class="cal-w" aria-hidden="true">{{ w }}</span>
+<button v-for="d in days" :key="d.s" type="button" class="cal-d" :class="{out: d.out, on: d.on, now: d.now}" :tabindex="d.s === cur ? 0 : -1" :aria-label="d.label" :aria-pressed="d.on ? 'true' : 'false'" @click="pick(d.s)">{{ d.n }}</button>
+</div>
+<div v-if="modelValue" class="cal-f"><span>{{ shown }}</span><button type="button" class="lnk" style="padding:4px 2px" @click="pick('')">Clear date</button></div>
+</div>
+</div>`
+  };
+
+  /* One contact or administrator: name in three parts, role, email, phone and the primary star */
+  PH.PersonRow = {
+    props: { r: Object },
+    template: `<div class="prow" :class="{first: r.first}" role="group" :aria-label="r.label">
+<div class="c-name"><span class="lb">Name</span>
+<div class="nm3">
+<input class="f" placeholder="First name" aria-label="First name" autocomplete="off" :class="{bad: r.badF}" :aria-invalid="r.badF ? 'true' : null" :disabled="r.locked" :value="r.f" @input="r.on.f" />
+<input class="f" placeholder="Middle name" aria-label="Middle name, optional" autocomplete="off" :disabled="r.locked" :value="r.m" @input="r.on.m" />
+<input class="f" placeholder="Last name" aria-label="Last name" autocomplete="off" :class="{bad: r.badL}" :aria-invalid="r.badL ? 'true' : null" :disabled="r.locked" :value="r.l" @input="r.on.l" />
+</div>
+<div v-if="r.e.name" class="ferr" data-fx>{{ r.e.name }}</div></div>
+<div class="c-role"><label class="lb" :for="r.id + '-role'">Role</label>
+<select class="f" :id="r.id + '-role'" :class="{ph: !r.role, bad: r.e.role}" :aria-invalid="r.e.role ? 'true' : null" :value="r.role" @change="r.on.role"><option value="" disabled>Select role</option><option v-for="o in r.roles" :key="o" :value="o">{{ o }}</option></select>
+<div v-if="r.e.role" class="ferr" data-fx>{{ r.e.role }}</div></div>
+<div class="c-email"><label class="lb" :for="r.id + '-email'">Email</label>
+<input class="f" type="email" :id="r.id + '-email'" placeholder="name@hospital.com" autocomplete="off" spellcheck="false" :title="r.email || null" :class="{bad: r.e.email}" :aria-invalid="r.e.email ? 'true' : null" :disabled="r.locked" :value="r.email" @input="r.on.email" />
+<div v-if="r.e.email" class="ferr" data-fx>{{ r.e.email }}</div></div>
+<div class="c-phone"><label class="lb" :for="r.id + '-phone'">Phone</label>
+<input class="f" type="tel" :id="r.id + '-phone'" placeholder="+91 …" autocomplete="off" :class="{bad: r.e.phone}" :aria-invalid="r.e.phone ? 'true' : null" :disabled="r.locked" :value="r.phone" @input="r.on.phone" @change="r.tidyPhone" />
+<div v-if="r.e.phone" class="ferr" data-fx>{{ r.e.phone }}</div></div>
+<div class="pact">
+<button v-if="r.remove" type="button" class="pib del" :aria-label="'Remove ' + r.label" title="Remove" @click="r.remove"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg></button>
+<button type="button" class="pib" :aria-pressed="r.primary ? 'true' : 'false'" :aria-label="r.starLabel" :title="r.starLabel" @click="r.star"><svg class="ic" :class="{'star-on': r.primary}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" /></svg></button>
+</div>
+<slot></slot>
+</div>`
+  };
 })();

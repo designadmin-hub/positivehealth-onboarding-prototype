@@ -4,8 +4,8 @@
   const ORDER = ['identity', 'people', 'legal', 'registration', 'brand'];
   const LAST = ORDER[ORDER.length - 1];
   const REQUIRED = ['identity', 'people', 'legal', 'registration'];
-  const NAMES = { identity: 'Identity', people: 'People', legal: 'Legal and tax', registration: 'Registration and accreditation', brand: 'Brand and region' };
-  const SAVE_KEYS = ['v', 'addr', 'entity', 'gst', 'brand', 'custom', 'logo', 'nC', 'nA', 'regs', 'accs', 'confirmed'];
+  const NAMES = { identity: 'Identity', people: 'People', legal: 'Legal and tax', registration: 'Accreditation', brand: 'Brand and region' };
+  const SAVE_KEYS = ['v', 'addr', 'entity', 'gst', 'brand', 'custom', 'logo', 'ppl', 'ce', 'acc', 'certs', 'confirmed'];
   const PINS = { '380060': ['Ahmedabad', 'Gujarat'], '390007': ['Vadodara', 'Gujarat'], '395007': ['Surat', 'Gujarat'], '400001': ['Mumbai', 'Maharashtra'], '560001': ['Bengaluru', 'Karnataka'], '600006': ['Chennai', 'Tamil Nadu'] };
   const RESERVED = ['admin', 'www', 'app', 'api', 'login', 'demo', 'support', 'positivehealth'];
   const TAKEN = ['kd', 'kdhospital', 'kdhospitals', 'kd-hospital'];
@@ -56,13 +56,55 @@
     }, REGION);
   };
 
+  /* ---------- People ---------- */
+  const CONTACT_ROLES = ['Hospital Director', 'Medical Director', 'Chief Executive', 'Operations Head', 'Finance Manager', 'IT Manager', 'Front Office Manager'];
+  const ADMIN_ROLES = ['Organisation admin', 'Facility admin'];
+  let pid = 0;
+  const blankPerson = () => ({ id: 'p' + (++pid), f: '', m: '', l: '', role: '', email: '', phone: '' });
+  const makePerson = (name, role, phone, domain) => {
+    const w = name.replace(/^Dr\s+/, '').split(' ');
+    return Object.assign(blankPerson(), { f: w[0], m: w.slice(1, -1).join(' '), l: w.length > 1 ? w[w.length - 1] : '', role, phone, email: w.join('.').toLowerCase() + '@' + domain });
+  };
+  /* One contact and two administrator rows are always there to type into. pc and pa are the starred (primary) rows. */
+  PH.orgPeople = function (p, filled) {
+    const c = filled ? p.ppl.c.map((x) => makePerson(x[0], x[1], x[2], p.domain)) : [blankPerson()];
+    const a = filled ? p.ppl.a.map((x, i) => makePerson(x[0], ADMIN_ROLES[i], ['+91 97240 XXXXX', '+91 98790 XXXXX'][i], p.domain)) : [blankPerson(), blankPerson()];
+    return { c, a, pc: c[0].id, pa: a[0].id, same: false };
+  };
+  const isBlank = (r) => !['f', 'm', 'l', 'role', 'email', 'phone'].some((k) => String(r[k] || '').trim());
+  const fullName = (r) => [r.f, r.m, r.l].map((x) => String(x || '').trim()).filter(Boolean).join(' ');
+  /* 10 digits after the country code. Sample numbers hide their last five digits with X. */
+  const digits = (s) => {
+    const d = String(s || '').replace(/[\s()-]/g, '').toUpperCase();
+    return d.startsWith('+91') ? d.slice(3) : d.length === 12 && d.startsWith('91') ? d.slice(2) : d.length === 11 && d.charAt(0) === '0' ? d.slice(1) : d;
+  };
+  const phoneOk = (s) => /^[6-9][0-9X]{9}$/.test(digits(s));
+  const personErrors = (r) => {
+    const x = {}, f = String(r.f || '').trim(), l = String(r.l || '').trim();
+    if (!f || !l) x.name = !f && !l ? 'Enter the first and last name.' : !f ? 'Enter the first name.' : 'Enter the last name.';
+    if (!r.role) x.role = 'Choose a role.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(r.email || '').trim())) x.email = r.email ? 'Enter a full email, like name@hospital.com.' : 'Enter an email.';
+    if (!phoneOk(r.phone)) x.phone = r.phone ? 'Enter all 10 digits.' : 'Enter a phone number.';
+    return x;
+  };
+
+  /* ---------- Accreditation ---------- */
+  const ACC_TYPES = ['NABH', 'JCI'];
+  PH.JCI_DATES = { valid: '2028-02-15', due: '2027-02-15', expired: '2026-11-15' };
+  PH.orgCerts = (jci) => ({ NABH: { no: 'NABH H-2019-0457', until: '2027-06-30' }, JCI: { no: 'JCI-2021-0884', until: PH.JCI_DATES[jci || 'due'] } });
+  PH.expiry = function (until) {
+    if (!until) return { k: '', t: '' };
+    const n = PH.daysFromToday(until), d = Math.abs(n) + (Math.abs(n) === 1 ? ' day' : ' days');
+    return n < 0 ? { k: 'expired', t: 'Expired ' + d + ' ago. Ask for the renewed certificate.' } : n <= 90 ? { k: 'due', t: n ? 'Renewal due in ' + d + '.' : 'Expires today.' } : { k: 'valid', t: '' };
+  };
+
   /* Scenario presets */
   PH.ORG_SCENARIOS = [
     { id: 'progress', label: 'In progress', hint: 'Three sections done. Legal and tax is open: the company number is missing.' },
-    { id: 'fresh', label: 'Just started', hint: 'Nothing filled in yet. Identity is open, and every section shows its empty state.' },
+    { id: 'fresh', label: 'Just started', hint: 'Nothing filled in yet. Identity is open, and every section has empty fields to fill.' },
     { id: 'filled', label: 'All fields correct', hint: 'Every field filled in and valid. All sections are open so you can check each value.' },
     { id: 'complete', label: 'All sections complete', hint: 'Every section saved and collapsed to a summary. Continue goes to the next step.' },
-    { id: 'errors', label: 'Validation errors', hint: 'Taken web address, incomplete PAN, wrong GST state, bad CIN, weak brand colour.' },
+    { id: 'errors', label: 'Validation errors', hint: 'Taken web address, incomplete email and phone, bad PAN and CIN, wrong GST state, missing certificate number, weak brand colour.' },
     { id: 'readonly', label: 'Submitted (read-only)', hint: 'Locked after submission, with an option to reopen.' }
   ];
   /* A new provider has no details until someone types them, so filled-in scenarios borrow its sample values */
@@ -74,14 +116,15 @@
     const s = {
       base: PH.orgBase(p, !filled), filled, v: {}, addr: p.slug, checked: true, checking: false, checkErr: false,
       entity: p.entity || 'pvt', gst: 'reg', brand: 'blue', custom: '', hexDraft: null,
-      inv1: 'notsent', inv2: 'expired', nC: 2, nA: 2, regs: true, accs: true, jci: 'due',
+      inv1: 'notsent', inv2: 'expired', ppl: PH.orgPeople(p, filled),
+      ce: filled ? p.ce : '', acc: filled ? ACC_TYPES.slice() : [], certs: filled ? PH.orgCerts('due') : {},
       open: null, shut: {}, confirmed: {}, tried: {}, tries: {}, skipped: {},
       ro: false, pinNote: 'filled', copied: false, logo: null, logoName: '', segHint: ''
     };
     if (name === 'progress') Object.assign(s, { confirmed: { identity: true, people: true, registration: true }, open: 'legal' });
-    if (name === 'fresh') Object.assign(s, { addr: '', checked: false, nC: 0, nA: 0, regs: false, accs: false, inv2: 'notsent', pinNote: 'typing', open: 'identity' });
+    if (name === 'fresh') Object.assign(s, { addr: '', checked: false, inv2: 'notsent', pinNote: 'typing', open: 'identity' });
     /* Every field valid: the CIN is filled in, invitations accepted, the JCI certificate current, and every section open to review */
-    if (name === 'filled') Object.assign(s, { v: { idno: p.cin }, inv1: 'accepted', inv2: 'accepted', jci: 'valid', confirmed: Object.assign({}, all), open: 'all' });
+    if (name === 'filled') Object.assign(s, { v: { idno: p.cin }, inv1: 'accepted', inv2: 'accepted', certs: PH.orgCerts('valid'), confirmed: Object.assign({}, all), open: 'all' });
     if (name === 'complete' || name === 'readonly') Object.assign(s, { v: { idno: p.cin }, inv1: 'sent', inv2: 'accepted', confirmed: Object.assign({}, all) });
     if (name === 'readonly') s.ro = true;
     if (name === 'errors') {
@@ -89,8 +132,11 @@
       Object.assign(s, {
         addr: 'kdhospitals', brand: 'custom', custom: '#E9A23B',
         v: { panC: '', gstState: wrong, idno: 'U85110GJ2001' },
-        confirmed: { people: true, registration: true }, tried: { identity: true, legal: true }, open: 'identity'
+        tried: { identity: true, people: true, legal: true, registration: true }, open: 'identity'
       });
+      s.ppl.c[1].phone = '+91 99090';
+      s.ppl.a[1].email = s.ppl.a[1].email.split('@')[0] + '@';
+      s.certs.NABH.no = '';
     }
     return s;
   };
@@ -227,30 +273,47 @@
 
     /* ---------- People ---------- */
     const fac = p.fac || ['Main facility'];
-    const fac1 = fac[0], fac12 = fac.slice(0, 2).join(', ');
-    const mail = (n) => n.toLowerCase().replace(/^dr\s+/, '').replace(/[^a-z ]/g, '').split(' ').join('.') + '@' + p.domain;
-    const nC = Math.min(st.nC || 0, p.ppl.c.length), nA = Math.min(st.nA || 0, p.ppl.a.length);
-    const contacts = p.ppl.c.slice(0, nC).map((c, i) => ({ name: c[0], ini: PH.initials(c[0]), title: c[1], phone: c[2], email: mail(c[0]), primary: i === 0, role: i === 0 ? 'Primary contact' : 'Billing contact' }));
+    const sP = show('people');
+    const ppl = st.ppl;
+    const setPpl = (o) => set({ ppl: Object.assign({}, ppl, o) });
+    const mainContact = ppl.c.find((r) => r.id === ppl.pc) || ppl.c[0];
     const sendInv = (k, name) => () => {
       set({ [k]: 'sending' });
       PH.later(PH.delay(1000), () => { set({ [k]: 'sent' }); PH.toast('Invitation sent to ' + name + '.', 'success'); });
     };
-    const admins = p.ppl.a.slice(0, nA).map((a, i) => {
-      const k = 'inv' + (i + 1);
-      return { name: a[0], ini: PH.initials(a[0]), title: a[1], email: mail(a[0]), primary: i === 0, access: i === 0 ? 'Organisation administrator' : 'Facility administrator', fac: i === 0 ? 'All facilities' : fac12, inv: st[k] || 'notsent', send: sendInv(k, a[0]) };
-    });
-    const sP = show('people');
-    e.contacts = sP && !contacts.length ? 'Add at least one contact. The first one is the primary contact.' : '';
-    e.admins = sP && !admins.length ? 'Add at least one organisation administrator.' : '';
-    const addContact = () => {
-      if (nC >= p.ppl.c.length) { PH.soon('Adding more contacts'); return; }
-      set({ nC: nC + 1 });
-      PH.toast('Added ' + p.ppl.c[nC][0] + ' as a sample contact. The add-contact form isn’t part of this prototype.', 'info');
+    /* The primary administrator can borrow the primary contact's details, so nobody is typed in twice */
+    const adminRows = ppl.a.map((r) => (ppl.same && r.id === ppl.pa ? Object.assign({}, r, { f: mainContact.f, m: mainContact.m, l: mainContact.l, email: mainContact.email, phone: mainContact.phone, locked: true }) : r));
+    let peopleErrs = 0;
+    const personRow = (list, r, i) => {
+      const admin = list === 'a', what = admin ? 'administrator' : 'contact', prim = admin ? 'pa' : 'pc';
+      const primary = r.id === ppl[prim], name = fullName(r), blank = isBlank(r);
+      /* Only the starred row is required. Another row counts once something is typed in it. */
+      const er = primary || !blank ? personErrors(r) : {};
+      if (admin && !er.email && !blank && adminRows.some((x, j) => j < i && x.email && x.email.trim().toLowerCase() === r.email.trim().toLowerCase())) er.email = 'Already used for the other administrator.';
+      const n = Object.keys(er).length;
+      peopleErrs += n;
+      const put = (k, val) => setPpl({ [list]: ppl[list].map((x) => (x.id === r.id ? Object.assign({}, x, { [k]: val }) : x)) });
+      const on = {};
+      ['f', 'm', 'l', 'role', 'email', 'phone'].forEach((k) => { on[k] = (ev) => put(k, ev.target.value); });
+      const inv = 'inv' + (i + 1);
+      return Object.assign({}, r, {
+        on, primary, first: i === 0, label: name || (primary ? 'Primary ' : 'Other ') + what, ready: !blank && !n,
+        roles: admin ? ADMIN_ROLES : (r.role && CONTACT_ROLES.indexOf(r.role) < 0 ? [r.role].concat(CONTACT_ROLES) : CONTACT_ROLES),
+        e: sP ? er : {}, badF: sP && !!er.name && !trim(r.f), badL: sP && !!er.name && !trim(r.l),
+        star: () => { if (!primary) setPpl({ [prim]: r.id }); },
+        starLabel: primary ? 'Primary ' + what : 'Make ' + (name || 'this person') + ' the primary ' + what,
+        remove: !admin && !primary && !st.ro ? () => setPpl({ c: ppl.c.filter((x) => x.id !== r.id) }) : null,
+        tidyPhone: () => { const d = digits(r.phone); if (phoneOk(r.phone)) put('phone', '+91 ' + d.slice(0, 5) + ' ' + d.slice(5)); },
+        inv: st[inv] || 'notsent', send: sendInv(inv, name),
+        access: r.role === ADMIN_ROLES[1] ? fac.slice(0, 2).join(' and ') : 'all facilities'
+      });
     };
-    const addAdmin = () => {
-      if (nA >= p.ppl.a.length) { PH.soon('Adding more administrators'); return; }
-      set({ nA: nA + 1 });
-      PH.toast('Added ' + p.ppl.a[nA][0] + ' as a sample administrator. The form isn’t part of this prototype.', 'info');
+    const contacts = ppl.c.map((r, i) => personRow('c', r, i));
+    const admins = adminRows.map((r, i) => personRow('a', r, i));
+    const addContact = () => {
+      const row = blankPerson();
+      setPpl({ c: ppl.c.concat([row]) });
+      Vue.nextTick(() => { const el = document.getElementById(row.id + '-role'); const first = el && el.closest('.prow').querySelector('input'); if (first) first.focus(); });
     };
 
     /* ---------- Legal and tax ---------- */
@@ -343,16 +406,40 @@
     e.idno = showId && sL && idEmpty ? 'Enter the ' + E[5] + '. ' + E[2] : '';
 
     /* ---------- Registration and accreditation ---------- */
-    const hasRegs = st.regs !== false, hasAccs = st.accs !== false;
-    const jci = st.jci || 'due';
-    const JCI = { valid: ['15 Feb 2028', '', ''], due: ['15 Feb 2027', 'Renewal due in 75 days', '#8A5A00'], expired: ['15 Nov 2026', 'Expired 17 days ago', '#B42318'] }[jci];
-    const coverage = fac.map((f, i) => ({
-      name: f,
-      badges: i === 0 ? [{ t: 'NABH', cls: 'pl-ok' }, jci === 'expired' ? { t: 'JCI expired', cls: 'pl-bad' } : { t: 'JCI', cls: 'pl-ok' }] : i === 1 ? [{ t: 'NABH', cls: 'pl-ok' }] : [{ t: 'Not accredited', cls: 'pl-grey' }]
+    const sR = show('registration');
+    const acc = st.acc || [];
+    const certs = st.certs || {};
+    const noAcc = acc[0] === 'None';
+    const held = ACC_TYPES.filter((x) => acc.indexOf(x) > -1);
+    const draft = certs.draft || {};
+    let regErrs = 0;
+    const need = (bad, msg) => { if (!bad) return ''; regErrs++; return sR ? msg : ''; };
+    e.ce = need(!trim(st.ce), 'Enter the registration number.');
+    e.acc = need(!noAcc && !held.length && !!(trim(draft.no) || draft.until), 'Choose NABH or JCI for this certificate.');
+    /* One line per certificate held. Before a type is chosen, a single line is ready to type into. */
+    const certRows = (held.length ? held : ['draft']).map((k) => {
+      const c = certs[k] || {}, real = k !== 'draft', x = PH.expiry(c.until);
+      const put = (o) => set({ certs: Object.assign({}, certs, { [k]: Object.assign({ no: '', until: '' }, c, o) }) });
+      return {
+        k, id: 'f-cert-' + k, off: noAcc, no: noAcc ? '' : c.no || '', until: noAcc ? '' : c.until || '',
+        noLabel: held.length > 1 ? k + ' certificate number' : 'Certificate number', untilLabel: held.length > 1 ? k + ' valid until' : 'Valid until',
+        noPh: noAcc ? 'Not needed' : k === 'JCI' ? 'JCI-2021-0884' : 'NABH H-2019-0457', untilPh: noAcc ? 'Not needed' : 'Pick expiry date',
+        eNo: need(real && !trim(c.no), 'Enter the certificate number.'), eUntil: need(real && !c.until, 'Pick the expiry date.'),
+        note: noAcc ? '' : x.t, noteColor: x.k === 'expired' ? '#B42318' : '#8A5A00',
+        onNo: (ev) => put({ no: ev.target.value }), onUntil: (s) => put({ until: s })
+      };
+    });
+    const accOpts = ['None'].concat(ACC_TYPES).map((x) => ({
+      v: x, on: acc.indexOf(x) > -1,
+      pick: () => {
+        const had = acc.indexOf(x) > -1;
+        if (x === 'None') { set({ acc: had ? [] : ['None'] }); return; }
+        const next = { acc: had ? held.filter((y) => y !== x) : held.concat([x]) };
+        /* Details typed before choosing a type belong to the first one chosen */
+        if (!had && !held.length && (draft.no || draft.until) && !certs[x]) next.certs = Object.assign({}, certs, { [x]: draft, draft: null });
+        set(next);
+      }
     }));
-    e.regs = show('registration') && !hasRegs ? 'Add the registration this provider operates under.' : '';
-    const addReg = () => { if (hasRegs) { PH.soon('Adding another registration'); return; } set({ regs: true }); PH.toast('Added a sample Clinical Establishment registration.', 'info'); };
-    const addAcc = () => { if (hasAccs) { PH.soon('Adding another accreditation'); return; } set({ accs: true }); PH.toast('Added sample NABH and JCI accreditations.', 'info'); };
 
     /* ---------- Brand ---------- */
     const customHex = isHex(st.custom) ? st.custom.toUpperCase() : '';
@@ -387,16 +474,16 @@
     /* ---------- Section validity, status and the accordion ---------- */
     const valid = {
       identity: !!trim(v.orgName) && showAvail,
-      people: contacts.length > 0 && admins.length > 0,
+      people: !peopleErrs,
       legal: !!trim(v.legalName) && !!trim(v.addr1) && /^[0-9]{6}$/.test(v.pin || '') && !!trim(v.city) && !!trim(v.state) && panOk && (gst !== 'reg' || gstOk) && (!showId || idOk),
-      registration: hasRegs,
+      registration: !regErrs,
       brand: cur.pass
     };
     const errCount = {
       identity: [!trim(v.orgName), !showAvail].filter(Boolean).length,
-      people: [!contacts.length, !admins.length].filter(Boolean).length,
+      people: peopleErrs,
       legal: [!trim(v.legalName), !trim(v.addr1), !/^[0-9]{6}$/.test(v.pin || ''), !trim(v.city), !trim(v.state), !panOk, gst === 'reg' && (!gCode || gMismatch), gst === 'reg' && !gEntOk, gst === 'reg' && !gChkOk, showId && !idOk].filter(Boolean).length,
-      registration: hasRegs ? 0 : 1,
+      registration: regErrs,
       brand: cur.pass ? 0 : 1
     };
     const done = {};
@@ -429,7 +516,7 @@
           const el = document.querySelector('#' + k + ' [aria-invalid="true"], #' + k + ' .ferr');
           if (!el) return;
           el.scrollIntoView({ behavior: smooth(), block: 'center' });
-          if (/^(INPUT|SELECT)$/.test(el.tagName)) el.focus({ preventScroll: true });
+          if (/^(INPUT|SELECT|BUTTON)$/.test(el.tagName)) el.focus({ preventScroll: true });
         });
         return;
       }
@@ -451,13 +538,13 @@
       if (done[k]) return { t: 'Complete', cls: 'pl-ok' };
       if (k === 'brand') return cur.pass ? { t: 'Optional', cls: 'pl-grey' } : { t: 'Needs fixing', cls: 'pl-bad' };
       if (show(k) && !valid[k]) return { t: 'Needs fixing', cls: 'pl-bad' };
-      return { t: 'To fill', cls: 'pl-todo' };
+      return { t: errCount[k] ? errCount[k] + ' to fill' : 'Ready to save', cls: 'pl-fill' };
     };
     const SUM = {
       identity: title + ' · ' + loginHost,
-      people: plural(contacts.length, 'contact') + ' · ' + plural(admins.length, 'administrator'),
+      people: fullName(mainContact) + ' · ' + plural(ppl.c.filter((r) => !isBlank(r)).length, 'contact') + ' · ' + plural(adminRows.filter((r) => !isBlank(r)).length, 'administrator'),
       legal: ENTITY_LABEL[entity] + ' · PAN ' + pan + (gst === 'reg' ? ' · GSTIN ' + gstin : gst === 'none' ? ' · Not registered for GST' : ' · GST applied for'),
-      registration: (hasRegs ? '1 registration' : 'No registration') + ' · ' + (hasAccs ? '2 accreditations' : 'No accreditations'),
+      registration: 'Registration ' + st.ce + ' · ' + (held.length ? held.join(' and ') : 'No accreditation'),
       brand: cur.name + ' · ' + v.tz.split(' ')[0] + ' · ' + v.cur.split(' ')[0] + ' · ' + v.lang
     };
     const sec = {};
@@ -510,7 +597,7 @@
         set({ copied: true });
         setTimeout(() => set({ copied: false }), 1600);
       },
-      contacts, admins, addContact, addAdmin,
+      contacts, admins, addContact, sameAsContact: ppl.same, onSame: (ev) => setPpl({ same: ev.target.checked }),
       entity, onEntity: (ev) => set({ entity: ev.target.value }),
       showId, noId: !showId, idLabel: E[1], idHint: E[2], idPh: E[3], idNeed: E[4],
       idEmpty, idBad, idOk,
@@ -520,7 +607,7 @@
       gstStates: PH.GST_STATES, gCode, gAuto, gStateName, gEnt, gChk, gstin, gstOk,
       onGstState: (ev) => set({ v: Object.assign({}, v, { gstState: ev.target.value }) }),
       onGstEnt: oneChar('gstEnt', /[^0-9A-Z]/g, 'f-gstChk'), onGstChk: oneChar('gstChk', /[^0-9A-Z]/g, null),
-      hasRegs, hasAccs, addReg, addAcc, jci, jciUntil: JCI[0], jciNote: JCI[1], jciNoteColor: JCI[2], coverage, fac1, fac12, ceNo: p.ce,
+      ce: st.ce, onCe: (ev) => set({ ce: ev.target.value.toUpperCase() }), accOpts, certRows,
       sec,
       swatches, custom, brandHex: cur.hex, brandName: cur.name, brandRatio: cur.ratio, brandPass: cur.pass, brandFail: !cur.pass,
       brandTint: tint(cur.hex, 0.88), brandSoft: tint(cur.hex, 0.94),
@@ -602,7 +689,7 @@
 
   PH.OrgScreen = {
     name: 'OrgScreen',
-    components: { SecHead: PH.SecHead, SecFoot: PH.SecFoot },
+    components: { SecHead: PH.SecHead, SecFoot: PH.SecFoot, PersonRow: PH.PersonRow, DateField: PH.DateField },
     template: PH.orgTemplate,
     setup() {
       const org = PH.store.org;
