@@ -44,13 +44,17 @@
 </section>
 </template>
 
-<section v-else-if="!menu && O.step !== 'review'" class="pp-sec">
+<section v-else-if="!menu" class="pp-sec">
 <label v-if="O.step === 'organisation'" class="pp-f">Web address<select class="sel" v-model="web"><option value="available">Available (checked)</option><option value="unchecked">Valid, not checked yet</option><option value="taken">Taken by another provider</option><option value="error">Check fails (server error)</option><option value="reserved">Reserved name</option><option value="invalid">Invalid characters</option><option value="empty">Empty</option></select></label>
 <template v-if="O.step === 'kyc' && !O.state.ro">
 <label class="pp-f">When a document is uploaded<select class="sel" v-model="O.docCheck"><option value="pass">It is verified</option><option value="mismatch">It doesn’t match the records</option><option value="fail">The upload fails</option></select></label>
 <label class="pp-f">Agreement<select class="sel" v-model="agreement"><option v-for="a in agStates" :key="a.id" :value="a.id">{{ a.label }}</option></select></label>
 </template>
-<div v-if="!O.state.ro" class="pp-f">Autosave<seg v-model="saveMode" label="Autosave" :options="[{v: 'auto', l: 'Works'}, {v: 'saving', l: 'Stuck saving'}, {v: 'failed', l: 'Fails'}]"></seg></div>
+<template v-if="O.step === 'review'">
+<div class="pp-f">Signed in as<seg v-model="viewer" label="Signed in as" :options="[{v: 'lead', l: 'Onboarding'}, {v: 'rev', l: 'The reviewer'}]"></seg></div>
+<div class="pp-f">When “Create provider” is confirmed<seg v-model="L.createFails" label="Create provider result" :options="[{v: false, l: 'It succeeds'}, {v: true, l: 'It fails'}]"></seg></div>
+</template>
+<div v-if="canSave" class="pp-f">Autosave<seg v-model="saveMode" label="Autosave" :options="[{v: 'auto', l: 'Works'}, {v: 'saving', l: 'Stuck saving'}, {v: 'failed', l: 'Fails'}]"></seg></div>
 </section>
 
 <section class="pp-sec">
@@ -106,6 +110,8 @@
         scenarios, scenarioId,
         restart: () => PH.restartScenario(),
         web, saveMode, agStates: PH.AG_STATES,
+        canSave: computed(() => !O.state.ro && (O.step !== 'review' || PH.reviewOpen(O.state))),
+        viewer: computed({ get: () => O.state.as, set: (v) => { O.state.as = v; O.state.drawer = null; PH.syncReview(); } }),
         agreement: computed({ get: () => (O.state.ag || {}).s, set: (s) => PH.setAgreement(O.state, s) }),
         copyLink: () => {
           PH.copyText(location.href).then((ok) => PH.toast(ok ? 'Link copied. It opens this screen and scenario.' : 'Couldn’t copy. The link is in the address bar.', ok ? 'success' : 'error'));

@@ -841,5 +841,22 @@
       return { V };
     }
   };
-  PH.defineStep('organisation', { screen: 'OrgScreen', scenarios: PH.ORG_SCENARIOS, preset: PH.orgPreset, def: PH.defaultOrgScenario });
+  const recap = (st, V) => {
+    const v = V.v, f = PH.facts(), gstin = f.gst === 'none' ? 'Not registered for GST' : f.gst === 'pending' ? 'Applied for' : f.gstin, main = V.contacts.find((r) => r.primary);
+    const people = (rows) => rows.map((r) => [r.role, r.name + (r.primary ? ' (primary)' : '') + (r.email ? '\n' + r.email : '')]);
+    const host = V.showAvail ? V.loginHost : '', region = [['Time zone', v.tz], ['Currency', v.cur], ['Language', v.lang]], brand = ['Brand colour', V.brandName + ' ' + V.brandHex];
+    return {
+      host, admins: V.admins.length, brand: V.brandName, people: people(V.admins), region: [['Sign-in page', host], brand].concat(region),
+      rows: [['Legal name', trim(v.legalName)], ['GSTIN', gstin, !!f.gstin], ['Primary contact', main ? main.name : '']],
+      groups: [
+        ['Identity', [['Name', trim(v.orgName)], ['Type', v.orgType], ['Sign-in page', host]]],
+        ['Contacts', people(V.contacts)], ['Administrators', people(V.admins)],
+        ['Legal and tax', [['Legal name', trim(v.legalName)], ['Company type', ENTITY_LABEL[st.entity]], ['Address', f.addr], ['PAN', f.pan, true]].concat(V.showId ? [[V.idShort === 'registration number' ? 'Registration' : V.idShort, V.idOk ? V.idText : '', V.idOk]] : [], [['GSTIN', gstin, !!f.gstin]])],
+        ['Registration and accreditation', [['CE Act no.', st.ce, true]].concat(st.acc.map((k) => { const c = st.certs[k] || {}; return [k, c.no ? c.no + (c.until ? '\nValid until ' + PH.fmtDay(c.until) : '') : '']; }))],
+        ['Brand and region', [brand].concat(region)]
+      ].map((g) => (g[1].length ? g : [g[0], [[g[0], '']]]))
+    };
+  };
+  const page = (me) => PH.orgVals.call({ state: me.state, provider: me.provider, rid: me.rid, setState: me.set });
+  PH.defineStep('organisation', { screen: 'OrgScreen', scenarios: PH.ORG_SCENARIOS, preset: PH.orgPreset, def: PH.defaultOrgScenario, page, recap });
 })();

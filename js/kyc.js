@@ -57,7 +57,8 @@
     if (name === 'sent' || name === 'signed' || name === 'declined' || name === 'expired') s.ag.s = name;
     if (name === 'expired') Object.assign(s.ag, { on: 'Mon 16 Nov', until: '2026-11-30' });
     if (name === 'complete' || name === 'readonly') { s.ag.s = 'complete'; s.open = null; }
-    if (name === 'readonly') s.ro = true;
+    /* Everything was signed before the provider went to final review on Mon 30 Nov */
+    if (name === 'readonly') { Object.assign(s.ag, { on: 'Thu 26 Nov', signedOn: 'Fri 27 Nov', doneOn: 'Mon 30 Nov' }); every.forEach((k) => { s.docs[k].on = 'Wed 25 Nov'; }); s.ro = true; }
     return s;
   };
 
@@ -119,7 +120,7 @@
     const agDone = ag.s === 'complete', reach = { none: 0, sent: 1, expired: 1, declined: 1, signed: 2, complete: 3 }[ag.s];
     const track = [
       { l: 'Sent for e-sign', t: reach ? ag.on + ' · ' + METHOD_NAME[ag.method] : 'Not sent yet' },
-      { l: 'Signed by the provider', t: reach > 1 ? to + ' · ' + ag.signedOn : ag.s === 'declined' ? to + ' declined' : ag.s === 'expired' ? 'Nobody signed in time' : ag.s === 'sent' ? to + ' · by ' + PH.fmtDate(ag.until) : to },
+      { l: 'Signed by the provider', who, t: reach > 1 ? to + ' · ' + ag.signedOn : ag.s === 'declined' ? to + ' declined' : ag.s === 'expired' ? 'Nobody signed in time' : ag.s === 'sent' ? to + ' · by ' + PH.fmtDate(ag.until) : to },
       { l: 'Countersigned', t: agDone ? PH.ME + ' · ' + ag.doneOn : PH.ME + ', PositiveHealth' }
     ].map((x, i) => Object.assign(x, { n: i + 1, done: i < reach, now: i === reach && ag.s !== 'none', bad: i === 1 && (ag.s === 'declined' || ag.s === 'expired') }));
     const countersign = () => {
@@ -265,8 +266,16 @@
     setup() { const me = PH.stepSelf(); return { V: Vue.computed(() => vals(me)) }; }
   };
 
+  const recap = (st, V) => ({
+    rows: [['Documents', V.okN + ' of ' + V.needN + ' verified'], ['Agreement', V.agr.done ? 'Signed by both sides' : V.agr.status.t], ['Signatory', V.track[1].who]],
+    groups: [
+      ['Documents', V.rows.map((r) => [r.name, r.pill + (r.sub ? '\n' + r.sub : '')])],
+      ['Agreement', [['Contract', 'Master Service Agreement, version 3.2\nWith the Data Processing Addendum']].concat(V.track.map((t) => [t.l, t.t]))]
+    ]
+  });
+
   PH.defineStep('kyc', {
-    screen: 'KycScreen', scenarios: SCENARIOS, preset,
+    screen: 'KycScreen', scenarios: SCENARIOS, preset, page: vals, recap,
     def: (p) => { const k = PH.stageOf(p, 'kyc'); return p.isNew || k === 'todo' ? 'fresh' : k === 'done' ? 'complete' : k === 'blocked' ? 'rejected' : 'progress'; }
   });
 })();

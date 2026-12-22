@@ -15,7 +15,7 @@
   /* How far this provider is with a step: done, progress, overdue, blocked, todo… */
   PH.stageOf = (p, id) => p.stages[PH.STEPS.findIndex((s) => s.id === id)][0];
   /* The step the list's "Next step" column names */
-  PH.nextStepOf = (p) => (PH.STEPS.find((s) => p.next && s.name === p.next.label) || PH.STEPS[0]).id;
+  PH.nextStepOf = (p) => (p.next && p.next.create ? 'review' : (PH.STEPS.find((s) => p.next && s.name === p.next.label) || PH.STEPS[0]).id);
 
   const trim = (x) => String(x || '').trim();
   PH.inr = (n) => '₹' + Math.round(n || 0).toLocaleString('en-IN');
@@ -45,11 +45,19 @@
       pan: panOk ? pan : '', gst: s.gst, gstin: s.gst === 'reg' && panOk && code && v.gstEnt && v.gstChk ? code + pan + v.gstEnt + 'Z' + v.gstChk : '',
       code, state: v.state, city: v.city, addr: [v.addr1, v.addr2, v.city, [v.state, v.pin].filter(Boolean).join(' ')].map(trim).filter(Boolean).join(', '),
       idno: kind === 'llpin' ? idv.filter(Boolean).join('-') : idv.join(''), ce: s.ce, acc: s.acc.slice(), certs: s.certs,
-      contact: contact && person(contact), golive: p.golive || '2027-01-14', domain: p.domain
+      contact: contact && person(contact), golive: (PH.reviewState() || {}).golive || p.golive || '2027-01-14', domain: p.domain
     };
   };
   PH.facilityNames = () => stepState('facilities').list.map((f, i) => trim(f.name) || 'Facility ' + (i + 1));
   PH.planState = () => stepState('plan');
+  /* Final review, if it was opened for this provider: where the approval is, the go-live date and the reviewer */
+  PH.reviewState = () => { const O = PH.store.org; return O.step === 'review' && O.state.rv ? O.state : O.kept.review ? O.kept.review.state : null; };
+  /* What a step holds, for Final review: whether it is finished, the few facts for its card, and everything for the drawer.
+     Each step describes itself with page() (its values, as on its own screen) and recap(). */
+  PH.stepView = (id) => {
+    const O = PH.store.org, d = PH.stepOf(id), st = stepState(id), V = d.page({ state: st, provider: O.provider, rid: PH.store.route.id, set() {}, put() {} });
+    return Object.assign({ id, name: d.name, done: V.canContinue, left: V.leftText }, d.recap(st, V));
+  };
 
   /* ---------- One step's hold on its state ----------
      The state is read once, when the page opens, so a page that is fading out keeps its own values.
@@ -127,26 +135,60 @@
     if (/^(INPUT|SELECT|BUTTON)$/.test(el.tagName)) el.focus({ preventScroll: true });
   });
 
+  /* Ask before doing something. o: title, body (a list of lines), confirm, busyLabel, ms, fails() (an error to show, if any), done(). */
+  PH.confirm = function (o) {
+    const ui = PH.store.ui, m = Vue.reactive({
+      title: o.title, body: o.body, confirm: o.confirm, busyLabel: o.busyLabel, busy: false, error: null,
+      onConfirm: () => {
+        m.busy = true; m.error = null;
+        setTimeout(() => {
+          m.busy = false;
+          m.error = (o.fails && o.fails()) || null;
+          if (m.error) return;
+          if (ui.modal === m) ui.modal = null;
+          o.done();
+        }, PH.delay(o.ms || 900));
+      }
+    });
+    ui.modal = m;
+  };
+  /* Used by the list and by Final review, once a provider is approved */
+  PH.askCreate = (o) => PH.confirm({
+    title: 'Create ' + o.name + '?',
+    body: ['Final review passed on ' + o.passed + '. Creating the provider sets up ' + o.host + ' and invites its ' + o.admins + (o.admins === 1 ? ' administrator.' : ' administrators.'), 'This can’t be undone, but the go-live date can still change.'],
+    confirm: 'Create provider', busyLabel: 'Creating…', ms: 1300,
+    fails: () => PH.store.list.createFails && 'Couldn’t create the provider. The workspace service didn’t respond, so nothing was set up. Try again.',
+    done: () => { PH.toast(o.name + ' created. ' + (o.admins === 1 ? 'Invitation sent to 1 administrator.' : 'Invitations sent to ' + o.admins + ' administrators.'), 'success'); o.done(); }
+  });
+
   /* ---------- The page around a step ----------
      c.step, c.title, c.left (text in the bottom bar), c.can (is Continue ready), c.check (runs before moving on; false stops it) */
+  /* What a locked step says about itself. It follows Final review once that was opened. */
+  const lockInfo = () => {
+    const r = PH.reviewState(), on = r && r.on ? PH.fmtDate(r.on) : 'Mon 30 Nov';
+    if (r && r.rv === 'created') return { long: 'Provider created on ' + PH.fmtDate(r.madeOn), short: 'Created ' + PH.fmtDate(r.madeOn), tip: 'This step is read-only, because the provider now exists.', fixed: true };
+    if (r && r.rv === 'approved') return { long: 'Approved in final review on ' + PH.fmtDate(r.okOn), short: 'Approved ' + PH.fmtDate(r.okOn), tip: 'This step is read-only. If you reopen it, the provider has to be reviewed again.' };
+    return { long: 'Submitted for final review on ' + on, short: 'Submitted ' + on, tip: 'This step is read-only. Reopen it to make changes; the reviewer is told.' };
+  };
+  /* Final review also gives: c.cont and c.go (what the main button says and does), c.busy, c.acts (other buttons instead) and c.saved (instead of the time of the last save). */
   PH.shell = function (me, c) {
     const org = PH.store.org, st = me.state, i = PH.STEPS.findIndex((s) => s.id === c.step), next = PH.STEPS[i + 1], prev = PH.STEPS[i - 1];
-    const goTo = (id) => PH.go(PH.stepHash(me.rid, id));
+    const goTo = (id) => PH.go(PH.stepHash(me.rid, id)), lock = st.ro ? lockInfo() : null;
     return {
       p: me.provider, title: c.title, stepN: i + 1, readOnly: !!st.ro, flash: org.flash, ready: org.ready,
       steps: PH.STEPS.map((s, k) => ({ name: s.name, n: k + 1, current: k === i, go: () => (k === i ? window.scrollTo({ top: 0, behavior: PH.store.proto.reduce ? 'auto' : 'smooth' }) : goTo(s.id)) })),
       save: org.save, savedAt: org.savedAt, draftBusy: org.saveBy === 'draft', retrying: org.saveBy === 'retry',
-      leftText: c.left, canContinue: c.can, contLabel: next ? 'Continue to ' + next.name : '',
+      leftText: c.left, canContinue: c.can, contLabel: c.cont || 'Continue to ' + next.name, contArrow: !!next, contBusy: c.busy || '', acts: c.acts || null, lock, savedText: lock ? lock.short : c.saved || '',
       back: prev ? () => goTo(prev.id) : null, backLabel: prev ? 'Back to ' + prev.name : '',
       cont: () => {
         if (!c.check()) return;
         if (org.save === 'failed') { PH.toast('Your last changes aren’t saved. Try again, then continue.', 'error'); return; }
         if (org.saveMode === 'saving' && org.save !== 'saved') { PH.toast('Your changes are still being saved. Continue once that’s done.', 'warn'); return; }
-        goTo(next.id);
+        if (c.go) c.go(); else goTo(next.id);
       },
       saveDraft: () => PH.saveNow('draft', 'Draft saved.', 'Couldn’t save the draft. Check your connection.'),
       retrySave: () => PH.saveNow('retry', 'All changes saved.', 'Still couldn’t save. Check your connection.'),
-      reopen: () => { me.set({ ro: false }); PH.toast('Step reopened. Meghna Pillai, the reviewer, has been told.', 'info'); },
+      reopen: () => { me.set({ ro: false }); PH.toast('Step reopened. ' + ((PH.reviewState() || {}).rev || 'Meghna Pillai') + ', the reviewer, has been told.', 'info'); PH.pullBackReview(); },
       backToList: () => PH.go('#/onboarding')
     };
   };
@@ -171,8 +213,8 @@
 </nav>
 <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
 <div v-if="v.readOnly" data-fx class="ro-banner"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
-<div style="flex:1 1 260px;min-width:0;display:flex;align-items:center;gap:6px"><b style="color:#1B1F3B">Submitted for final review on Mon 30 Nov</b><info-tip about="the submitted step" text="This step is read-only. Reopen it to make changes; the reviewer is told."></info-tip></div>
-<button type="button" class="b2" @click="v.reopen">Reopen step</button>
+<div style="flex:1 1 260px;min-width:0;display:flex;align-items:center;gap:6px"><b style="color:#1B1F3B">{{ v.lock.long }}</b><info-tip about="the submitted step" :text="v.lock.tip"></info-tip></div>
+<button v-if="!v.lock.fixed" type="button" class="b2" @click="v.reopen">Reopen step</button>
 </div>
 <slot></slot>
 <div v-if="!plain" class="card sbar">
@@ -183,7 +225,7 @@
 <button v-if="v.back" type="button" class="b2 sbar-b" :aria-label="v.backLabel" @click="v.back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>Back</button>
 <b style="color:#1B1F3B">Step {{ v.stepN }} of 6</b><span aria-hidden="true">·</span>
 <span class="save" aria-live="polite">
-<template v-if="v.readOnly">Submitted Mon 30 Nov</template>
+<span v-if="v.savedText" :key="v.savedText" data-fx>{{ v.savedText }}</span>
 <template v-else-if="v.save === 'saving' || v.save === 'stuck'"><span class="pulse" aria-hidden="true"></span>Saving…</template>
 <span v-else-if="v.save === 'failed'" style="color:#B42318;font-weight:600">Not saved since {{ v.savedAt }}</span>
 <template v-else><span :key="v.savedAt" data-fx>Saved at {{ v.savedAt }}</span></template>
@@ -191,9 +233,10 @@
 </div>
 <div style="display:flex;gap:10px;flex-wrap:wrap">
 <button v-if="v.readOnly" type="button" class="b1" @click="v.backToList">Back to provider list</button>
+<template v-else-if="v.acts"><button v-for="a in v.acts" :key="a.l" type="button" :class="a.soft ? 'b2' : 'b1'" :disabled="a.off" @click="a.go">{{ a.l }}</button></template>
 <template v-else>
 <button type="button" class="b2" :disabled="v.draftBusy" @click="v.saveDraft"><span v-if="v.draftBusy" class="spin spin-d"></span>{{ v.draftBusy ? 'Saving…' : 'Save draft' }}</button>
-<button type="button" class="b1" :class="{dim: !v.canContinue, ready: v.ready}" @click="v.cont">{{ v.contLabel }}<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+<button type="button" class="b1" :class="{dim: !v.canContinue, ready: v.ready}" :disabled="!!v.contBusy" @click="v.cont"><span v-if="v.contBusy" class="spin"></span>{{ v.contBusy || v.contLabel }}<svg v-if="v.contArrow" class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
 </template>
 </div>
 </div>
@@ -366,7 +409,7 @@
   /* A drawer from the right, like the one for people. The foot slot holds its buttons. */
   PH.SideDrawer = {
     props: { title: String, close: Function, submit: Function },
-    mounted() { this.$nextTick(() => { const el = this.$el.querySelector('.pd-b input:not(:disabled),.pd-b button:not(:disabled)'); if (el) el.focus({ preventScroll: true }); }); },
+    mounted() { this.$nextTick(() => { const el = this.$el.querySelector('.pd-b input:not(:disabled),.pd-b button:not(:disabled)') || this.$el.querySelector('.pp-x'); if (el) el.focus({ preventScroll: true }); }); },
     methods: { trap: PH.trapTab },
     template: `<div class="pd-wrap" @keydown.tab="trap">
 <div class="pd-scrim" @mousedown="close" @wheel.prevent></div>
@@ -377,20 +420,4 @@
 </form>
 </div>`
   };
-
-  /* ---------- Final review: no design for it yet ---------- */
-  PH.ReviewScreen = {
-    name: 'ReviewScreen',
-    components: { StepShell: PH.StepShell },
-    template: `<step-shell :v="V" plain>
-<section class="card state">
-<span class="state-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 12l3 3 5-6" /></svg></span>
-<h3>Final review isn’t designed yet</h3>
-<p>This is where everything from the first five steps will be checked before the provider is created.</p>
-<button type="button" class="b1" @click="V.back">{{ V.backLabel }}</button>
-</section>
-</step-shell>`,
-    setup() { const me = PH.stepSelf(); return { V: PH.shell(me, { step: 'review', title: PH.facts().name, left: '', can: false, check: () => false }) }; }
-  };
-  PH.defineStep('review', { screen: 'ReviewScreen', scenarios: [{ id: 'default', label: 'Not designed yet' }], preset: () => PH.stepBase({}), def: () => 'default' });
 })();

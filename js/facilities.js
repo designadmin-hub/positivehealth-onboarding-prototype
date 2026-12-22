@@ -243,8 +243,16 @@
     setup() { const me = PH.stepSelf(); return { V: Vue.computed(() => vals(me)) }; }
   };
 
+  const recap = (st, V) => {
+    const uniq = (l) => l.filter((x, i) => x && l.indexOf(x) === i), acc = ACC.map((a) => a[0]).filter((k) => st.list.some((x) => x.acc.indexOf(k) > -1));
+    return {
+      rows: [['Facilities', st.list.length ? String(st.list.length) : ''], ['Cities', uniq(st.list.map((x) => x.city)).join(', ')], ['Accreditation', acc.join(', ') || 'None']],
+      groups: !V.cards.length ? [['Facilities', [['Facilities', '']]]] : V.cards.map((c, i) => [c.title, [['Type', st.list[i].type], ['City', st.list[i].city]].concat(c.rows.map((r) => [r.l, r.v === 'Not added yet' ? '' : r.v, r.mono]))])
+    };
+  };
+
   PH.defineStep('facilities', {
-    screen: 'FacilitiesScreen', scenarios: SCENARIOS, preset,
+    screen: 'FacilitiesScreen', scenarios: SCENARIOS, preset, page: vals, recap,
     def: (p) => { const k = PH.stageOf(p, 'facilities'); return p.isNew || k === 'todo' ? 'fresh' : k === 'done' ? 'complete' : 'progress'; }
   });
 })();

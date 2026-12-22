@@ -77,6 +77,8 @@
     const inv = { po: String(f.p.slug || 'riverside').split('-')[0].toUpperCase().slice(0, 6) + '/PO/2026/118', bEmail: 'accounts@' + f.domain };
     if (name === 'progress') return Object.assign(s, { term: 2, confirmed: { plan: true }, open: 'invoicing' });
     Object.assign(s, inv, { term: 2, add: ['mig', 'abdm'], confirmed: Object.assign({}, all), open: null });
+    /* A finished contract starts on the day the provider goes live */
+    if (f.p.golive > PH.TODAY) s.start = f.p.golive;
     if (name === 'over') Object.assign(s, { plan: 'starter', cycle: 'm', users: 30, confirmed: {}, open: 'plan' });
     if (name === 'custom') Object.assign(s, { plan: 'ent', users: 250, basis: 'custom', setup: 600000, fee: 300000, add: ['sup', 'mig', 'integ'], disc: 10, bill: 'golive', confirmed: { plan: true, invoicing: true, payment: true }, open: 'terms' });
     if (name === 'filled') s.open = 'all';
@@ -260,8 +262,26 @@
     setup() { const me = PH.stepSelf(); return { V: Vue.computed(() => vals(me)) }; }
   };
 
+  const ACT = { paid: 'After the first payment', golive: 'On go-live', credit: 'On approved credit terms' }, TRIAL = { none: 'None', trial: '14-day trial', credit: '30-day credit' };
+  const recap = (st, V) => {
+    const C = V.C, years = st.term + (st.term === 1 ? ' year' : ' years'), money = (x) => [x.l, x.v < 0 ? '−' + PH.inr(-x.v) : PH.inr(x.v)];
+    return {
+      rows: [['Plan', C.P.name + ' · ' + C.cy.l], ['Contract', years + (st.start ? ' from ' + PH.fmtDay(st.start) : '')], ['First invoice', PH.inr(C.first)]],
+      groups: [
+        ['Plan and contract', [['Plan', C.P.name], ['Billing cycle', C.cy.l], ['Term', years], ['Starts', V.day(st.start)], ['Ends', V.day(C.end)], ['Staff users', String(st.users)]]],
+        ['Invoicing', [
+          ['GSTIN', st.gst === 'none' ? 'Not registered for GST' : V.gstin, !!V.gstin], ['Purchase order', st.po || 'None', !!st.po], ['Billing address', st.sameAddr ? V.addr : [st.bAddr, st.bCity, st.bPin].map(trim).filter(Boolean).join(', ')],
+          ['Billing contact', st.sameContact ? V.contact.name : trim(st.bName)], ['Billing email', trim(st.bEmail)]
+        ]],
+        ['Payment', [['Method', V.methods.find((x) => x.on).l], ['Terms', 'Net ' + st.net]]],
+        ['Commercial terms', [['Pricing', C.custom ? 'Custom contract' : 'Standard plan'], ['Discount', st.disc ? st.disc + '%' : 'None'], ['Billing starts', st.bill === 'golive' ? 'Go-live' : 'Contract start'], ['Activation', ACT[st.act]], ['Trial or credit', TRIAL[st.trial]]]],
+        ['First invoice', C.repeat.concat(C.once).map(money).concat([['GST, 18%', PH.inr(C.tax)], ['Total', PH.inr(C.first)], ['Due', V.day(C.due)]])]
+      ]
+    };
+  };
+
   PH.defineStep('plan', {
-    screen: 'PlanScreen', scenarios: SCENARIOS, preset,
+    screen: 'PlanScreen', scenarios: SCENARIOS, preset, page: vals, recap,
     def: (p) => { const k = PH.stageOf(p, 'plan'); return p.isNew ? 'fresh' : k === 'done' ? 'complete' : k === 'progress' ? 'progress' : 'fresh'; }
   });
 })();

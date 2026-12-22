@@ -155,7 +155,16 @@
 </step-shell>`,
     setup() { const me = PH.stepSelf(); return { V: Vue.computed(() => vals(me)) }; }
   };
-  PH.moduleNames = () => LIVE.map((m) => m.name);
 
-  PH.defineStep('modules', { screen: 'ModulesScreen', scenarios: SCENARIOS, preset, def: (p) => (!p.isNew && PH.stageOf(p, 'modules') === 'done' ? 'complete' : 'fresh') });
+  const recap = (st) => {
+    const facs = PH.facilityNames(), on = LIVE.filter((m) => st.mods[m.id].on), at = (m) => { const l = st.mods[m.id].facs; return l ? l.filter((x) => facs.indexOf(x) > -1) : facs; }, parts = (m) => st.mods[m.id].parts || m.parts;
+    const n = on.map((m) => at(m).length), many = (k) => (!facs.length ? 'None yet' : k === facs.length ? 'All ' + k : k + ' of ' + facs.length);
+    return {
+      names: on.map((m) => m.name),
+      rows: LIVE.map((m) => [m.name, !st.mods[m.id].on ? 'Off' : parts(m).length === m.parts.length ? 'All ' + m.parts.length + ' features' : parts(m).length + ' of ' + m.parts.length + ' features']).concat([['Facilities', !on.length ? 'None yet' : n.every((x) => x === n[0]) ? many(n[0]) : 'Set for each module']]),
+      groups: LIVE.map((m) => [m.name, !st.mods[m.id].on ? [['Status', 'Off']] : [['Features', parts(m).join(', ')], ['Facilities', at(m).join('\n')]]]).concat([['With every provider', [['Included', INCLUDED.join(', ')]]]])
+    };
+  };
+
+  PH.defineStep('modules', { screen: 'ModulesScreen', scenarios: SCENARIOS, preset, page: vals, recap, def: (p) => (!p.isNew && PH.stageOf(p, 'modules') === 'done' ? 'complete' : 'fresh') });
 })();

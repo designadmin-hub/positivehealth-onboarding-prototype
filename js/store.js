@@ -6,7 +6,7 @@
     route: { name: null, id: null, step: null, s: null },
     proto: { open: false, slow: false, reduce: reduceDefault },
     ui: { menu: false, nav: false, toasts: [], modal: null },
-    list: { ready: false, scenario: 'default', role: 'admin', createFails: false, providers: [], status: 'loading', tab: 'all', q: '', lead: 'Anyone', sort: 'golive', filterOpen: false, exiting: null, retrying: false },
+    list: { ready: false, scenario: 'default', role: 'admin', createFails: false, gone: [], providers: [], status: 'loading', tab: 'all', q: '', lead: 'Anyone', sort: 'golive', filterOpen: false, exiting: null, retrying: false },
     /* The open onboarding step. state is that step's answers; kept holds the other steps' while you move between them. run goes up each time a scenario starts. */
     org: { step: 'organisation', scenario: 'progress', provider: null, state: {}, kept: {}, run: 0, save: 'saved', saveBy: '', savedAt: '09:12', saveMode: 'auto', checkResult: 'ok', docCheck: 'pass', flash: null, ready: false }
   });
@@ -68,7 +68,9 @@
     const L = PH.store.list;
     PH.bumpGen();
     Object.assign(L, { scenario: name, ready: true, filterOpen: false, tab: 'all', q: '', lead: 'Anyone', exiting: null, retrying: false });
-    const data = name === 'calm' ? calmData() : name === 'empty' ? [] : PH.clone(PH.PROVIDERS);
+    /* A provider created in Final review has left the list by the time you get back to it */
+    const left = (p) => !(opts && opts.entering && L.gone.indexOf(p.id) > -1);
+    const data = (name === 'calm' ? calmData() : name === 'empty' ? [] : PH.clone(PH.PROVIDERS)).filter(left);
     if (name === 'nomatch') L.q = 'Apollo';
     L.status = 'loading';
     if (name === 'loading') { L.providers = data; return; }
@@ -92,11 +94,13 @@
   };
 
   /* ---------- Onboarding step scenarios ---------- */
-  PH.applyOrgScenario = function (name) {
+  /* keep: the step opened by itself, so what the other steps hold stays. A scenario picked by name starts afresh. */
+  PH.applyOrgScenario = function (name, keep) {
     const O = PH.store.org;
     PH.bumpGen();
+    if (!keep && O.step !== 'review') PH.dropReview();
     Object.assign(O, FRESH, { scenario: name, savedAt: '09:12', run: O.run + 1 });
-    O.state = PH.stepOf(O.step).preset(name, O.provider);
+    O.state = PH.stepOf(O.step).preset(name, O.provider, keep);
   };
   const FRESH = { save: 'saved', saveBy: '', saveMode: 'auto', checkResult: 'ok', docCheck: 'pass', flash: null, ready: false };
   /* Moving between steps: put this one's answers aside, and pick up where the other one was left */
@@ -107,7 +111,9 @@
   }
   function resumeStep(O, was) {
     PH.bumpGen();
-    Object.assign(O, FRESH, { scenario: was.scenario, state: was.state, savedAt: was.savedAt, run: O.run + 1 });
+    /* A step whose state moved on while it was away says which scenario it is in now */
+    const d = PH.stepOf(O.step);
+    Object.assign(O, FRESH, { scenario: d.now ? d.now(was.state) : was.scenario, state: was.state, savedAt: was.savedAt, run: O.run + 1 });
   }
 
   /* ---------- Scenario in the URL, so a link opens the same state ---------- */
@@ -152,7 +158,7 @@
     S.ui.nav = false;
     if (r.name === 'list') {
       const scen = LIST_IDS.indexOf(r.s) > -1 ? r.s : 'default';
-      if (!S.list.ready) PH.applyListScenario(scen, { firstLoad: true });
+      if (!S.list.ready) PH.applyListScenario(scen, { firstLoad: true, entering: true });
       else if (scen !== S.list.scenario && (r.s || !screenChanged)) PH.applyListScenario(scen);
     } else if (r.name === 'org') {
       const p = PH.findProvider(r.id);
@@ -163,7 +169,7 @@
       O.step = r.step;
       const scen = asked ? r.s : d.def(p), was = O.kept[r.step];
       if (screenChanged && !asked && was) { resumeStep(O, was); resumed = true; }
-      else if (screenChanged || scen !== O.scenario) PH.applyOrgScenario(scen);
+      else if (screenChanged || scen !== O.scenario) PH.applyOrgScenario(scen, !asked);
     }
     S.route = r;
     if (resumed) PH.setUrlScenario(S.org.scenario);
@@ -176,7 +182,7 @@
 
   PH.resetPrototype = function () {
     const S = PH.store;
-    Object.assign(S.list, { ready: false, role: 'admin', createFails: false, sort: 'golive' });
+    Object.assign(S.list, { ready: false, role: 'admin', createFails: false, gone: [], sort: 'golive' });
     Object.assign(S.proto, { slow: false });
     S.route = { name: null, id: null, step: null, s: null };
     S.ui.modal = null;

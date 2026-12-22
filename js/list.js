@@ -176,25 +176,10 @@
       };
       const startNew = () => PH.go('#/onboarding/new/organisation');
       const retry = () => PH.retryList();
-      const askCreate = (p) => {
-        const modal = Vue.reactive({
-          title: 'Create ' + p.name + '?',
-          body: ['Final review passed on Tue 1 Dec. Creating the provider sets up ' + p.slug + '.positivehealth.com and invites its 2 administrators.', 'This can’t be undone, but the go-live date can still change.'],
-          confirm: 'Create provider', busyLabel: 'Creating…', busy: false, error: null,
-          onConfirm: () => {
-            modal.busy = true; modal.error = null;
-            PH.later(PH.delay(1300), () => {
-              modal.busy = false;
-              if (L.createFails) { modal.error = 'Couldn’t create the provider. The workspace service didn’t respond, so nothing was set up. Try again.'; return; }
-              S.ui.modal = null;
-              L.exiting = p.id;
-              PH.toast(p.name + ' created. Invitations sent to 2 administrators.', 'success');
-              PH.later(650, () => { L.providers = L.providers.filter((x) => x.id !== p.id); L.exiting = null; });
-            });
-          }
-        });
-        S.ui.modal = modal;
-      };
+      const askCreate = (p) => PH.askCreate({
+        name: p.name, host: p.slug + '.positivehealth.com', admins: p.ppl.a.length, passed: 'Tue 1 Dec',
+        done: () => { L.exiting = p.id; PH.later(650, () => { L.providers = L.providers.filter((x) => x.id !== p.id); L.exiting = null; }); }
+      });
       return {
         leaveNow: (el, done) => done(),
         L, S, loading, canCreate, tabs, rows, kpi, leads: PH.LEADS, STATUS: PH.STATUS, today: PH.TODAY,

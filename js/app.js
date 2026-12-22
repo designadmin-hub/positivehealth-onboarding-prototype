@@ -88,9 +88,9 @@
 <header class="hdr" ref="hdr" :class="{away: hdrAway && !S.ui.menu, over: hdrOver}">
 <button type="button" class="proto-btn" :aria-expanded="P.open ? 'true' : 'false'" @click="P.open = !P.open"><icon n="sliders"></icon>Prototype controls<kbd>P</kbd></button>
 <div class="anchor" data-pop>
-<button type="button" class="um" aria-haspopup="true" :aria-expanded="S.ui.menu ? 'true' : 'false'" @click="S.ui.menu = !S.ui.menu"><span class="ua" aria-hidden="true">JK</span><span style="font-size:13px;font-weight:700">Jeeva Kumar</span><icon n="chevD" :size="14" class="chev" :class="{up: S.ui.menu}" style="color:#DDE0FB"></icon></button>
+<button type="button" class="um" aria-haspopup="true" :aria-expanded="S.ui.menu ? 'true' : 'false'" @click="S.ui.menu = !S.ui.menu"><span class="ua" aria-hidden="true">{{ who.i }}</span><span style="font-size:13px;font-weight:700">{{ who.name }}</span><icon n="chevD" :size="14" class="chev" :class="{up: S.ui.menu}" style="color:#DDE0FB"></icon></button>
 <transition name="pop"><div v-if="S.ui.menu" class="popover menu">
-<div style="padding:8px 10px 10px;border-bottom:1px solid #EDEFF4;margin-bottom:4px"><div style="font-size:13px;font-weight:700">Jeeva Kumar</div><div style="font-size:12px;color:#5A6080">Platform Super Admin</div></div>
+<div style="padding:8px 10px 10px;border-bottom:1px solid #EDEFF4;margin-bottom:4px"><div style="font-size:13px;font-weight:700">{{ who.name }}</div><div style="font-size:12px;color:#5A6080">{{ who.role }}</div></div>
 <button type="button" class="mi" @click="menuSoon('Your profile')"><icon n="user"></icon>My profile</button>
 <button type="button" class="mi" @click="menuSoon('Signing out')"><icon n="logout"></icon>Sign out</button>
 </div></transition>
@@ -154,6 +154,8 @@
       /* A new scenario gets a fresh page: reusing the old one could leave a section's fields without a layout in Chrome */
       const screenKey = computed(() => S.route.name + ':' + (S.route.id || '') + (S.route.name === 'org' ? ':' + S.route.step + ':' + S.org.run : ''));
       const M = computed(() => S.ui.modal);
+      /* Final review can also be seen as the reviewer sees it */
+      const who = computed(() => { const O = S.org, rev = S.route.name === 'org' && O.step === 'review' && O.state.as === 'rev', name = rev ? O.state.rev : PH.ME; return { name, i: PH.initials(name), role: rev ? 'Reviewer' : 'Platform Super Admin' }; });
       const count = computed(() => S.list.providers.length || PH.PROVIDERS.length);
       const closeModal = () => { if (S.ui.modal && !S.ui.modal.busy) S.ui.modal = null; };
       watch(M, (m) => { if (m) nextTick(() => okBtn.value && okBtn.value.focus()); });
@@ -161,7 +163,7 @@
       const menuSoon = (l) => { S.ui.menu = false; PH.soon(l); };
       const focusMain = () => { const el = document.getElementById('main-content'); if (el) el.focus(); };
       return {
-        S, P, M, okBtn, hdr, hdrAway, hdrOver, screen, screenKey, count, nav: NAV, closeModal, isActive, menuSoon, focusMain,
+        S, P, M, who, okBtn, hdr, hdrAway, hdrOver, screen, screenKey, count, nav: NAV, closeModal, isActive, menuSoon, focusMain,
         dismiss: PH.dismissToast,
         toastIcon: { success: 'checkC', info: 'info', warn: 'alert', error: 'xC' }
       };

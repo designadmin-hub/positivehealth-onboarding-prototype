@@ -8,8 +8,7 @@ A clickable prototype of the Platform Admin screens for onboarding a healthcare 
 4. **Modules**, step 3: what the provider has bought.
 5. **Plan and billing**, step 4: plan and contract, invoicing, payment and commercial terms.
 6. **KYC**, step 5: the documents, then the agreement and its e-signatures.
-
-Step 6, **Final review**, isn't designed yet. It opens a page that says so.
+7. **Final review**, step 6: everything entered so far, the approval, and creating the provider.
 
 Every other menu in the sidebar opens a page that says its screen is still to be designed.
 
@@ -61,6 +60,16 @@ All data is made up. "Today" is Wednesday 2 December 2026.
 - Each document can be uploaded (PDF, JPG or PNG, up to 5 MB) or requested from the primary contact. Files stay in the browser.
 - The agreement goes out for e-sign, comes back signed, then is countersigned. It can also be declined or expire. Nothing is really sent.
 
+### Final review
+
+- **Approval** tracks three stages: submitted, approved, provider created. It holds the go-live date, the reviewer and an optional note.
+- **Details** has a card for each step, plus one for the workspace that gets set up. The eye opens everything in that step in a drawer, and Next moves to the following one. The pencil goes to the step.
+- Submit stops at the first unfinished step, or at a go-live date before the contract starts or before the review can finish (three working days).
+- Submitting locks all five steps. Withdrawing, reopening a step or a request for changes unlocks them.
+- The reviewer approves, or ticks the steps that need changes and says what. Each request is ticked off as fixed before submitting again.
+- Creating the provider can't be undone. It takes the provider off the onboarding list.
+- The page reads the other steps as they are now. One that was never opened counts as it would open for that provider.
+
 ## Prototype controls
 
 Click **Prototype controls** in the header, or press **P**, to open the panel. Pick a **Screen** and a **Scenario** from the two dropdowns; the screen changes live. The button beside Scenario restarts it.
@@ -73,12 +82,14 @@ Click **Prototype controls** in the header, or press **P**, to open the panel. P
 | Modules step | Two modules selected · Nothing selected yet · Coming soon list open · Search finds nothing · Loading · Couldn’t load · Validation errors · Submitted (read-only) |
 | Plan and billing step | In progress · Just started · More than the plan includes · Enterprise, custom contract · All fields correct · All sections complete · Validation errors · Submitted (read-only) |
 | KYC step | In progress · Just started · Document sent back · Documents verified · Waiting for signature · Ready to countersign · Signing declined · Signing link expired · Plan not finished · All complete · Submitted (read-only) |
+| Final review | Steps still to finish · Ready to submit · Waiting for the reviewer · What the reviewer sees · Changes requested · Approved · Provider created |
 
 Finer controls:
 
 - **List:** signed-in role (super admin or read-only viewer), and whether "Create provider" succeeds or fails.
 - **Organisation step:** web address state (available, unchecked, taken, check fails, reserved, invalid, empty).
 - **KYC step:** what happens to an uploaded document (verified, doesn’t match, fails), and where the agreement is.
+- **Final review:** who is signed in (onboarding or the reviewer), and whether "Create provider" succeeds or fails.
 - **Every step:** autosave that works, gets stuck or fails. Switching back to **Works** saves the waiting changes. A submitted step has nothing to save, so the control is hidden there.
 - **Everywhere:** slow network and reduce motion.
 
@@ -106,5 +117,6 @@ Vue 3 and the fonts load from a CDN, so you need an internet connection.
 - `js/org-template.js`: the Organisation step markup, written as a Vue template.
 - `js/org.js`: the Organisation step logic.
 - `js/facilities.js`, `js/modules.js`, `js/plan.js`, `js/kyc.js`: steps 2 to 5, each with its markup, logic and scenarios.
+- `js/review.js`: step 6, Final review. Each step describes itself to it with `recap`.
 - `js/controls.js`: the prototype controls panel.
 - `js/app.js`: the shell (sidebar, header, modal, toasts).
