@@ -97,7 +97,9 @@
     const todo = info.filter((c) => c.bad).length, count = list.length + (list.length === 1 ? ' facility' : ' facilities');
     const gstNote = f.gst === 'none' ? 'Not registered for GST' : 'GST registration applied for';
 
-    const open = (x, tried) => () => { me.set({ drawer: draft(x, x.id, { tried }) }); if (tried) setTimeout(() => focusOn('.pd [aria-invalid="true"]'), 30); };
+    const open = (x) => () => me.set({ drawer: draft(x, x.id) });
+    /* Opens on the first thing that needs filling. The errors only show once Continue has been tried. */
+    const fix = (x, c) => () => { me.set({ drawer: draft(x, x.id, { tried: st.need }) }); setTimeout(() => focusOn('#fd-' + (['name', 'city', 'type', 'ce'].find((k) => c.e[k]) || 'g-ent')), 30); };
     const add = () => me.set({ drawer: draft(starter(f, list), null) });
     const remove = (x, i) => () => {
       const before = st.list;
@@ -114,7 +116,7 @@
           { l: 'GSTIN', v: !reg ? gstNote : c.fullOk ? c.full : 'Not added yet', none: !reg || !c.fullOk, mono: reg && c.fullOk },
           { l: 'Accreditation', v: x.acc.join(', ') || 'None', none: !x.acc.length }
         ],
-        lines: todoLines(x, c), bad: c.bad && st.need, edit: open(x, false), fix: open(x, true), remove: remove(x, i)
+        lines: todoLines(x, c), bad: c.bad && st.need, edit: open(x), fix: fix(x, c), remove: remove(x, i)
       };
     });
 
