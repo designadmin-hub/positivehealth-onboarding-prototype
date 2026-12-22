@@ -60,16 +60,16 @@
   const AZ = /[^A-Z]/g, NUM = /[^0-9]/g;
   const ID_PARTS = {
     cin: [
-      { max: 1, bad: /[^LU]/g, cap: 'L or U', d: 'Listed or not listed', name: 'the first letter', hint: 'A CIN starts with L (listed) or U (not listed).', ph: 'U', flex: '2.2 1 0' },
-      { max: 5, bad: NUM, cap: 'Industry code', d: '5 digits', name: 'the industry code', hint: 'The industry code is 5 digits.', ph: '00000', flex: '4.8 1 0' },
-      { max: 2, bad: AZ, cap: 'State', d: '2 letters, like GJ', name: 'the state', hint: 'The state is 2 letters, like GJ.', ph: 'GJ', flex: '3 1 0' },
-      { max: 4, bad: NUM, cap: 'Year', d: '4 digits', name: 'the year', hint: 'The year is 4 digits.', ph: '0000', flex: '3.3 1 0' },
-      { max: 3, bad: AZ, cap: 'Type', d: '3 letters, like PTC', name: 'the company type', hint: 'The company type is 3 letters, like PTC.', ph: 'PTC', flex: '2.7 1 0' },
-      { max: 6, bad: NUM, cap: 'Registration no.', d: '6 digits', name: 'the registration number', hint: 'The registration number is 6 digits.', ph: '000000', flex: '4 1 0' }
+      { max: 1, bad: /[^LU]/g, cap: 'L or U', d: 'Listed or not listed', name: 'the first letter', hint: 'A CIN starts with L (listed) or U (not listed).', ph: 'U', flex: '1 1 20px' },
+      { max: 5, bad: NUM, cap: 'Industry code', d: '5 digits', name: 'the industry code', hint: 'The industry code is 5 digits.', ph: '00000', flex: '5 1 20px' },
+      { max: 2, bad: AZ, cap: 'State', d: '2 letters, like GJ', name: 'the state', hint: 'The state is 2 letters, like GJ.', ph: 'GJ', flex: '2 1 20px' },
+      { max: 4, bad: NUM, cap: 'Year', d: '4 digits', name: 'the year', hint: 'The year is 4 digits.', ph: '0000', flex: '4 1 20px' },
+      { max: 3, bad: AZ, cap: 'Type', d: '3 letters, like PTC', name: 'the company type', hint: 'The company type is 3 letters, like PTC.', ph: 'PTC', flex: '3 1 20px' },
+      { max: 6, bad: NUM, cap: 'Registration no.', d: '6 digits', name: 'the registration number', hint: 'The registration number is 6 digits.', ph: '000000', flex: '6 1 20px' }
     ],
     llpin: [
-      { max: 3, bad: AZ, cap: 'First part', d: '3 letters', name: 'the 3 letters', hint: 'An LLPIN starts with 3 letters.', ph: 'AAB', flex: '1 1 0' },
-      { max: 4, bad: NUM, cap: 'Second part', d: '4 digits', name: 'the 4 digits', hint: 'The last part is 4 digits.', ph: '0000', flex: '1 1 0' }
+      { max: 3, bad: AZ, cap: 'First part', d: '3 letters', name: 'the 3 letters', hint: 'An LLPIN starts with 3 letters.', ph: 'AAB', flex: '3 1 0' },
+      { max: 4, bad: NUM, cap: 'Second part', d: '4 digits', name: 'the 4 digits', hint: 'The last part is 4 digits.', ph: '0000', flex: '4 1 0' }
     ]
   };
   const ID_KIND = { pvt: 'cin', pub: 'cin', llp: 'llpin', trust: 'reg' };
@@ -764,6 +764,7 @@
       swatches, custom, brandHex: cur.hex, brandName: cur.name, brandRatio: cur.ratio, brandPass: cur.pass, brandFail: !cur.pass,
       brandTint: tint(cur.hex, 0.88), brandSoft: tint(cur.hex, 0.94),
       resetBrand: () => set({ brand: 'blue', hexDraft: null }),
+      pvOpen: !st.pvHide, togglePv: () => set({ pvHide: !st.pvHide }),
       logo: st.logo, logoName: st.logoName,
       onLogo: (ev) => {
         const f = ev.target.files && ev.target.files[0];

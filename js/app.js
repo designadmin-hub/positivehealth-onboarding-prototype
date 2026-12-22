@@ -103,7 +103,8 @@
       const S = PH.store, P = S.proto;
       const okBtn = ref(null);
       const screen = computed(() => (S.route.name === 'org' ? 'OrgScreen' : S.route.name === 'list' ? 'ListScreen' : null));
-      const screenKey = computed(() => S.route.name + ':' + (S.route.id || ''));
+      /* A new scenario gets a fresh page: reusing the old one could leave a section's fields without a layout in Chrome */
+      const screenKey = computed(() => S.route.name + ':' + (S.route.id || '') + (S.route.name === 'org' ? ':' + S.org.scenario : ''));
       const M = computed(() => S.ui.modal);
       const count = computed(() => S.list.providers.length || PH.PROVIDERS.length);
       const closeModal = () => { if (S.ui.modal && !S.ui.modal.busy) S.ui.modal = null; };

@@ -88,7 +88,7 @@ kbd{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;padding:1p
 .bd{position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;border-radius:8px;background:#4650C6;color:#fff;font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
 .pf{border:0;margin:0;padding:0;min-width:0}.pf legend{font-size:12px;font-weight:700;color:#5A6080;padding:2px 8px 6px}
 .ro{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:background .12s}
-.ro:hover{background:#F4F5FA}.ro input{width:16px;height:16px;margin:0;accent-color:#4650C6}
+.ro:hover{background:#F4F5FA}
 .pop-foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding:10px 4px 2px 8px;border-top:1px solid #EDEFF4}
 .tscroll{overflow-x:auto;overflow-y:hidden}
 .t{border-collapse:separate;border-spacing:0;width:100%;min-width:980px}
@@ -333,7 +333,7 @@ select.f{appearance:none;-webkit-appearance:none;background-color:#fff;backgroun
 /* A block inside a section: a line above, a heading, then its fields */
 .sub{display:flex;flex-direction:column;gap:14px}*+.sub{border-top:1px solid #EEF0F6;padding-top:18px}
 .sub-h{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-height:28px}.sub-h h3{margin:0;font-size:15px;line-height:24px;font-weight:800}
-.sub-h>:last-child:not(h3,.inf){margin-left:auto}.sub-h>.ck{margin-left:auto}.sub-h>.ck+.addb:last-child{margin-left:14px}
+.sub-h>:last-child:not(h3,.inf){margin-left:auto}.sub>.ck{align-self:flex-start;margin-top:-6px}
 .h1-r{display:flex;align-items:center;gap:8px}.h1-r>.inf{margin-top:6px}
 .th-i{display:inline-flex;align-items:center;gap:6px}
 .col-fill{display:flex;flex-direction:column;align-self:stretch}.col-fill .upl{flex:1}
@@ -347,17 +347,19 @@ select.f{appearance:none;-webkit-appearance:none;background-color:#fff;backgroun
 }
 @container sec (max-width:599px){
 .gr,.gr2{grid-template-columns:minmax(0,1fr)}.s2{grid-column:auto}
-.gr2.keep{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hex-msg{padding-top:0}
-.sub-h>.ck{flex:0 0 100%;margin:4px 0;order:3}.sub-h>.ck+.addb:last-child{margin-left:auto}
+.hex-msg{padding-top:0}
 }
 
 /* ---------- PAN and GSTIN in separate boxes ---------- */
 .segs{display:flex;gap:8px;align-items:flex-start}
-.gp-pan{flex:1 1 118px}.gp-1{flex:0 0 50px}.gparts .seg-in,.gp-1 .gp-fixed{padding:0 4px;letter-spacing:0}
+/* GSTIN: every part on one line inside one column. The state shows as its code; the list has the names. */
+.gparts{gap:6px}.gp-pan{flex:1 1 96px}.gp-1{flex:0 0 38px}.gparts .seg-in,.gp-1 .gp-fixed{padding:0 2px;letter-spacing:0}
+.gp-st{position:relative;flex:0 0 62px}.gp-st select.f{padding:0;color:transparent}.gp-st select.f::picker-icon{width:26px;background-size:14px}.gp-st select.f::picker(select){min-width:248px}.gp-st option{color:#1B1F3B}
+.gp-code{position:absolute;left:12px;top:0;height:44px;display:flex;align-items:center;font-size:14px;color:#1B1F3B;pointer-events:none}.gp-code.empty{color:#C3C8DA}
 .pseg{display:flex;flex-direction:column;gap:5px;min-width:0}
 .seg-in{text-align:center;letter-spacing:.14em;text-transform:uppercase;padding:0 6px}
 .seg-in::placeholder{color:#C3C8DA;letter-spacing:.14em}
-.gp-fixed{display:flex;align-items:center;gap:6px;background:#F4F5FA;color:#1B1F3B;letter-spacing:.08em;white-space:nowrap;overflow:hidden;padding:0 12px}
+.gp-fixed{display:flex;align-items:center;gap:6px;background:#F4F5FA;color:#1B1F3B;letter-spacing:.08em;white-space:nowrap;overflow:hidden;padding:0 10px}
 .gp-fixed.empty{color:#8C93AE;letter-spacing:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:13px}
 
 /* ---------- Brand colour: swatches, picker, hex ---------- */
@@ -385,7 +387,9 @@ select.f{appearance:none;-webkit-appearance:none;background-color:#fff;backgroun
 .fixbtn:hover{background:#F4F5FE}
 
 /* ---------- Brand preview: two small screens ---------- */
-.lb-r:has(+.sr+.pv){margin-bottom:10px}
+.pv-b>.lb-r{margin-bottom:10px;transition:margin .3s}.pv-b.off>.lb-r{margin-bottom:0}
+.pv-t{user-select:none;outline-offset:2px}.pv-t:focus-visible{outline:2px solid #4650C6}.clps-in:disabled .addb.pv-t{opacity:1;cursor:pointer}
+#pv .clps-in{padding:2px;margin:-2px}#pv.closed .clps-in{visibility:hidden;transition:opacity .25s,visibility 0s .3s}
 .pv-win{display:flex;flex-direction:column;gap:8px;min-width:0}
 .pv-cap{font-size:11px;font-weight:700;color:#5A6080;letter-spacing:.04em;text-transform:uppercase}
 .pv-frame{height:268px;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(30,34,70,.06),0 0 0 1px #E2E5EF;display:flex;flex-direction:column}
@@ -473,7 +477,6 @@ select.f.ph{color:#6B7192}
 .pnote{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;min-height:26px;font-size:12px;color:#5A6080}
 .pnote .lnk{padding:2px 0;font-size:12px}
 .ck{display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:#1B1F3B;cursor:pointer}
-.ck input{width:18px;height:18px;margin:0;accent-color:#4650C6;cursor:inherit}
 .ck:has(input:disabled){color:#5A6080;cursor:default}
 .f:disabled{background:#F7F8FC;color:#3A3F5C;cursor:default}
 @container sec (max-width:879px){.plist{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -538,11 +541,28 @@ select.f.ph{color:#6B7192}
 .cpy:focus-visible{outline:2px solid #4650C6;outline-offset:1px}
 .cpy.io{width:36px;height:36px;padding:0;margin:0;justify-content:center;color:#4A5070}.cpy.io .ic{width:16px;height:16px}.cpy.io.done{color:#12704B}
 .radios{display:flex;flex-wrap:wrap;gap:0 26px;min-height:44px;align-items:center}
-.radios label{display:flex;align-items:center;gap:10px;min-height:32px;font-size:14px;white-space:nowrap;cursor:pointer}.radios input{width:18px;height:18px;margin:0;accent-color:#4650C6}
-.idparts .seg-in{padding:0 4px;letter-spacing:.1em}
-/* The fourth box starts on the second column */
-.idparts:not(.two) .pseg:nth-child(4){margin-left:12px}.idparts.two{gap:20px}.pan-c{flex:0 0 58px}
-@container sec (max-width:599px){.segs.idparts:not(.two){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.idparts .pseg:nth-child(4){margin-left:0!important}.idparts.two{gap:8px}}
-@container sec (max-width:599px){.gparts{flex-wrap:wrap}}
-@container sec (max-width:320px){.gp-1{flex-basis:46px}.gp-pan svg{display:none}.gp-pan .f{padding:0 8px}}
-@container sec (min-width:880px) and (max-width:979px){.gp-1{flex-basis:46px}.gp-pan svg{display:none}}
+.radios label{display:flex;align-items:center;gap:10px;min-height:32px;font-size:14px;white-space:nowrap;cursor:pointer}
+/* Checkboxes and radio buttons: one look everywhere. The tick is drawn in from the left. */
+.ck input,.radios input,.opts input,.ro input{appearance:none;-webkit-appearance:none;position:relative;flex:none;box-sizing:border-box;width:20px;height:20px;margin:0;border:1.5px solid #8C93AE;border-radius:6px;background:#fff;cursor:inherit;transition:background .16s,border-color .16s,box-shadow .16s,transform .12s}
+.radios input,.ro input{border-radius:50%}
+.ck input::after,.opts input::after{content:'';position:absolute;inset:1px;background:no-repeat center/14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.6 4.6L19 7.5'/%3E%3C/svg%3E");clip-path:inset(0 100% 0 0);transition:clip-path .2s ease-out}
+.radios input::after,.ro input::after{content:'';position:absolute;inset:4.5px;border-radius:50%;background:#fff;transform:scale(0);transition:transform .2s var(--ease)}
+.ck input:checked,.radios input:checked,.opts input:checked,.ro input:checked{background:#4650C6;border-color:#4650C6}
+.ck input:checked::after,.opts input:checked::after{clip-path:inset(0)}.radios input:checked::after,.ro input:checked::after{transform:scale(1)}
+.ck:hover input:not(:disabled,:checked),.radios label:hover input:not(:disabled,:checked),.ro:hover input:not(:checked){border-color:#4650C6;background:#F4F5FE}
+.ck:active input:not(:disabled),.radios label:active input:not(:disabled),.opts label:active input:not(:disabled){transform:scale(.92)}
+.ck input:focus-visible,.radios input:focus-visible,.ro input:focus-visible{outline:2px solid transparent;border-color:#4650C6;box-shadow:0 0 0 3px rgba(70,80,198,.24)}
+.ck input:disabled,.radios input:disabled{background:#F1F2F8;border-color:#D5D9E6}.ck input:disabled:checked,.radios input:disabled:checked,.opts input:disabled:checked{background:#9AA0D8;border-color:#9AA0D8}
+@media (forced-colors:active){.ck input,.radios input,.opts input,.ro input{appearance:auto;-webkit-appearance:auto}}
+/* Options to tick, each in its own box */
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts label{display:flex;align-items:center;gap:10px;height:44px;box-sizing:border-box;padding:0 12px;border:1px solid #CDD2E0;border-radius:10px;background:#fff;font-size:14px;font-weight:600;color:#1B1F3B;cursor:pointer;transition:background .16s,border-color .16s,box-shadow .16s}
+.opts label:hover{border-color:#8C93D8}.opts label:has(input:checked){border-color:#4650C6;background:#F4F5FE;color:#2F379E}
+.opts label:has(input:focus-visible){border-color:#4650C6;box-shadow:0 0 0 3px rgba(70,80,198,.24)}.opts input:focus-visible{outline:2px solid transparent}
+.opts label:has(input:disabled){cursor:default}
+/* The company number's boxes share one column too */
+.idparts:not(.two){gap:6px}.idparts:not(.two) .seg-in{padding:0;letter-spacing:.02em}.pan-c{flex:0 0 50px}
+/* Narrow columns: drop the link icon so the PAN still fits */
+@container sec (min-width:880px) and (max-width:1029px){.gp-st{flex-basis:54px}.gp-code{left:9px}.gp-st select.f::picker-icon{width:20px}.gp-1{flex-basis:34px}.gp-pan svg{display:none}.gp-pan .f{padding:0 4px;justify-content:center;letter-spacing:.02em}.pan-c{flex-basis:44px}}
+@container sec (max-width:679px){.gp-st{flex-basis:54px}.gp-code{left:9px}.gp-st select.f::picker-icon{width:20px}.gp-1{flex-basis:34px}.gp-pan svg{display:none}.gp-pan .f{padding:0 4px;justify-content:center;letter-spacing:.02em}.pan-c{flex-basis:44px}}
+@container sec (max-width:269px){.segs.gparts{flex-wrap:wrap}.segs.idparts:not(.two){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}

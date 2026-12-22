@@ -100,9 +100,9 @@ PH.orgTemplate = `
 </div>
 <div class="sub">
 <div class="sub-h"><h3>Hospital administrators</h3><info-tip about="hospital administrators" text="Administrators get an email invitation to sign in; contacts don’t. At least one is needed. The star marks the primary administrator."></info-tip>
-<label class="ck"><input type="checkbox" :checked="V.sameAsContact" :disabled="!V.canSame" @change="V.onSame" />Primary is the same as the primary contact</label>
 <button v-if="!V.readOnly && V.admins.length" type="button" class="addb" id="add-a" @click="V.addAdmin"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Add administrator</button>
 </div>
+<label class="ck"><input type="checkbox" :checked="V.sameAsContact" :disabled="!V.canSame" @change="V.onSame" />Primary is the same as the primary contact</label>
 <div class="plist"><person-card v-for="r in V.admins" :key="r.id" :r="r">
 <div class="pnote" aria-live="polite"><span class="pn-a">Access to {{ r.access }}<template v-if="r.same"> · same as the primary contact</template></span>
 <template v-if="r.inv === 'notsent'"><span>Invitation not sent</span><button v-if="!V.readOnly" type="button" class="lnk" @click="r.send">Send invitation</button></template>
@@ -137,10 +137,8 @@ PH.orgTemplate = `
 </div>
 </div>
 <div class="sub">
-<div class="sub-h"><h3>Registered address</h3>
-<label class="ck">
-<input type="checkbox" />Same as the main facility address</label>
-</div>
+<div class="sub-h"><h3>Registered address</h3></div>
+<label class="ck"><input type="checkbox" />Same as the main facility address</label>
 <div class="gr">
 <div>
 <label class="lb" for="f-a1">Building, street and area</label>
@@ -174,14 +172,12 @@ PH.orgTemplate = `
 <div class="sub-h"><h3>Tax details</h3><info-tip about="checking these numbers" text="Only the format is checked here. Arjun Mehta in Compliance verifies the PAN, GSTIN and company number in KYC."></info-tip>
 <span class="pl pl-pend">Verification pending</span></div>
 <div class="gr">
-<div class="s2">
+<div>
 <div class="lb-r"><span class="lb" id="pan-l">PAN</span><info-tip about="PAN" text="5 letters, 4 digits and 1 letter. Paste the full PAN into any box to fill them all."></info-tip></div>
-<div class="gr2 keep" role="group" aria-labelledby="pan-l" @paste="V.panPaste">
-<div class="pseg"><input class="f mono seg-in" id="f-panA" autocomplete="off" spellcheck="false" placeholder="AAAAA" aria-label="PAN, first 5 letters" :class="{bad: V.segBad.panA}" :aria-invalid="V.segBad.panA ? 'true' : null" :value="V.v.panA" @input="V.seg.panA.input" @keydown="V.seg.panA.key" /></div>
-<div class="segs">
-<div class="pseg" style="flex:1 1 0"><input class="f mono seg-in" id="f-panB" autocomplete="off" inputmode="numeric" placeholder="0000" aria-label="PAN, 4 digits" :class="{bad: V.segBad.panB}" :aria-invalid="V.segBad.panB ? 'true' : null" :value="V.v.panB" @input="V.seg.panB.input" @keydown="V.seg.panB.key" /></div>
+<div class="segs" role="group" aria-labelledby="pan-l" @paste="V.panPaste">
+<div class="pseg" style="flex:5 1 0"><input class="f mono seg-in" id="f-panA" autocomplete="off" spellcheck="false" placeholder="AAAAA" aria-label="PAN, first 5 letters" :class="{bad: V.segBad.panA}" :aria-invalid="V.segBad.panA ? 'true' : null" :value="V.v.panA" @input="V.seg.panA.input" @keydown="V.seg.panA.key" /></div>
+<div class="pseg" style="flex:4 1 0"><input class="f mono seg-in" id="f-panB" autocomplete="off" inputmode="numeric" placeholder="0000" aria-label="PAN, 4 digits" :class="{bad: V.segBad.panB}" :aria-invalid="V.segBad.panB ? 'true' : null" :value="V.v.panB" @input="V.seg.panB.input" @keydown="V.seg.panB.key" /></div>
 <div class="pseg pan-c"><input class="f mono seg-in" id="f-panC" maxlength="1" autocomplete="off" spellcheck="false" placeholder="A" aria-label="PAN, last letter" :class="{bad: V.segBad.panC}" :aria-invalid="V.segBad.panC ? 'true' : null" :value="V.v.panC" @input="V.seg.panC.input" @keydown="V.seg.panC.key" /></div>
-</div>
 </div>
 <div v-if="V.segHint.g === 'pan'" class="hn amb" :key="V.segHint.t" data-fx>{{ V.segHint.t }}</div>
 <div v-else-if="V.e.pan" class="ferr" data-fx>{{ V.e.pan }}</div>
@@ -199,14 +195,14 @@ PH.orgTemplate = `
 </div>
 </div>
 <div v-if="V.gstReg" class="gr" data-fx>
-<div class="s2">
+<div>
 <div class="lb-r"><span class="lb" id="gst-l">GSTIN</span><info-tip about="GSTIN" text="Paste the full GSTIN into any box to fill them all." :parts="[['State', '2-digit code, from the registered address'], ['PAN', 'Filled in from the PAN above'], ['Entity', '1 character'], ['Z', 'Always the letter Z'], ['Check', '1 character']]"></info-tip></div>
-<div class="gr2" role="group" aria-labelledby="gst-l" @paste="V.gstPaste">
-<div class="pseg"><select class="f" id="f-gstState" aria-label="GSTIN state code" :class="{bad: V.e.gstState}" :aria-invalid="V.e.gstState ? 'true' : null" :value="V.gCode" @change="V.onGstState"><option value="" disabled>Choose state</option><option v-for="s in V.gstStates" :key="s[0]" :value="s[0]">{{ s[0] }} · {{ s[1] }}</option></select></div>
-<div class="segs gparts"><div class="pseg gp-pan"><div class="f mono gp-fixed" :class="{empty: !V.panOk}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;color:#8C93AE"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>{{ V.panOk ? V.pan : 'PAN above' }}</div></div>
+<div class="segs gparts" role="group" aria-labelledby="gst-l" @paste="V.gstPaste">
+<div class="pseg gp-st"><select class="f" id="f-gstState" aria-label="GSTIN state code" :title="V.gCode ? V.gCode + ' · ' + V.gStateName : 'Choose state'" :class="{bad: V.e.gstState}" :aria-invalid="V.e.gstState ? 'true' : null" :value="V.gCode" @change="V.onGstState"><option value="" disabled>Choose state</option><option v-for="s in V.gstStates" :key="s[0]" :value="s[0]">{{ s[0] }} · {{ s[1] }}</option></select><span class="mono gp-code" :class="{empty: !V.gCode}" aria-hidden="true">{{ V.gCode || '24' }}</span></div>
+<div class="pseg gp-pan"><div class="f mono gp-fixed" :class="{empty: !V.panOk}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;color:#8C93AE"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>{{ V.panOk ? V.pan : 'PAN above' }}</div></div>
 <div class="pseg gp-1"><input class="f mono seg-in" id="f-gstEnt" maxlength="1" autocomplete="off" spellcheck="false" placeholder="1" aria-label="GSTIN entity number" :class="{bad: V.e.gstEnt}" :aria-invalid="V.e.gstEnt ? 'true' : null" :value="V.gEnt" @input="V.onGstEnt" /></div>
 <div class="pseg gp-1"><div class="f mono gp-fixed" style="justify-content:center">Z</div></div>
-<div class="pseg gp-1"><input class="f mono seg-in" id="f-gstChk" maxlength="1" autocomplete="off" spellcheck="false" placeholder="0" aria-label="GSTIN check character" :class="{bad: V.e.gstChk}" :aria-invalid="V.e.gstChk ? 'true' : null" :value="V.gChk" @input="V.onGstChk" /></div></div>
+<div class="pseg gp-1"><input class="f mono seg-in" id="f-gstChk" maxlength="1" autocomplete="off" spellcheck="false" placeholder="0" aria-label="GSTIN check character" :class="{bad: V.e.gstChk}" :aria-invalid="V.e.gstChk ? 'true' : null" :value="V.gChk" @input="V.onGstChk" /></div>
 </div>
 <div v-if="V.segHint.g === 'gst'" class="hn amb" data-fx>{{ V.segHint.t }}</div>
 <div v-if="V.e.gstState" class="ferr" data-fx>{{ V.e.gstState }}</div>
@@ -222,7 +218,7 @@ PH.orgTemplate = `
 </div>
 <div class="sub">
 <div class="sub-h"><h3>Company registration</h3></div>
-<div v-if="V.showId" class="gr" data-fx><div :class="{s2: V.idBoxes.length}">
+<div v-if="V.showId" class="gr" data-fx><div>
 <div class="lb-r"><component :is="V.idBoxes.length ? 'span' : 'label'" class="lb" id="id-l" :for="V.idBoxes.length ? null : 'f-id'">{{ V.idLabel }}</component><info-tip :about="V.idLabel" :text="V.idTip" :parts="V.idPartsTip"></info-tip><copy-btn v-if="V.idOk && !V.idBoxes.length" :text="V.idText" :what="V.idShort"></copy-btn></div>
 <div v-if="V.idBoxes.length" class="segs idparts" :class="{two: V.idBoxes.length === 2}" role="group" aria-labelledby="id-l" @paste="V.idPaste">
 <div v-for="b in V.idBoxes" :key="b.id" class="pseg" :style="{flex: b.flex}"><input class="f mono seg-in" :id="b.id" autocomplete="off" spellcheck="false" :inputmode="b.num ? 'numeric' : null" :placeholder="b.ph" :aria-label="b.aria" :class="{bad: b.bad}" :aria-invalid="b.bad ? 'true' : null" :value="b.val" @input="b.on.input" @keydown="b.on.key" /></div>
@@ -254,9 +250,9 @@ PH.orgTemplate = `
 <input class="f mono" id="f-ce" autocomplete="off" spellcheck="false" placeholder="GJ/AMC/CE/2019/0457" :class="{bad: V.e.ce}" :aria-invalid="V.e.ce ? 'true' : null" :value="V.ce" @input="V.onCe" />
 <div v-if="V.e.ce" class="ferr" data-fx>{{ V.e.ce }}</div>
 </div>
-<div class="s3" role="group" aria-labelledby="acc-l">
+<div class="nr" role="group" aria-labelledby="acc-l">
 <div class="lb-r"><span class="lb" id="acc-l">Accreditation <small>(optional)</small></span><info-tip about="accreditation" text="Tick each one the provider holds. Leave both empty if there is none." :parts="[['NABH', 'India’s national hospital accreditation'], ['JCI', 'Joint Commission International, the international one']]"></info-tip></div>
-<div class="radios"><label v-for="o in V.accOpts" :key="o.v"><input type="checkbox" :id="'acc-' + o.v" :checked="o.on" @change="o.pick" />{{ o.v }}</label></div>
+<div class="opts"><label v-for="o in V.accOpts" :key="o.v"><input type="checkbox" :id="'acc-' + o.v" :checked="o.on" @change="o.pick" />{{ o.v }}</label></div>
 </div>
 <template v-for="c in V.certRows" :key="c.k">
 <div class="nr" data-fx>
@@ -315,7 +311,8 @@ PH.orgTemplate = `
 </div>
 </div>
 <div>
-<div class="lb-r"><span class="lb">Brand colour</span><info-tip about="the brand colour" text="The ratio compares white text with the colour. It needs at least 4.5:1 to pass WCAG AA. For any other colour, click Custom or type a hex code."></info-tip></div>
+<div class="lb-r"><span class="lb">Brand colour</span><info-tip about="the brand colour" text="The ratio compares white text with the colour. It needs at least 4.5:1 to pass WCAG AA. For any other colour, click Custom or type a hex code."></info-tip>
+<button type="button" @click="V.resetBrand" class="addb">Reset to PositiveHealth default</button></div>
 <div class="swatches">
 <button v-for="sw in V.swatches" :key="sw.id" type="button" class="sw" :class="{on: sw.sel}" @click="sw.pick" :aria-pressed="sw.sel ? 'true' : 'false'">
 <span class="sw-chip" :style="{background: sw.hex}"><svg v-if="sw.sel" class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;stroke-width:2.6" data-fx><path d="M5 12l5 5 9-10" /></svg></span>
@@ -341,11 +338,12 @@ PH.orgTemplate = `
 </div>
 </div>
 </div>
-<div>
+<div class="pv-b" :class="{off: !V.pvOpen}">
 <div class="lb-r"><span class="lb">Live preview</span><info-tip about="the live preview" text="Changing the brand colour never changes allergy, warning or success colours."></info-tip>
-<button type="button" @click="V.resetBrand" class="addb">Reset to PositiveHealth default</button>
+<span role="button" tabindex="0" class="addb pv-t" aria-controls="pv" @click="V.togglePv" @keydown.enter.prevent="V.togglePv" @keydown.space.prevent="V.togglePv"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" /><circle cx="12" cy="12" r="3" /><path v-if="V.pvOpen" d="M4 20L20 4" /></svg>{{ V.pvOpen ? 'Hide preview' : 'Show preview' }}</span>
 </div>
-<p class="sr">Preview of the sign-in page and hospital app in the chosen brand colour. Allergy and warning colours stay the same.</p>
+<p v-if="V.pvOpen" class="sr">Preview of the sign-in page and hospital app in the chosen brand colour. Allergy and warning colours stay the same.</p>
+<div class="clps" id="pv" :class="{closed: !V.pvOpen}"><div class="clps-in">
 <div aria-hidden="true" class="gr pv">
 <div class="pv-win">
 <span class="pv-cap">Sign-in page</span>
@@ -384,6 +382,7 @@ PH.orgTemplate = `
 </div>
 </div>
 </div>
+</div></div>
 </div>
 </div>
 <div class="sub">

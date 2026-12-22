@@ -76,6 +76,7 @@
 <section class="pp-sec">
 <h3>Brand and saving</h3>
 <div class="pp-f">Brand colour<seg v-model="brand" label="Brand colour" :options="[{v: 'pass', l: 'Passes contrast'}, {v: 'fail', l: 'Fails contrast'}]"></seg></div>
+<div class="pp-f">Live preview<seg v-model="pv" label="Live preview" :options="[{v: 'show', l: 'Shown'}, {v: 'hide', l: 'Hidden'}]"></seg></div>
 <div class="pp-f">Autosave<seg v-model="saveMode" label="Autosave" :options="[{v: 'auto', l: 'Works'}, {v: 'saving', l: 'Stuck saving'}, {v: 'failed', l: 'Fails'}]"></seg></div>
 <label class="pp-f">Open section<select class="sel" v-model="openSec"><option value="">None (all collapsed)</option><option value="all">All sections (to review every field)</option><option value="identity">1 · Identity</option><option value="people">2 · People</option><option value="legal">3 · Legal and tax</option><option value="registration">4 · Accreditation</option><option value="brand">5 · Brand and region</option></select></label>
 <p class="pp-note">One section is open at a time. Save and continue checks it and opens the next one.</p>
@@ -144,6 +145,7 @@
         }
       });
       const adminName = (i) => { const a = st().ppl && st().ppl.a[i]; return 'Invitation · ' + (a && a.f ? a.f + ' ' + a.l : i ? 'Second administrator' : 'Primary administrator'); };
+      const pv = computed({ get: () => (st().pvHide ? 'hide' : 'show'), set(val) { O.state.pvHide = val === 'hide'; } });
       const brand = computed({
         get: () => (PH.contrast(st().brand === 'custom' && st().custom ? st().custom : '#3743B5') >= 4.5 ? 'pass' : 'fail'),
         set(val) { Object.assign(O.state, val === 'fail' ? { brand: 'custom', custom: '#E9A23B', hexDraft: null } : { brand: 'blue', hexDraft: null }); }
@@ -177,7 +179,7 @@
         scenarios, scenarioId, scenarioHint: computed(() => (scenarios.value.find((s) => s.id === scenarioId.value) || {}).hint),
         restart: () => PH.restartScenario(),
         web, saveMode,
-        people, regs, inv1: invField(0), inv2: invField(1), hasAdmin: computed(() => (st().ppl ? st().ppl.a.length : 0)), panel, entity: field('entity'), gst: field('gst'), jci, hasJci: computed(() => (st().acc || []).indexOf('JCI') > -1), brand, openSec,
+        people, regs, inv1: invField(0), inv2: invField(1), hasAdmin: computed(() => (st().ppl ? st().ppl.a.length : 0)), panel, entity: field('entity'), gst: field('gst'), jci, hasJci: computed(() => (st().acc || []).indexOf('JCI') > -1), brand, pv, openSec,
         admin1: computed(() => adminName(0)),
         admin2: computed(() => adminName(1)),
         invOpts: [{ v: 'notsent', l: 'Not sent' }, { v: 'sent', l: 'Sent, waiting' }, { v: 'expired', l: 'Expired' }, { v: 'accepted', l: 'Accepted' }],
