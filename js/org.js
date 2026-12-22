@@ -5,7 +5,7 @@
   const LAST = ORDER[ORDER.length - 1];
   const REQUIRED = ['identity', 'people', 'legal', 'registration'];
   const NAMES = { identity: 'Identity', people: 'People', legal: 'Legal and tax', registration: 'Accreditation', brand: 'Brand and region' };
-  const SAVE_KEYS = ['v', 'addr', 'entity', 'gst', 'brand', 'custom', 'logo', 'ppl', 'ce', 'acc', 'certs', 'confirmed'];
+  const SAVE_KEYS = ['v', 'addr', 'entity', 'idp', 'gst', 'brand', 'custom', 'logo', 'ppl', 'ce', 'acc', 'certs', 'confirmed'];
   const PINS = { '380060': ['Ahmedabad', 'Gujarat'], '390007': ['Vadodara', 'Gujarat'], '395007': ['Surat', 'Gujarat'], '400001': ['Mumbai', 'Maharashtra'], '560001': ['Bengaluru', 'Karnataka'], '600006': ['Chennai', 'Tamil Nadu'] };
   const RESERVED = ['admin', 'www', 'app', 'api', 'login', 'demo', 'support', 'positivehealth'];
   const TAKEN = ['kd', 'kdhospital', 'kdhospitals', 'kd-hospital'];
@@ -52,8 +52,32 @@
       orgName: empty && p.isNew ? '' : p.name, orgType: p.orgType || 'Multi-speciality hospital', primary: 'sub', hosting: 'Shared SaaS',
       legalName: empty ? '' : p.legal, addr1: empty ? '' : p.addr1, addr2: empty ? '' : p.addr2, pin: empty ? '' : p.pin, city: empty ? '' : p.city, state: empty ? '' : p.state,
       panA: pan.slice(0, 5), panB: pan.slice(5, 9), panC: pan.slice(9, 10),
-      gstState: '', gstEnt: g.charAt(12), gstChk: g.charAt(14), arn: '', idno: ''
+      gstState: '', gstEnt: g.charAt(12), gstChk: g.charAt(14), arn: ''
     }, REGION);
+  };
+
+  /* Company numbers in separate boxes, like the PAN. A CIN reads: listed or not, industry, state, year, company type, registration number. */
+  const AZ = /[^A-Z]/g, NUM = /[^0-9]/g;
+  const ID_PARTS = {
+    cin: [
+      { max: 1, bad: /[^LU]/g, cap: 'L or U', name: 'the first letter', hint: 'A CIN starts with L (listed) or U (not listed).', ph: 'U', flex: '0 0 58px' },
+      { max: 5, bad: NUM, cap: 'Industry code', name: 'the industry code', hint: 'The industry code is 5 digits.', ph: '00000', flex: '0 1 112px' },
+      { max: 2, bad: AZ, cap: 'State', name: 'the state', hint: 'The state is 2 letters, like GJ.', ph: 'GJ', flex: '0 0 66px' },
+      { max: 4, bad: NUM, cap: 'Year', name: 'the year', hint: 'The year is 4 digits.', ph: '0000', flex: '0 1 92px' },
+      { max: 3, bad: AZ, cap: 'Type', name: 'the company type', hint: 'The company type is 3 letters, like PTC.', ph: 'PTC', flex: '0 0 78px' },
+      { max: 6, bad: NUM, cap: 'Registration no.', name: 'the registration number', hint: 'The registration number is 6 digits.', ph: '000000', flex: '0 1 128px' }
+    ],
+    llpin: [
+      { max: 3, bad: AZ, cap: '3 letters', name: 'the 3 letters', hint: 'An LLPIN starts with 3 letters.', ph: 'AAB', flex: '0 0 90px' },
+      { max: 4, bad: NUM, cap: '4 digits', name: 'the 4 digits', hint: 'The last part is 4 digits.', ph: '0000', flex: '0 0 110px' }
+    ]
+  };
+  const ID_KIND = { pvt: 'cin', pub: 'cin', llp: 'llpin', trust: 'reg' };
+  const splitId = (kind, s) => {
+    if (kind === 'reg') return [s];
+    let i = 0;
+    const clean = String(s || '').replace(/[^A-Z0-9]/g, '');
+    return ID_PARTS[kind].map((x) => clean.slice(i, (i += x.max)));
   };
 
   /* ---------- People ---------- */
@@ -71,6 +95,8 @@
     const a = filled ? p.ppl.a.map((x, i) => makePerson(x[0], ADMIN_ROLES[i], ['+91 97240 XXXXX', '+91 98790 XXXXX'][i], p.domain)) : [blankPerson(), blankPerson()];
     return { c, a, pc: c[0].id, pa: a[0].id, same: false };
   };
+  /* Rows shown as fields. Everyone else shows as a card. */
+  PH.orgPeopleOpen = (ppl, filled) => (filled ? {} : { [ppl.c[0].id]: true, [ppl.a[0].id]: true, [ppl.a[1].id]: true });
   const isBlank = (r) => !['f', 'm', 'l', 'role', 'email', 'phone'].some((k) => String(r[k] || '').trim());
   const fullName = (r) => [r.f, r.m, r.l].map((x) => String(x || '').trim()).filter(Boolean).join(' ');
   /* 10 digits after the country code. Sample numbers hide their last five digits with X. */
@@ -102,6 +128,7 @@
   PH.ORG_SCENARIOS = [
     { id: 'progress', label: 'In progress', hint: 'Three sections done. Legal and tax is open: the company number is missing.' },
     { id: 'fresh', label: 'Just started', hint: 'Nothing filled in yet. Identity is open, and every section has empty fields to fill.' },
+    { id: 'identity', label: 'First section filled', hint: 'Identity is saved. People is open next, and the other sections are still empty.' },
     { id: 'filled', label: 'All fields correct', hint: 'Every field filled in and valid. All sections are open so you can check each value.' },
     { id: 'complete', label: 'All sections complete', hint: 'Every section saved and collapsed to a summary. Continue goes to the next step.' },
     { id: 'errors', label: 'Validation errors', hint: 'Taken web address, incomplete email and phone, bad PAN and CIN, wrong GST state, missing certificate number, weak brand colour.' },
@@ -110,28 +137,36 @@
   /* A new provider has no details until someone types them, so filled-in scenarios borrow its sample values */
   PH.orgSource = (p, filled) => (p && p.isNew && filled && p.sample ? Object.assign({}, p, p.sample) : p);
   PH.orgPreset = function (name, prov) {
-    const filled = name !== 'fresh';
+    const filled = name !== 'fresh', first = name === 'identity';
     const p = PH.orgSource(prov, filled);
     const all = { identity: true, people: true, legal: true, registration: true, brand: true };
+    /* "First section filled" keeps the Identity details and leaves the rest empty */
+    const rest = filled && !first;
+    const base = PH.orgBase(p, !rest);
+    if (first) base.orgName = p.name;
+    const entity = p.entity || 'pvt', kind = ID_KIND[entity];
+    const id = (s) => (kind ? { [kind]: splitId(kind, s) } : {});
+    const ppl = PH.orgPeople(p, rest);
     const s = {
-      base: PH.orgBase(p, !filled), filled, v: {}, addr: p.slug, checked: true, checking: false, checkErr: false,
-      entity: p.entity || 'pvt', gst: 'reg', brand: 'blue', custom: '', hexDraft: null,
-      inv1: 'notsent', inv2: 'expired', ppl: PH.orgPeople(p, filled),
-      ce: filled ? p.ce : '', acc: filled ? ACC_TYPES.slice() : [], certs: filled ? PH.orgCerts('due') : {},
+      base, filled, v: {}, addr: p.slug, checked: true, checking: false, checkErr: false,
+      entity, idp: {}, gst: 'reg', brand: 'blue', custom: '', hexDraft: null,
+      inv1: 'notsent', inv2: rest ? 'expired' : 'notsent', ppl, pedit: PH.orgPeopleOpen(ppl, rest), ptried: {},
+      ce: rest ? p.ce : '', acc: rest ? ACC_TYPES.slice() : [], certs: rest ? PH.orgCerts('due') : {}, regForm: !rest, regQuiet: false, regSnap: null,
       open: null, shut: {}, confirmed: {}, tried: {}, tries: {}, skipped: {},
-      ro: false, pinNote: 'filled', copied: false, logo: null, logoName: '', segHint: ''
+      ro: false, pinNote: rest ? 'filled' : 'typing', copied: false, logo: null, logoName: '', segHint: null
     };
     if (name === 'progress') Object.assign(s, { confirmed: { identity: true, people: true, registration: true }, open: 'legal' });
-    if (name === 'fresh') Object.assign(s, { addr: '', checked: false, inv2: 'notsent', pinNote: 'typing', open: 'identity' });
+    if (name === 'fresh') Object.assign(s, { addr: '', checked: false, open: 'identity' });
+    if (first) Object.assign(s, { confirmed: { identity: true }, open: 'people' });
     /* Every field valid: the CIN is filled in, invitations accepted, the JCI certificate current, and every section open to review */
-    if (name === 'filled') Object.assign(s, { v: { idno: p.cin }, inv1: 'accepted', inv2: 'accepted', certs: PH.orgCerts('valid'), confirmed: Object.assign({}, all), open: 'all' });
-    if (name === 'complete' || name === 'readonly') Object.assign(s, { v: { idno: p.cin }, inv1: 'sent', inv2: 'accepted', confirmed: Object.assign({}, all) });
+    if (name === 'filled') Object.assign(s, { idp: id(p.cin), inv1: 'accepted', inv2: 'accepted', certs: PH.orgCerts('valid'), confirmed: Object.assign({}, all), open: 'all' });
+    if (name === 'complete' || name === 'readonly') Object.assign(s, { idp: id(p.cin), inv1: 'sent', inv2: 'accepted', confirmed: Object.assign({}, all) });
     if (name === 'readonly') s.ro = true;
     if (name === 'errors') {
       const wrong = codeFor(p.state) === '27' ? '24' : '27';
       Object.assign(s, {
         addr: 'kdhospitals', brand: 'custom', custom: '#E9A23B',
-        v: { panC: '', gstState: wrong, idno: 'U85110GJ2001' },
+        v: { panC: '', gstState: wrong }, idp: id(kind === 'cin' ? p.cin.slice(0, 12) : ''),
         tried: { identity: true, people: true, legal: true, registration: true }, open: 'identity'
       });
       s.ppl.c[1].phone = '+91 99090';
@@ -221,7 +256,7 @@
     const show = (k) => !!(st.tried && st.tried[k]) || !!conf[k];
 
     /* Plain field handlers */
-    const UP = { idno: 1, arn: 1 };
+    const UP = { arn: 1 };
     const h = {};
     Object.keys(D).forEach((k) => {
       h[k] = (e) => {
@@ -283,37 +318,81 @@
     };
     /* The primary administrator can borrow the primary contact's details, so nobody is typed in twice */
     const adminRows = ppl.a.map((r) => (ppl.same && r.id === ppl.pa ? Object.assign({}, r, { f: mainContact.f, m: mainContact.m, l: mainContact.l, email: mainContact.email, phone: mainContact.phone, locked: true }) : r));
-    let peopleErrs = 0;
+    let peopleErrs = 0, peopleShown = 0;
+    const pedit = st.pedit || {}, ptried = st.ptried || {};
+    const omit = (o, id) => { const x = Object.assign({}, o); delete x[id]; return x; };
+    const BLANK = { f: '', m: '', l: '', role: '', email: '', phone: '' };
+    const tidy = (r) => { const d = digits(r.phone); return phoneOk(r.phone) ? Object.assign({}, r, { phone: '+91 ' + d.slice(0, 5) + ' ' + d.slice(5) }) : r; };
+    const inRow = (id, sel) => Vue.nextTick(() => { const box = document.getElementById('row-' + id); const el = box && box.querySelector(sel); if (el) el.focus(); });
     const personRow = (list, r, i) => {
       const admin = list === 'a', what = admin ? 'administrator' : 'contact', prim = admin ? 'pa' : 'pc';
       const primary = r.id === ppl[prim], name = fullName(r), blank = isBlank(r);
       /* Only the starred row is required. Another row counts once something is typed in it. */
       const er = primary || !blank ? personErrors(r) : {};
       if (admin && !er.email && !blank && adminRows.some((x, j) => j < i && x.email && x.email.trim().toLowerCase() === r.email.trim().toLowerCase())) er.email = 'Already used for the other administrator.';
-      const n = Object.keys(er).length;
+      const n = Object.keys(er).length, how = pedit[r.id];
+      const loud = !!ptried[r.id] || (sP && how !== 'new');
       peopleErrs += n;
-      const put = (k, val) => setPpl({ [list]: ppl[list].map((x) => (x.id === r.id ? Object.assign({}, x, { [k]: val }) : x)) });
+      if (loud) peopleShown += n;
+      const put = (k, val) => {
+        const o = { ppl: Object.assign({}, ppl, { [list]: ppl[list].map((x) => (x.id === r.id ? Object.assign({}, x, { [k]: val }) : x)) }) };
+        /* Once someone types in a row it stays open until they save it */
+        if (!how) o.pedit = Object.assign({}, pedit, { [r.id]: true });
+        set(o);
+      };
       const on = {};
       ['f', 'm', 'l', 'role', 'email', 'phone'].forEach((k) => { on[k] = (ev) => put(k, ev.target.value); });
       const inv = 'inv' + (i + 1);
+      const saveRow = () => {
+        if (n || blank) {
+          set({ ptried: Object.assign({}, ptried, { [r.id]: true }), pedit: Object.assign({}, pedit, { [r.id]: how || true }) });
+          inRow(r.id, blank ? 'input' : '[aria-invalid="true"]');
+          return;
+        }
+        set({ ppl: Object.assign({}, ppl, { [list]: ppl[list].map((x) => (x.id === r.id ? tidy(x) : x)) }), pedit: omit(pedit, r.id), ptried: omit(ptried, r.id) });
+        inRow(r.id, '[data-edit]');
+      };
+      /* Cancel puts back what was there: the old details, no row at all, or an empty administrator slot */
+      const cancelRow = () => {
+        const back = typeof how === 'object' ? how : null;
+        const rows = back ? ppl[list].map((x) => (x.id === r.id ? back : x)) : admin ? ppl.a.map((x) => (x.id === r.id ? Object.assign({}, x, BLANK) : x)) : ppl.c.filter((x) => x.id !== r.id);
+        set({ ppl: Object.assign({}, ppl, { [list]: rows }), pedit: omit(pedit, r.id), ptried: omit(ptried, r.id) });
+        if (back) inRow(r.id, '[data-edit]');
+      };
+      const canCancel = typeof how === 'object' || how === 'new' || (how === true && !primary && !blank);
+      const removeRow = () => {
+        const before = { ppl, pedit, inv1: st.inv1, inv2: st.inv2 };
+        const rows = admin ? ppl.a.map((x) => (x.id === r.id ? Object.assign({}, x, BLANK) : x)) : ppl.c.filter((x) => x.id !== r.id);
+        set(Object.assign({ ppl: Object.assign({}, ppl, { [list]: rows }), pedit: omit(pedit, r.id) }, admin ? { [inv]: 'notsent' } : {}));
+        PH.toast((name || 'The empty ' + what) + ' removed.', 'info', { label: 'Undo', run: () => set(before) });
+      };
       return Object.assign({}, r, {
-        on, primary, first: i === 0, label: name || (primary ? 'Primary ' : 'Other ') + what, ready: !blank && !n,
+        on, primary, admin, name, label: name || (primary ? 'Primary ' : 'Other ') + what, ready: !blank && !n,
+        /* fields while someone is being added or changed, a card once the details are complete, a button for an empty optional slot */
+        view: st.ro ? (blank ? 'none' : 'card') : how || n || (blank && (primary || !admin)) ? 'form' : blank ? 'slot' : 'card',
+        initials: (trim(r.f).charAt(0) + trim(r.l).charAt(0)).toUpperCase(), ro: !!st.ro,
         roles: admin ? ADMIN_ROLES : (r.role && CONTACT_ROLES.indexOf(r.role) < 0 ? [r.role].concat(CONTACT_ROLES) : CONTACT_ROLES),
-        e: sP ? er : {}, badF: sP && !!er.name && !trim(r.f), badL: sP && !!er.name && !trim(r.l),
+        e: loud ? er : {}, badF: loud && !!er.name && !trim(r.f), badL: loud && !!er.name && !trim(r.l),
         star: () => { if (!primary) setPpl({ [prim]: r.id }); },
         starLabel: primary ? 'Primary ' + what : 'Make ' + (name || 'this person') + ' the primary ' + what,
-        remove: !admin && !primary && !st.ro ? () => setPpl({ c: ppl.c.filter((x) => x.id !== r.id) }) : null,
-        tidyPhone: () => { const d = digits(r.phone); if (phoneOk(r.phone)) put('phone', '+91 ' + d.slice(0, 5) + ' ' + d.slice(5)); },
-        inv: st[inv] || 'notsent', send: sendInv(inv, name),
+        remove: !primary && !st.ro && !(how && canCancel) && (!admin || !blank) ? removeRow : null,
+        showSave: !!how && (!blank || how === 'new'), saveLabel: typeof how === 'object' ? 'Save changes' : 'Save ' + what, saveRow, cancelRow: canCancel ? cancelRow : null,
+        edit: () => { set({ pedit: Object.assign({}, pedit, { [r.id]: ppl[list].find((x) => x.id === r.id) }) }); inRow(r.id, r.locked ? 'select' : 'input'); },
+        fill: () => { set({ pedit: Object.assign({}, pedit, { [r.id]: 'new' }) }); inRow(r.id, 'input'); },
+        onEnter: (ev) => { if (ev.target.tagName === 'INPUT' && !blank) { ev.preventDefault(); saveRow(); } },
+        tidyPhone: () => { if (phoneOk(r.phone)) put('phone', tidy(r).phone); },
+        inv: st[inv] || 'notsent', send: sendInv(inv, name), same: !!r.locked,
         access: r.role === ADMIN_ROLES[1] ? fac.slice(0, 2).join(' and ') : 'all facilities'
       });
     };
-    const contacts = ppl.c.map((r, i) => personRow('c', r, i));
-    const admins = adminRows.map((r, i) => personRow('a', r, i));
+    /* The first row of fields after a card (or at the top) carries the column labels */
+    const headed = (rows) => rows.map((r, i) => Object.assign(r, { first: r.view === 'form' && (i === 0 || rows[i - 1].view !== 'form') }));
+    const contacts = headed(ppl.c.map((r, i) => personRow('c', r, i)));
+    const admins = headed(adminRows.map((r, i) => personRow('a', r, i)));
     const addContact = () => {
       const row = blankPerson();
-      setPpl({ c: ppl.c.concat([row]) });
-      Vue.nextTick(() => { const el = document.getElementById(row.id + '-role'); const first = el && el.closest('.prow').querySelector('input'); if (first) first.focus(); });
+      set({ ppl: Object.assign({}, ppl, { c: ppl.c.concat([row]) }), pedit: Object.assign({}, pedit, { [row.id]: 'new' }) });
+      inRow(row.id, 'input');
     };
 
     /* ---------- Legal and tax ---------- */
@@ -327,53 +406,62 @@
       sole: ['none', '', '', '', 'Sole proprietorships have no company number. Proof of ownership is collected in KYC.', '']
     }[entity];
     const showId = E[0] !== 'none';
-    const idRe = E[0] === 'cin' ? /^[LU][0-9]{5}[A-Z]{2}[0-9]{4}[A-Z]{3}[0-9]{6}$/ : E[0] === 'llpin' ? /^[A-Z]{3}-[0-9]{4}$/ : /.+/;
-    const idEmpty = showId && !v.idno;
-    const idBad = showId && !!v.idno && !idRe.test(v.idno);
-    const idOk = showId && !!v.idno && idRe.test(v.idno);
+    const idSpec = ID_PARTS[E[0]] || null;
+    const idVals = !showId ? [] : (st.idp && st.idp[E[0]]) || (idSpec ? idSpec.map(() => '') : ['']);
+    const idText = E[0] === 'llpin' ? (idVals[0] || idVals[1] ? idVals.join('-') : '') : idVals.join('');
+    const idEmpty = showId && !idVals.some((x) => trim(x));
+    const idGaps = idSpec ? idSpec.filter((x, i) => idVals[i].length < x.max) : [];
+    const idOk = showId && !idEmpty && !idGaps.length;
+    const idBad = showId && !idEmpty && !idOk;
+    const putId = (vals) => set({ idp: Object.assign({}, st.idp, { [E[0]]: vals }) });
     const gst = st.gst || 'reg';
 
     /* PAN in three boxes: 5 letters, 4 digits, 1 letter */
     const pan = (v.panA || '') + (v.panB || '') + (v.panC || '');
     const panOk = /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan);
-    const SEG = { panA: [5, /[^A-Z]/g, 'panB', 'Only letters go in the first box.'], panB: [4, /[^0-9]/g, 'panC', 'Only digits go in the middle box.'], panC: [1, /[^A-Z]/g, null, 'The last character is a letter.'] };
-    const PREV = { panB: 'panA', panC: 'panB' };
-    const focusEl = (id, end) => { const el = document.getElementById(id); if (el) { el.focus(); if (end) { const n = el.value.length; el.setSelectionRange(n, n); } else el.select(); } };
-    const SEG_ORDER = ['panA', 'panB', 'panC'];
-    const seg = {};
-    Object.keys(SEG).forEach((k) => {
-      const [max, bad, nextK, hint] = SEG[k];
-      seg[k] = {
-        /* Keep what fits in this box; characters typed past the end flow on into the next boxes */
-        input: (ev) => {
-          const raw = ev.target.value.toUpperCase().replace(/\s/g, '');
-          const vals = { panA: v.panA || '', panB: v.panB || '', panC: v.panC || '' };
-          vals[k] = '';
-          let i = SEG_ORDER.indexOf(k), last = k, msg = '';
-          for (const ch of raw) {
-            while (i < SEG_ORDER.length && vals[SEG_ORDER[i]].length >= SEG[SEG_ORDER[i]][0]) i++;
-            if (i >= SEG_ORDER.length) break;
-            const kk = SEG_ORDER[i];
-            if (ch.replace(SEG[kk][1], '')) { vals[kk] += ch; last = kk; }
-            else msg = SEG[kk][3];
-          }
-          ev.target.value = vals[k];
-          set({ v: Object.assign({}, v, vals), segHint: msg });
-          clearTimeout(hintTimer);
-          if (msg) hintTimer = setTimeout(() => set({ segHint: '' }), 2400);
-          if (last !== k) Vue.nextTick(() => focusEl('f-' + last, true));
-          else if (vals[k].length === max && nextK) focusEl('f-' + nextK);
-        },
-        key: (ev) => { if (ev.key === 'Backspace' && !ev.target.value && PREV[k]) { ev.preventDefault(); focusEl('f-' + PREV[k], true); } },
-        paste: (ev) => {
-          const t = ((ev.clipboardData || window.clipboardData).getData('text') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-          if (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(t)) return;
-          ev.preventDefault();
-          set({ v: Object.assign({}, v, { panA: t.slice(0, 5), panB: t.slice(5, 9), panC: t.slice(9) }), segHint: '' });
-          Vue.nextTick(() => focusEl('f-panC', true));
+    const focusEl = (id, end) => { const el = document.getElementById(id); if (el) { el.focus(); if (end && el.setSelectionRange) { const n = el.value.length; el.setSelectionRange(n, n); } else if (el.select) el.select(); } };
+    const segMsg = (g, msg, ms) => { set({ segHint: msg ? { g, t: msg } : null }); clearTimeout(hintTimer); if (msg) hintTimer = setTimeout(() => set({ segHint: null }), ms || 2400); };
+    const pasted = (ev) => ((ev.clipboardData || window.clipboardData).getData('text') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    /* One value typed across several boxes. parts: {id, max, bad, hint}. Typing past the end of a box moves on to the next one. */
+    const splitField = (g, parts, vals, put) => parts.map((x, k) => ({
+      input: (ev) => {
+        const out = vals.slice();
+        out[k] = '';
+        let i = k, last = k, msg = '';
+        for (const ch of ev.target.value.toUpperCase().replace(/\s/g, '')) {
+          if (out[i].length >= parts[i].max) { if (i + 1 >= parts.length || vals[i + 1]) break; i++; }
+          if (ch.replace(parts[i].bad, '')) { out[i] += ch; last = i; } else msg = parts[i].hint;
         }
-      };
-    });
+        ev.target.value = out[k];
+        put(out);
+        segMsg(g, msg);
+        if (last !== k) Vue.nextTick(() => focusEl(parts[last].id, true));
+        else if (out[k].length === x.max && parts[k + 1] && ev.inputType !== 'deleteContentBackward') focusEl(parts[k + 1].id);
+      },
+      key: (ev) => { if (ev.key === 'Backspace' && !ev.target.value && k) { ev.preventDefault(); focusEl(parts[k - 1].id, true); } }
+    }));
+    /* Pasting a whole number into any box fills every box, whatever spaces, dashes or words come with it */
+    const splitPaste = (g, parts, re, put) => (ev) => {
+      const hit = pasted(ev).match(re);
+      if (!hit) return;
+      ev.preventDefault();
+      let i = 0;
+      put(parts.map((x) => hit[0].slice(i, (i += x.max))));
+      segMsg(g, '');
+      Vue.nextTick(() => focusEl(parts[parts.length - 1].id, true));
+    };
+    const PAN_PARTS = [
+      { id: 'f-panA', max: 5, bad: AZ, hint: 'Only letters go in the first box.' },
+      { id: 'f-panB', max: 4, bad: NUM, hint: 'Only digits go in the middle box.' },
+      { id: 'f-panC', max: 1, bad: AZ, hint: 'The last character is a letter.' }
+    ];
+    const putPan = (a) => set({ v: Object.assign({}, v, { panA: a[0], panB: a[1], panC: a[2] }) });
+    const panSegs = splitField('pan', PAN_PARTS, [v.panA || '', v.panB || '', v.panC || ''], putPan);
+    const seg = { panA: panSegs[0], panB: panSegs[1], panC: panSegs[2] };
+    const panPaste = splitPaste('pan', PAN_PARTS, /[A-Z]{5}[0-9]{4}[A-Z]/, putPan);
+    const idParts = (idSpec || []).map((x, i) => Object.assign({}, x, { id: 'f-id' + i }));
+    const idSegs = splitField('id', idParts, idVals, putId);
+    const idPaste = idSpec ? splitPaste('id', idParts, E[0] === 'cin' ? /[LU][0-9]{5}[A-Z]{2}[0-9]{4}[A-Z]{3}[0-9]{6}/ : /[A-Z]{3}[0-9]{4}/, putId) : null;
 
     /* GSTIN in parts: state code, PAN (from above), entity number, Z, check character */
     const addrCode = codeFor(v.state);
@@ -392,6 +480,17 @@
       if (clean && nextId) focusEl(nextId);
     };
 
+    /* A whole GSTIN pasted into any of its boxes fills the state, entity number and check character, and the PAN above if it's empty */
+    const gstPaste = (ev) => {
+      const hit = pasted(ev).match(/([0-9]{2})([A-Z]{5}[0-9]{4}[A-Z])([1-9A-Z])Z([0-9A-Z])/);
+      if (!hit || !STATE_BY_CODE[hit[1]]) return;
+      ev.preventDefault();
+      if (panOk && hit[2] !== pan) { segMsg('gst', 'That GSTIN belongs to PAN ' + hit[2] + ', not ' + pan + '. Check which one is right.', 8000); return; }
+      set({ v: Object.assign({}, v, { gstState: hit[1] === addrCode ? '' : hit[1], panA: hit[2].slice(0, 5), panB: hit[2].slice(5, 9), panC: hit[2].slice(9), gstEnt: hit[3], gstChk: hit[4] }) });
+      segMsg('gst', '');
+      Vue.nextTick(() => focusEl('f-gstChk', true));
+    };
+
     const sL = show('legal');
     e.legalName = sL && !trim(v.legalName) ? 'Enter the registered legal name.' : '';
     e.addr1 = sL && !trim(v.addr1) ? 'Enter the building, street and area.' : '';
@@ -403,7 +502,9 @@
     e.gstState = gst !== 'reg' ? '' : gMismatch ? 'This code is for ' + gStateName + ', but the registered address is in ' + v.state + '. Use the GSTIN registered in ' + v.state + '.' : (sL && !gCode ? 'Choose the state on the GST certificate.' : '');
     e.gstEnt = gst === 'reg' && sL && !gEntOk ? 'Enter the entity number. It’s usually 1.' : '';
     e.gstChk = gst === 'reg' && sL && !gChkOk ? 'Enter the last character of the GSTIN.' : '';
-    e.idno = showId && sL && idEmpty ? 'Enter the ' + E[5] + '. ' + E[2] : '';
+    const gapNames = idGaps.map((x) => x.name);
+    e.idno = !showId || !sL || idOk ? '' : idEmpty ? 'Enter the ' + E[5] + '. ' + E[2] : 'The ' + E[5] + ' isn’t complete. Check ' + (gapNames.length > 1 ? gapNames.slice(0, -1).join(', ') + ' and ' + gapNames[gapNames.length - 1] : gapNames[0]) + '.';
+    const idBoxes = idParts.map((x, i) => Object.assign({}, x, { val: idVals[i], bad: sL && idVals[i].length < x.max, on: idSegs[i], num: x.bad === NUM, aria: E[5] + ', ' + x.name }));
 
     /* ---------- Registration and accreditation ---------- */
     const sR = show('registration');
@@ -412,14 +513,16 @@
     const noAcc = acc[0] === 'None';
     const held = ACC_TYPES.filter((x) => acc.indexOf(x) > -1);
     const draft = certs.draft || {};
-    let regErrs = 0;
-    const need = (bad, msg) => { if (!bad) return ''; regErrs++; return sR ? msg : ''; };
+    let regErrs = 0, regShown = 0;
+    const need = (bad, msg) => { if (!bad) return ''; regErrs++; if (!sR || st.regQuiet) return ''; regShown++; return msg; };
+    /* Typing keeps the fields open until they are saved */
+    const setReg = (o) => set(Object.assign(st.regForm ? {} : { regForm: true }, o));
     e.ce = need(!trim(st.ce), 'Enter the registration number.');
     e.acc = need(!noAcc && !held.length && !!(trim(draft.no) || draft.until), 'Choose NABH or JCI for this certificate.');
     /* One line per certificate held. Before a type is chosen, a single line is ready to type into. */
     const certRows = (held.length ? held : ['draft']).map((k) => {
       const c = certs[k] || {}, real = k !== 'draft', x = PH.expiry(c.until);
-      const put = (o) => set({ certs: Object.assign({}, certs, { [k]: Object.assign({ no: '', until: '' }, c, o) }) });
+      const put = (o) => setReg({ certs: Object.assign({}, certs, { [k]: Object.assign({ no: '', until: '' }, c, o) }) });
       return {
         k, id: 'f-cert-' + k, off: noAcc, no: noAcc ? '' : c.no || '', until: noAcc ? '' : c.until || '',
         noLabel: held.length > 1 ? k + ' certificate number' : 'Certificate number', untilLabel: held.length > 1 ? k + ' valid until' : 'Valid until',
@@ -433,13 +536,43 @@
       v: x, on: acc.indexOf(x) > -1,
       pick: () => {
         const had = acc.indexOf(x) > -1;
-        if (x === 'None') { set({ acc: had ? [] : ['None'] }); return; }
+        if (x === 'None') { setReg({ acc: had ? [] : ['None'] }); return; }
         const next = { acc: had ? held.filter((y) => y !== x) : held.concat([x]) };
         /* Details typed before choosing a type belong to the first one chosen */
         if (!had && !held.length && (draft.no || draft.until) && !certs[x]) next.certs = Object.assign({}, certs, { [x]: draft, draft: null });
-        set(next);
+        setReg(next);
       }
     }));
+
+    /* Cards once the details are saved: the registration, then one for each accreditation held */
+    const regOpen = !st.ro && (!!st.regForm || regErrs > 0);
+    const focusReg = (id) => Vue.nextTick(() => focusEl(id, true));
+    const openReg = (id, more) => { set(Object.assign({ regForm: true, regQuiet: true, regSnap: { ce: st.ce, acc, certs } }, more || {})); focusReg(id); };
+    const saveReg = () => {
+      if (regErrs) {
+        set({ tried: Object.assign({}, st.tried, { registration: true }), regQuiet: false, regForm: true });
+        Vue.nextTick(() => { const el = document.querySelector('#registration [aria-invalid="true"]'); if (el) el.focus(); });
+        return;
+      }
+      set({ regForm: false, regQuiet: false, regSnap: null });
+      Vue.nextTick(() => { const el = document.querySelector('#registration [data-edit]'); if (el) el.focus(); });
+    };
+    const ABOUT = { NABH: 'India’s national accreditation', JCI: 'Joint Commission International' };
+    const regCards = [{ k: 'ce', title: 'CE registration', sub: 'Clinical Establishments Act', rows: [{ l: 'Registration number', t: st.ce, mono: true }], edit: () => openReg('f-ce'), remove: null }]
+      .concat(held.map((k) => {
+        const c = certs[k] || {}, x = PH.expiry(c.until);
+        return {
+          k, title: k, sub: ABOUT[k],
+          rows: [{ l: 'Certificate number', t: c.no, mono: true }, { l: 'Valid until', t: c.until ? PH.fmtDay(c.until) : '', note: x.t, color: x.k === 'expired' ? '#B42318' : '#8A5A00' }],
+          edit: () => openReg('f-cert-' + k),
+          remove: () => { const before = { acc, certs }; set({ acc: held.filter((y) => y !== k), certs: omit(certs, k) }); PH.toast(k + ' accreditation removed.', 'info', { label: 'Undo', run: () => set(before) }); }
+        };
+      }));
+    const missing = ACC_TYPES.filter((x) => held.indexOf(x) < 0);
+    const regAdd = st.ro || !missing.length ? null : {
+      label: held.length ? 'Add ' + missing[0] + ' accreditation' : noAcc ? 'No accreditation' : 'Add an accreditation', note: held.length ? 'Optional' : noAcc ? 'Add NABH or JCI if that changes' : 'NABH or JCI, if the provider holds one',
+      go: () => (held.length ? openReg('f-cert-' + missing[0], { acc: ACC_TYPES.slice() }) : openReg('acc-NABH', { acc: [] }))
+    };
 
     /* ---------- Brand ---------- */
     const customHex = isHex(st.custom) ? st.custom.toUpperCase() : '';
@@ -511,7 +644,9 @@
       if (!valid[k]) {
         const tries = Object.assign({}, st.tries);
         tries[k] = (tries[k] || 0) + 1;
-        set({ tried: Object.assign({}, st.tried, { [k]: true }), tries });
+        const loudRows = {};
+        if (k === 'people') ppl.c.concat(ppl.a).forEach((r) => { loudRows[r.id] = true; });
+        set(Object.assign({ tried: Object.assign({}, st.tried, { [k]: true }), tries }, k === 'people' ? { ptried: loudRows } : k === 'registration' ? { regQuiet: false } : {}));
         Vue.nextTick(() => {
           const el = document.querySelector('#' + k + ' [aria-invalid="true"], #' + k + ' .ferr');
           if (!el) return;
@@ -521,7 +656,9 @@
         return;
       }
       const d = Object.assign({}, done, { [k]: true });
-      set({ confirmed: Object.assign({}, conf, { [k]: true }) });
+      set(Object.assign({ confirmed: Object.assign({}, conf, { [k]: true }) },
+        k === 'people' ? { pedit: {}, ptried: {}, ppl: Object.assign({}, ppl, { c: ppl.c.filter((r) => r.id === ppl.pc || !isBlank(r)).map(tidy), a: ppl.a.map(tidy) }) }
+          : k === 'registration' ? { regForm: false, regQuiet: false, regSnap: null } : {}));
       const nk = nextAfter(k, d);
       /* From the last section, going back up to an unfinished one: flash it so the jump is clear */
       if (nk) PH.scrollToSection(nk, k === LAST);
@@ -537,7 +674,7 @@
     const status = (k) => {
       if (done[k]) return { t: 'Complete', cls: 'pl-ok' };
       if (k === 'brand') return cur.pass ? { t: 'Optional', cls: 'pl-grey' } : { t: 'Needs fixing', cls: 'pl-bad' };
-      if (show(k) && !valid[k]) return { t: 'Needs fixing', cls: 'pl-bad' };
+      if (show(k) && !valid[k] && (k === 'people' ? peopleShown : k === 'registration' ? regShown : 1)) return { t: 'Needs fixing', cls: 'pl-bad' };
       return { t: errCount[k] ? errCount[k] + ' to fill' : 'Ready to save', cls: 'pl-fill' };
     };
     const SUM = {
@@ -551,7 +688,7 @@
     const stillToFill = REQUIRED.filter((x) => !done[x]);
     ORDER.forEach((k) => {
       const nk = nextAfter(k);
-      const n = k === 'brand' ? errCount.brand : (show(k) ? errCount[k] : 0);
+      const n = k === 'brand' ? errCount.brand : k === 'people' ? peopleShown : k === 'registration' ? regShown : (show(k) ? errCount[k] : 0);
       /* Only a section with another one after it says "continue". The last section, or one where everything else
          is done, just saves: moving on to Facilities is the job of the bar at the bottom. */
       const goesOn = k !== LAST && !!nk;
@@ -591,23 +728,21 @@
       webBad: (!fmtOk && fmt !== 'empty') || showTaken || (checkErr && !checking) || !!e.web,
       sugg: suggest(v.orgName, p).map((x) => ({ s: x, pick: () => set({ addr: x, checked: false, checkErr: false }) })),
       loginHost,
-      copied: !!st.copied,
-      copy: () => {
-        try { navigator.clipboard.writeText('https://' + loginHost); } catch (err) { /* clipboard blocked */ }
-        set({ copied: true });
-        setTimeout(() => set({ copied: false }), 1600);
-      },
       contacts, admins, addContact, sameAsContact: ppl.same, onSame: (ev) => setPpl({ same: ev.target.checked }),
       entity, onEntity: (ev) => set({ entity: ev.target.value }),
       showId, noId: !showId, idLabel: E[1], idHint: E[2], idPh: E[3], idNeed: E[4],
-      idEmpty, idBad, idOk,
-      seg, segBad, segHint: st.segHint || '', pan, panOk,
+      idEmpty, idOk, idText, idBoxes, idPaste, idOne: idSpec ? '' : idVals[0], onIdOne: (ev) => putId([ev.target.value.toUpperCase()]), idShort: E[5],
+      idFull: idSpec ? 'Type or paste the full ' + E[5] + '. Pasting fills every box.' : '',
+      seg, segBad, segHint: st.segHint || {}, pan, panOk, panPaste, gstPaste,
       gstReg: gst === 'reg', gstNone: gst === 'none', gstPending: gst === 'pending',
       setGstReg: () => set({ gst: 'reg' }), setGstNone: () => set({ gst: 'none' }), setGstPending: () => set({ gst: 'pending' }),
       gstStates: PH.GST_STATES, gCode, gAuto, gStateName, gEnt, gChk, gstin, gstOk,
       onGstState: (ev) => set({ v: Object.assign({}, v, { gstState: ev.target.value }) }),
       onGstEnt: oneChar('gstEnt', /[^0-9A-Z]/g, 'f-gstChk'), onGstChk: oneChar('gstChk', /[^0-9A-Z]/g, null),
-      ce: st.ce, onCe: (ev) => set({ ce: ev.target.value.toUpperCase() }), accOpts, certRows,
+      ce: st.ce, onCe: (ev) => setReg({ ce: ev.target.value.toUpperCase() }), accOpts, certRows,
+      regOpen, regCards, regAdd, saveReg, cancelReg: st.regSnap ? () => set(Object.assign({ regForm: false, regQuiet: false, regSnap: null }, st.regSnap)) : null,
+      regSave: st.regForm && (!!trim(st.ce) || !!acc.length || !!trim(draft.no) || !!draft.until), regEnter: (ev) => { if (ev.target.tagName === 'INPUT') { ev.preventDefault(); saveReg(); } },
+      contactForm: contacts.some((r) => r.view === 'form'),
       sec,
       swatches, custom, brandHex: cur.hex, brandName: cur.name, brandRatio: cur.ratio, brandPass: cur.pass, brandFail: !cur.pass,
       brandTint: tint(cur.hex, 0.88), brandSoft: tint(cur.hex, 0.94),
@@ -689,7 +824,7 @@
 
   PH.OrgScreen = {
     name: 'OrgScreen',
-    components: { SecHead: PH.SecHead, SecFoot: PH.SecFoot, PersonRow: PH.PersonRow, DateField: PH.DateField },
+    components: { SecHead: PH.SecHead, SecFoot: PH.SecFoot, PersonRow: PH.PersonRow, PersonCard: PH.PersonCard, CopyBtn: PH.CopyBtn, DateField: PH.DateField },
     template: PH.orgTemplate,
     setup() {
       const org = PH.store.org;

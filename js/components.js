@@ -149,7 +149,7 @@
   /* One contact or administrator: name in three parts, role, email, phone and the primary star */
   PH.PersonRow = {
     props: { r: Object },
-    template: `<div class="prow" :class="{first: r.first}" role="group" :aria-label="r.label">
+    template: `<div class="prow" :id="'row-' + r.id" :class="{first: r.first}" role="group" :aria-label="r.label" @keydown.enter="r.onEnter">
 <div class="c-name"><span class="lb">Name</span>
 <div class="nm3">
 <input class="f" placeholder="First name" aria-label="First name" autocomplete="off" :class="{bad: r.badF}" :aria-invalid="r.badF ? 'true' : null" :disabled="r.locked" :value="r.f" @input="r.on.f" />
@@ -170,7 +170,41 @@
 <button v-if="r.remove" type="button" class="pib del" :aria-label="'Remove ' + r.label" title="Remove" @click="r.remove"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg></button>
 <button type="button" class="pib" :aria-pressed="r.primary ? 'true' : 'false'" :aria-label="r.starLabel" :title="r.starLabel" @click="r.star"><svg class="ic" :class="{'star-on': r.primary}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" /></svg></button>
 </div>
+<div v-if="r.showSave" class="prow-f" data-fx><button type="button" class="b2 sm" @click="r.saveRow">{{ r.saveLabel }}</button><button v-if="r.cancelRow" type="button" class="lnk" @click="r.cancelRow">Cancel</button></div>
+</div>`
+  };
+
+  /* A saved contact or administrator. The slot holds an administrator's access and invitation. */
+  PH.PersonCard = {
+    props: { r: Object },
+    template: `<div class="icard" :id="'row-' + r.id" role="group" :aria-label="r.label" data-fx>
+<div class="ic-top"><span class="av" aria-hidden="true">{{ r.initials }}</span>
+<div class="ic-id"><b>{{ r.name }}</b><span>{{ r.role }}</span></div>
+<span v-if="r.primary" class="pl-key ic-prim"><svg class="ic star-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" /></svg>Primary</span>
+<div v-if="!r.ro" class="ic-act">
+<button v-if="!r.primary" type="button" class="pib" :aria-label="r.starLabel" title="Make primary" @click="r.star"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" /></svg></button>
+<button type="button" class="pib" data-edit :aria-label="'Edit ' + r.name" title="Edit" @click="r.edit"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" /></svg></button>
+<button v-if="r.remove" type="button" class="pib del" :aria-label="'Remove ' + r.name" title="Remove" @click="r.remove"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" /></svg></button>
+</div></div>
+<div class="ic-ct"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg><span>{{ r.email }}</span></span><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" /></svg><span>{{ r.phone }}</span></span></div>
 <slot></slot>
 </div>`
+  };
+
+  /* Copies a whole value, then says so. A span, so it still works when the form around it is read-only. */
+  PH.CopyBtn = {
+    props: { text: String, what: String, iconOnly: Boolean },
+    template: `<span class="cpy" :class="{done, io: iconOnly}" role="button" tabindex="0" :aria-label="done ? what + ' copied' : 'Copy ' + what" :title="iconOnly ? 'Copy ' + what : null" @click="copy" @keydown.enter.prevent="copy" @keydown.space.prevent="copy"><svg v-if="done" class="ic draw" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg><svg v-else class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg><template v-if="!iconOnly">{{ done ? 'Copied' : 'Copy' }}</template><span v-else-if="done" class="tip" data-fx>Copied</span></span>`,
+    setup(props) {
+      const done = Vue.ref(false);
+      let timer = null;
+      const copy = () => PH.copyText(props.text).then((ok) => {
+        if (!ok) { PH.toast('Couldn’t copy the ' + props.what + '. Select it and press Ctrl+C.', 'error'); return; }
+        done.value = true;
+        clearTimeout(timer);
+        timer = setTimeout(() => { done.value = false; }, 1600);
+      });
+      return { done, copy };
+    }
   };
 })();

@@ -25,6 +25,19 @@
     if (list.length > 3) list.shift();
     t.timer = setTimeout(() => PH.dismissToast(t.id), t.ms);
   };
+  /* Copy text, with a fallback for browsers that block the clipboard API */
+  PH.copyText = (text) => {
+    const old = () => {
+      const el = document.createElement('textarea');
+      el.value = text; el.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(el); el.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      el.remove();
+      return ok;
+    };
+    return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text).then(() => true, old) : Promise.resolve(old());
+  };
   PH.dismissToast = (id) => {
     const list = PH.store.ui.toasts;
     const i = list.findIndex((t) => t.id === id);

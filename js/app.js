@@ -92,6 +92,7 @@
 <div v-for="t in S.ui.toasts" :key="t.id" class="toast" :class="t.kind">
 <icon :n="toastIcon[t.kind]" :size="18" class="t-ic"></icon>
 <span class="t-txt">{{ t.text }}</span>
+<button v-if="t.action" type="button" class="t-act" @click="t.action.run(); dismiss(t.id)">{{ t.action.label }}</button>
 <button type="button" class="t-x" aria-label="Dismiss" @click="dismiss(t.id)"><icon n="x" :size="14"></icon></button>
 <span class="t-bar" :style="{animationDuration: t.ms + 'ms'}"></span>
 </div>

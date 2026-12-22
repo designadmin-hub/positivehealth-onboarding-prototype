@@ -118,11 +118,11 @@
       const source = () => PH.orgSource(O.provider, true);
       const people = computed({
         get: () => !!st().ppl && !!st().ppl.c[0].f,
-        set(val) { Object.assign(O.state, { ppl: PH.orgPeople(source(), val) }); }
+        set(val) { const ppl = PH.orgPeople(source(), val); Object.assign(O.state, { ppl, pedit: PH.orgPeopleOpen(ppl, val), ptried: {} }); }
       });
       const regs = computed({
         get: () => !!st().ce,
-        set(val) { Object.assign(O.state, val ? { ce: source().ce, acc: ['NABH', 'JCI'], certs: PH.orgCerts('due') } : { ce: '', acc: [], certs: {} }); }
+        set(val) { Object.assign(O.state, { regForm: !val, regQuiet: false, regSnap: null }, val ? { ce: source().ce, acc: ['NABH', 'JCI'], certs: PH.orgCerts('due') } : { ce: '', acc: [], certs: {} }); }
       });
       const jci = computed({
         get: () => PH.expiry(((st().certs || {}).JCI || {}).until).k,
@@ -167,8 +167,7 @@
         admin2: computed(() => adminName(1)),
         invOpts: [{ v: 'notsent', l: 'Not sent' }, { v: 'sent', l: 'Sent, waiting' }, { v: 'expired', l: 'Expired' }, { v: 'accepted', l: 'Accepted' }],
         copyLink: () => {
-          try { navigator.clipboard.writeText(location.href); PH.toast('Link copied. It opens this screen and scenario.', 'success'); }
-          catch (e) { PH.toast('Couldn’t copy. The link is in the address bar.', 'error'); }
+          PH.copyText(location.href).then((ok) => PH.toast(ok ? 'Link copied. It opens this screen and scenario.' : 'Couldn’t copy. The link is in the address bar.', ok ? 'success' : 'error'));
         },
         reset: () => PH.resetPrototype()
       };

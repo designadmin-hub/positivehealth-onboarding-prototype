@@ -13,7 +13,8 @@ All data is made up. "Today" is Wednesday 2 December 2026.
 
 - The five sections are an accordion: one is open at a time, the rest collapse to a status and, once complete, a one-line summary.
 - Each section ends with **Save and continue**. It checks the section, shows what needs fixing next to each field, and opens the next section that still needs work. Brand and region is the last section and optional: its button just says **Save**, and it can be skipped.
-- PAN is entered in three boxes (5 letters, 4 digits, 1 letter). Typing or pasting moves on to the next box. The GSTIN is built from parts: the state code follows the registered address, and the PAN part is filled in from the PAN above.
+- People and Accreditation start as fields. Once someone is saved they show as a card, with edit, remove (and undo) and make primary. Accreditation shows a card for the CE registration and one for each certificate.
+- PAN is entered in three boxes (5 letters, 4 digits, 1 letter), and the CIN in six. Typing moves on to the next box. Copy takes the whole number, and pasting a whole PAN, GSTIN or CIN into any box fills them all. The GSTIN is built from parts: the state code follows the registered address, and the PAN part is filled in from the PAN above.
 - The brand colour has six presets that pass contrast, a colour picker and a hex field. A colour that fails gets a darker shade that passes, in one click.
 
 ## Prototype controls
@@ -23,7 +24,7 @@ Click **Prototype controls** in the header, or press **P**, to open the panel. P
 | Screen | Scenarios |
 | --- | --- |
 | Onboarding list | Mixed progress · All on track · Loading · Couldn't load · No providers yet · Search finds nothing |
-| Organisation step (KD Hospitals, or a new provider) | In progress · Just started · All fields correct (every section open) · All sections complete · Validation errors · Submitted (read-only) |
+| Organisation step (KD Hospitals, or a new provider) | In progress · Just started · First section filled · All fields correct (every section open) · All sections complete · Validation errors · Submitted (read-only) |
 
 Finer controls:
 
