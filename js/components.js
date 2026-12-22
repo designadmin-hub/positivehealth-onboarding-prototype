@@ -157,19 +157,19 @@
 <input class="f" placeholder="Last name" aria-label="Last name" autocomplete="off" :class="{bad: r.badL}" :aria-invalid="r.badL ? 'true' : null" :disabled="r.locked" :value="r.l" @input="r.on.l" />
 </div>
 <div v-if="r.e.name" class="ferr" data-fx>{{ r.e.name }}</div></div>
-<div class="c-role"><label class="lb" :for="r.id + '-role'">Role</label>
+<div class="c-rp"><div class="c-role"><label class="lb" :for="r.id + '-role'">Role</label>
 <select class="f" :id="r.id + '-role'" :class="{ph: !r.role, bad: r.e.role}" :aria-invalid="r.e.role ? 'true' : null" :value="r.role" @change="r.on.role"><option value="" disabled>Select role</option><option v-for="o in r.roles" :key="o" :value="o">{{ o }}</option></select>
 <div v-if="r.e.role" class="ferr" data-fx>{{ r.e.role }}</div></div>
-<div class="c-email"><label class="lb" :for="r.id + '-email'">Email</label>
-<input class="f" type="email" :id="r.id + '-email'" placeholder="name@hospital.com" autocomplete="off" spellcheck="false" :title="r.email || null" :class="{bad: r.e.email}" :aria-invalid="r.e.email ? 'true' : null" :disabled="r.locked" :value="r.email" @input="r.on.email" />
-<div v-if="r.e.email" class="ferr" data-fx>{{ r.e.email }}</div></div>
 <div class="c-phone"><label class="lb" :for="r.id + '-phone'">Phone</label>
 <input class="f" type="tel" :id="r.id + '-phone'" placeholder="+91 …" autocomplete="off" :class="{bad: r.e.phone}" :aria-invalid="r.e.phone ? 'true' : null" :disabled="r.locked" :value="r.phone" @input="r.on.phone" @change="r.tidyPhone" />
-<div v-if="r.e.phone" class="ferr" data-fx>{{ r.e.phone }}</div></div>
+<div v-if="r.e.phone" class="ferr" data-fx>{{ r.e.phone }}</div></div></div>
+<div class="c-em"><div class="c-email"><label class="lb" :for="r.id + '-email'">Email</label>
+<input class="f" type="email" :id="r.id + '-email'" placeholder="name@hospital.com" autocomplete="off" spellcheck="false" :title="r.email || null" :class="{bad: r.e.email}" :aria-invalid="r.e.email ? 'true' : null" :disabled="r.locked" :value="r.email" @input="r.on.email" />
+<div v-if="r.e.email" class="ferr" data-fx>{{ r.e.email }}</div></div>
 <div class="pact">
 <button v-if="r.remove" type="button" class="pib del" :aria-label="'Remove ' + r.label" title="Remove" @click="r.remove"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg></button>
 <button type="button" class="pib" :aria-pressed="r.primary ? 'true' : 'false'" :aria-label="r.starLabel" :title="r.starLabel" @click="r.star"><svg class="ic" :class="{'star-on': r.primary}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" /></svg></button>
-</div>
+</div></div>
 <div v-if="r.showSave" class="prow-f" data-fx><button type="button" class="b2 sm" @click="r.saveRow">{{ r.saveLabel }}</button><button v-if="r.cancelRow" type="button" class="lnk" @click="r.cancelRow">Cancel</button></div>
 </div>`
   };

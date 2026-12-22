@@ -60,16 +60,16 @@
   const AZ = /[^A-Z]/g, NUM = /[^0-9]/g;
   const ID_PARTS = {
     cin: [
-      { max: 1, bad: /[^LU]/g, cap: 'L or U', name: 'the first letter', hint: 'A CIN starts with L (listed) or U (not listed).', ph: 'U', flex: '0 0 58px' },
-      { max: 5, bad: NUM, cap: 'Industry code', name: 'the industry code', hint: 'The industry code is 5 digits.', ph: '00000', flex: '0 1 112px' },
-      { max: 2, bad: AZ, cap: 'State', name: 'the state', hint: 'The state is 2 letters, like GJ.', ph: 'GJ', flex: '0 0 66px' },
-      { max: 4, bad: NUM, cap: 'Year', name: 'the year', hint: 'The year is 4 digits.', ph: '0000', flex: '0 1 92px' },
-      { max: 3, bad: AZ, cap: 'Type', name: 'the company type', hint: 'The company type is 3 letters, like PTC.', ph: 'PTC', flex: '0 0 78px' },
-      { max: 6, bad: NUM, cap: 'Registration no.', name: 'the registration number', hint: 'The registration number is 6 digits.', ph: '000000', flex: '0 1 128px' }
+      { max: 1, bad: /[^LU]/g, cap: 'L or U', name: 'the first letter', hint: 'A CIN starts with L (listed) or U (not listed).', ph: 'U', flex: '2.2 1 0' },
+      { max: 5, bad: NUM, cap: 'Industry code', name: 'the industry code', hint: 'The industry code is 5 digits.', ph: '00000', flex: '4.8 1 0' },
+      { max: 2, bad: AZ, cap: 'State', name: 'the state', hint: 'The state is 2 letters, like GJ.', ph: 'GJ', flex: '3 1 0' },
+      { max: 4, bad: NUM, cap: 'Year', name: 'the year', hint: 'The year is 4 digits.', ph: '0000', flex: '3.3 1 0' },
+      { max: 3, bad: AZ, cap: 'Type', name: 'the company type', hint: 'The company type is 3 letters, like PTC.', ph: 'PTC', flex: '2.7 1 0' },
+      { max: 6, bad: NUM, cap: 'Registration no.', name: 'the registration number', hint: 'The registration number is 6 digits.', ph: '000000', flex: '4 1 0' }
     ],
     llpin: [
-      { max: 3, bad: AZ, cap: '3 letters', name: 'the 3 letters', hint: 'An LLPIN starts with 3 letters.', ph: 'AAB', flex: '0 0 90px' },
-      { max: 4, bad: NUM, cap: '4 digits', name: 'the 4 digits', hint: 'The last part is 4 digits.', ph: '0000', flex: '0 0 110px' }
+      { max: 3, bad: AZ, cap: '3 letters', name: 'the 3 letters', hint: 'An LLPIN starts with 3 letters.', ph: 'AAB', flex: '3 1 0' },
+      { max: 4, bad: NUM, cap: '4 digits', name: 'the 4 digits', hint: 'The last part is 4 digits.', ph: '0000', flex: '4 1 0' }
     ]
   };
   const ID_KIND = { pvt: 'cin', pub: 'cin', llp: 'llpin', trust: 'reg' };
@@ -526,7 +526,7 @@
       return {
         k, id: 'f-cert-' + k, off: noAcc, no: noAcc ? '' : c.no || '', until: noAcc ? '' : c.until || '',
         noLabel: held.length > 1 ? k + ' certificate number' : 'Certificate number', untilLabel: held.length > 1 ? k + ' valid until' : 'Valid until',
-        noPh: noAcc ? 'Not needed' : k === 'JCI' ? 'JCI-2021-0884' : 'NABH H-2019-0457', untilPh: noAcc ? 'Not needed' : 'Pick expiry date',
+        noPh: noAcc ? 'Not needed' : k === 'JCI' ? 'JCI-2021-0884' : 'NABH H-2019-0457', untilPh: noAcc ? 'Not needed' : 'Pick a date',
         eNo: need(real && !trim(c.no), 'Enter the certificate number.'), eUntil: need(real && !c.until, 'Pick the expiry date.'),
         note: noAcc ? '' : x.t, noteColor: x.k === 'expired' ? '#B42318' : '#8A5A00',
         onNo: (ev) => put({ no: ev.target.value }), onUntil: (s) => put({ until: s })

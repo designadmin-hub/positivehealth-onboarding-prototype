@@ -1,6 +1,6 @@
 /* Organisation step markup. Values come from PH.orgVals (js/org.js) as V.*. */
 PH.orgTemplate = `
-<main class="page" style="padding:20px 28px 28px;display:flex;flex-direction:column;gap:18px;box-sizing:border-box;width:100%;max-width:1440px">
+<main class="page org" style="padding:20px 28px 28px;display:flex;flex-direction:column;gap:18px;box-sizing:border-box;width:100%">
 <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px">
 <div style="min-width:0">
 <h1 style="margin:0;font-size:24px;font-weight:800;letter-spacing:-0.01em;color:#1B1F3B;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px">{{ V.title }}<span class="mono" style="font-size:12px;font-weight:500;color:#5A6080;letter-spacing:0">{{ V.p.id }}</span>
@@ -34,8 +34,8 @@ PH.orgTemplate = `
 <sec-head :s="V.sec.identity" :n="1" title="Identity" desc="Organisation name, type and web address" hid="s1h"></sec-head>
 <div class="clps" id="b-identity" :class="{closed: !V.sec.identity.open}" :inert="!V.sec.identity.open ? '' : null">
 <fieldset class="clps-in" :disabled="V.readOnly">
-<div style="border-top:1px solid #EEF0F6;padding:20px 22px 22px;display:flex;flex-direction:column;gap:20px">
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
+<div class="sb">
+<div class="gr">
 <div>
 <label class="lb" for="f-org">Organisation name</label>
 <input class="f" id="f-org" :class="{bad: V.e.orgName}" :aria-invalid="V.e.orgName ? 'true' : null" :value="V.v.orgName" @input="V.h.orgName" />
@@ -48,16 +48,17 @@ PH.orgTemplate = `
 </select>
 </div>
 </div>
+<div class="gr web">
 <div>
 <label class="lb" for="f-web">Web address</label>
-<div style="display:flex;gap:8px;flex-wrap:wrap">
-<div class="wf" :class="{bad: V.webBad}" style="flex:1 1 320px;min-width:0;display:flex;border:1px solid #CDD2E0;border-radius:10px;overflow:hidden;background:#fff">
-<input id="f-web" :value="V.addr" @input="V.onAddr" :aria-invalid="V.webBad ? 'true' : null" aria-describedby="web-msg" autocomplete="off" spellcheck="false" style="flex:1;min-width:0;border:0;outline:0;height:42px;padding:0 14px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;color:#1B1F3B;background:transparent" />
-<span class="mono" style="display:flex;align-items:center;padding:0 14px;background:#F4F5FA;border-left:1px solid #E2E5EF;font-size:13px;color:#4A5070">.positivehealth.com</span>
+<div class="wf" :class="{bad: V.webBad}" style="display:flex;border:1px solid #CDD2E0;border-radius:10px;overflow:hidden;background:#fff">
+<input id="f-web" :value="V.addr" @input="V.onAddr" :aria-invalid="V.webBad ? 'true' : null" aria-describedby="web-msg" autocomplete="off" spellcheck="false" style="flex:1;min-width:0;border:0;outline:0;height:42px;padding:0 4px 0 14px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:14px;color:#1B1F3B;background:transparent" />
+<span class="mono" style="display:flex;align-items:center;padding:0 11px;background:#F4F5FA;border-left:1px solid #E2E5EF;font-size:13px;color:#4A5070">.positivehealth.com</span>
 </div>
-<button type="button" class="b2" style="height:44px;min-width:172px" @click="V.checkAddr" :disabled="V.cantCheck"><span v-if="V.checking" class="spin spin-d" aria-hidden="true"></span>{{ V.checking ? 'Checking…' : 'Check availability' }}</button>
 </div>
-<div id="web-msg" aria-live="polite" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin-top:8px;font-size:13px">
+<button type="button" class="b2 w-chk" @click="V.checkAddr" :disabled="V.cantCheck"><span v-if="V.checking" class="spin spin-d" aria-hidden="true"></span>{{ V.checking ? 'Checking…' : 'Check availability' }}</button>
+<div class="w-msg">
+<div id="web-msg" aria-live="polite" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;font-size:13px">
 <span v-if="V.e.web" class="ferr" style="margin:0" data-fx>{{ V.e.web }}</span>
 <span v-else-if="V.fmtEmpty" style="color:#5A6080" data-fx>Enter the address staff will use to sign in.</span>
 <span v-if="V.fmtBad" style="color:#B42318;display:flex;align-items:center;gap:6px;font-weight:600" data-fx><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9 9l6 6M15 9l-6 6" /></svg>{{ V.fmtMsg }}</span>
@@ -71,17 +72,16 @@ PH.orgTemplate = `
 <div v-if="V.sugg.length" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:12px;color:#5A6080">Suggestions from the name:
 <button v-for="(sg, sgIdx) in V.sugg" :key="sgIdx" @click="sg.pick" class="mono" style="height:30px;padding:0 10px;border-radius:8px;border:1px solid #D5D9E6;background:#fff;color:#2F379E;font-size:12px;cursor:pointer">{{ sg.s }}</button>
 </div>
-<div style="margin-top:12px;display:flex;align-items:center;gap:12px;background:#F7F8FC;border:1px solid #E6E8F0;border-radius:10px;padding:12px 14px">
-<div style="flex:1;min-width:0"><span class="kb">Staff sign-in address</span>
-<div class="mono" style="font-size:14px;margin-top:4px;color:#1B1F3B;overflow-wrap:anywhere">https://{{ V.loginHost }}</div>
 </div>
-<copy-btn :text="'https://' + V.loginHost" what="sign-in address" icon-only></copy-btn>
+<div class="w-out">
+<div class="lb-r"><span class="lb">Staff sign-in address</span><copy-btn :text="'https://' + V.loginHost" what="sign-in address"></copy-btn></div>
+<div class="calc mono">https://{{ V.loginHost }}</div>
 </div>
 </div>
 <div style="border-top:1px solid #EEF0F6;padding-top:18px">
 <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px"><span class="kb">Address and hosting</span><span style="font-size:12px;color:#5A6080">The positivehealth.com address is always created, even with a custom domain.</span>
 </div>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
+<div class="gr">
 <div>
 <label class="lb" for="f-primary">Primary sign-in address</label>
 <select class="f" id="f-primary" :value="V.v.primary" @change="V.h.primary"><option value="sub">{{ V.loginHost }}</option><option value="custom">Custom domain, set up later</option>
@@ -105,7 +105,7 @@ PH.orgTemplate = `
 <sec-head :s="V.sec.people" :n="2" title="People" desc="Primary contact, other contacts and hospital administrators" hid="s2h"></sec-head>
 <div class="clps" id="b-people" :class="{closed: !V.sec.people.open}" :inert="!V.sec.people.open ? '' : null">
 <fieldset class="clps-in" :disabled="V.readOnly">
-<div style="border-top:1px solid #EEF0F6;padding:16px 22px 22px">
+<div class="sb"><div>
 <div class="pl-h">
 <h3 class="kb">Contacts</h3>
 <div class="pl-r"><span v-if="V.contactForm" class="pl-key"><svg class="ic star-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" /></svg>Primary contact</span>
@@ -128,7 +128,7 @@ PH.orgTemplate = `
 </div>
 </person-card></template></div>
 <div class="hn" style="margin-top:12px">Administrators get an email invitation to sign in; contacts don’t. The second administrator is optional.</div>
-</div>
+</div></div>
 <sec-foot v-if="!V.readOnly" :s="V.sec.people"></sec-foot>
 </fieldset>
 </div>
@@ -137,8 +137,8 @@ PH.orgTemplate = `
 <sec-head :s="V.sec.legal" :n="3" title="Legal and tax" desc="Legal entity, registered address, PAN, GST and company number" hid="s3h"></sec-head>
 <div class="clps" id="b-legal" :class="{closed: !V.sec.legal.open}" :inert="!V.sec.legal.open ? '' : null">
 <fieldset class="clps-in" :disabled="V.readOnly">
-<div style="border-top:1px solid #EEF0F6;padding:20px 22px 22px;display:flex;flex-direction:column;gap:20px">
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
+<div class="sb">
+<div class="gr">
 <div>
 <label class="lb" for="f-legal">Registered legal name</label>
 <input class="f" id="f-legal" :class="{bad: V.e.legalName}" :aria-invalid="V.e.legalName ? 'true' : null" :value="V.v.legalName" @input="V.h.legalName" />
@@ -158,7 +158,7 @@ PH.orgTemplate = `
 <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#3A3F5C;cursor:pointer">
 <input type="checkbox" style="width:18px;height:18px;margin:0;accent-color:#4650C6" />Same as the main facility address</label>
 </div>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
+<div class="gr">
 <div>
 <label class="lb" for="f-a1">Building, street and area</label>
 <input class="f" id="f-a1" :class="{bad: V.e.addr1}" :aria-invalid="V.e.addr1 ? 'true' : null" :value="V.v.addr1" @input="V.h.addr1" />
@@ -169,10 +169,7 @@ PH.orgTemplate = `
 </label>
 <input class="f" id="f-a2" :value="V.v.addr2" @input="V.h.addr2" />
 </div>
-</div>
-<div>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px">
-<div>
+<div class="nr">
 <label class="lb" for="f-pin">PIN code</label>
 <input class="f mono" id="f-pin" :class="{bad: V.e.pin}" :aria-invalid="V.e.pin ? 'true' : null" inputmode="numeric" maxlength="6" :value="V.v.pin" @input="V.h.pin" />
 <div v-if="V.e.pin" class="ferr" data-fx>{{ V.e.pin }}</div>
@@ -187,14 +184,13 @@ PH.orgTemplate = `
 <input class="f" id="f-state" :class="{bad: V.e.state}" :aria-invalid="V.e.state ? 'true' : null" :value="V.v.state" @input="V.h.state" />
 <div v-if="V.e.state" class="ferr" data-fx>{{ V.e.state }}</div>
 </div>
-</div>
-<div class="hn" style="display:flex;align-items:center;gap:6px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>{{ V.pinMsg }}</div>
+<div class="hn s3 g-note" style="display:flex;align-items:center;gap:6px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>{{ V.pinMsg }}</div>
 </div>
 </div>
 <div style="border-top:1px solid #EEF0F6;padding-top:18px;display:flex;flex-direction:column;gap:16px">
 <h3 style="margin:0;font-size:15px;font-weight:800">Tax details</h3>
-<div class="taxrow">
-<div class="tx-pan">
+<div class="gr">
+<div>
 <div class="lb-r"><span class="lb" id="pan-l">PAN</span><copy-btn v-if="V.panOk" :text="V.pan" what="PAN"></copy-btn></div>
 <div class="segs" role="group" aria-labelledby="pan-l" @paste="V.panPaste">
 <div class="pseg" style="flex:5 1 0"><input class="f mono seg-in" id="f-panA" autocomplete="off" spellcheck="false" placeholder="AAAAA" aria-label="PAN, first 5 letters" :class="{bad: V.segBad.panA}" :aria-invalid="V.segBad.panA ? 'true' : null" :value="V.v.panA" @input="V.seg.panA.input" @keydown="V.seg.panA.key" /><span class="seg-cap">5 letters</span></div>
@@ -205,7 +201,7 @@ PH.orgTemplate = `
 <div v-else-if="V.e.pan" class="ferr" data-fx>{{ V.e.pan }}</div>
 <div v-else class="hn">Type or paste the full PAN. Pasting fills every box.</div>
 </div>
-<fieldset class="tx-gst"><legend class="lb" style="padding:0">GST registration</legend>
+<fieldset class="tx-gst s2"><legend class="lb" style="padding:0">GST registration</legend>
 <div class="radios">
 <label>
 <input type="radio" name="gst" :checked="V.gstReg" @change="V.setGstReg" style="width:18px;height:18px;margin:0;accent-color:#4650C6" />GST registered</label>
@@ -216,45 +212,50 @@ PH.orgTemplate = `
 </div>
 </fieldset>
 </div>
-<div v-if="V.gstReg" data-fx>
+<div v-if="V.gstReg" class="gr" data-fx>
+<div class="s2">
 <span class="lb" id="gst-l">GSTIN</span>
-<div class="segs gparts" role="group" aria-labelledby="gst-l" @paste="V.gstPaste">
-<div class="pseg" style="flex:0 1 270px"><select class="f" id="f-gstState" aria-label="GSTIN state code" :class="{bad: V.e.gstState}" :aria-invalid="V.e.gstState ? 'true' : null" :value="V.gCode" @change="V.onGstState"><option value="" disabled>Choose state</option><option v-for="s in V.gstStates" :key="s[0]" :value="s[0]">{{ s[0] }} · {{ s[1] }}</option></select><span class="seg-cap">State code<template v-if="V.gAuto"> · from the address</template></span></div>
-<div class="pseg" style="flex:0 1 170px"><div class="f mono gp-fixed" :class="{empty: !V.panOk}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;color:#8C93AE"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>{{ V.panOk ? V.pan : 'PAN above' }}</div><span class="seg-cap">PAN · filled in for you</span></div>
-<div class="pseg" style="flex:0 0 58px"><input class="f mono seg-in" id="f-gstEnt" maxlength="1" autocomplete="off" spellcheck="false" placeholder="1" aria-label="GSTIN entity number" :class="{bad: V.e.gstEnt}" :aria-invalid="V.e.gstEnt ? 'true' : null" :value="V.gEnt" @input="V.onGstEnt" /><span class="seg-cap">Entity no.</span></div>
-<div class="pseg" style="flex:0 0 58px"><div class="f mono gp-fixed" style="justify-content:center">Z</div><span class="seg-cap">Always Z</span></div>
-<div class="pseg" style="flex:0 0 58px"><input class="f mono seg-in" id="f-gstChk" maxlength="1" autocomplete="off" spellcheck="false" placeholder="0" aria-label="GSTIN check character" :class="{bad: V.e.gstChk}" :aria-invalid="V.e.gstChk ? 'true' : null" :value="V.gChk" @input="V.onGstChk" /><span class="seg-cap">Check</span></div>
+<div class="gr2" role="group" aria-labelledby="gst-l" @paste="V.gstPaste">
+<div class="pseg"><select class="f" id="f-gstState" aria-label="GSTIN state code" :class="{bad: V.e.gstState}" :aria-invalid="V.e.gstState ? 'true' : null" :value="V.gCode" @change="V.onGstState"><option value="" disabled>Choose state</option><option v-for="s in V.gstStates" :key="s[0]" :value="s[0]">{{ s[0] }} · {{ s[1] }}</option></select><span class="seg-cap">State code<template v-if="V.gAuto"> · from the address</template></span></div>
+<div class="segs gparts"><div class="pseg gp-pan"><div class="f mono gp-fixed" :class="{empty: !V.panOk}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;color:#8C93AE"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>{{ V.panOk ? V.pan : 'PAN above' }}</div><span class="seg-cap">PAN · filled in for you</span></div>
+<div class="pseg gp-1"><input class="f mono seg-in" id="f-gstEnt" maxlength="1" autocomplete="off" spellcheck="false" placeholder="1" aria-label="GSTIN entity number" :class="{bad: V.e.gstEnt}" :aria-invalid="V.e.gstEnt ? 'true' : null" :value="V.gEnt" @input="V.onGstEnt" /><span class="seg-cap">Entity</span></div>
+<div class="pseg gp-1"><div class="f mono gp-fixed" style="justify-content:center">Z</div><span class="seg-cap">Always Z</span></div>
+<div class="pseg gp-1"><input class="f mono seg-in" id="f-gstChk" maxlength="1" autocomplete="off" spellcheck="false" placeholder="0" aria-label="GSTIN check character" :class="{bad: V.e.gstChk}" :aria-invalid="V.e.gstChk ? 'true' : null" :value="V.gChk" @input="V.onGstChk" /><span class="seg-cap">Check</span></div></div>
 </div>
 <div v-if="V.segHint.g === 'gst'" class="hn" style="color:#8A5A00;font-weight:600" data-fx>{{ V.segHint.t }}</div>
 <div v-else-if="!V.gstOk" class="hn">Or paste the full GSTIN into any box. Pasting fills every box.</div>
 <div v-if="V.e.gstState" class="ferr" data-fx>{{ V.e.gstState }}</div>
 <div v-if="V.e.gstEnt" class="ferr" data-fx>{{ V.e.gstEnt }}</div>
 <div v-if="V.e.gstChk" class="ferr" data-fx>{{ V.e.gstChk }}</div>
-<div class="gst-full" :class="{ok: V.gstOk}"><span class="kb">Full GSTIN</span><span class="mono">{{ V.gstin }}</span><svg v-if="V.gstOk" class="ic draw" viewBox="0 0 24 24" aria-label="Complete" role="img" style="color:#12704B"><circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" /></svg><copy-btn v-if="V.gstOk" :text="V.gstin" what="GSTIN"></copy-btn></div>
+</div>
+<div>
+<div class="lb-r"><span class="lb">Full GSTIN</span><copy-btn v-if="V.gstOk" :text="V.gstin" what="GSTIN"></copy-btn></div>
+<div class="calc mono" :class="{ok: V.gstOk}"><span>{{ V.gstin }}</span><svg v-if="V.gstOk" class="ic draw" viewBox="0 0 24 24" aria-label="Complete" role="img"><circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" /></svg></div>
+</div>
 </div>
 <div v-if="V.gstNone" style="display:flex;gap:10px;align-items:flex-start;background:#F7F8FC;border:1px solid #E6E8F0;border-radius:10px;padding:12px 14px;font-size:13px;color:#3A3F5C" data-fx><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="margin-top:1px"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
 <div>No GSTIN needed. Invoices will be raised without GST, and a declaration of non-registration is collected in KYC.</div>
 </div>
-<div v-if="V.gstPending" data-fx>
+<div v-if="V.gstPending" class="gr" data-fx><div>
 <label class="lb" for="f-arn">GST application reference number (ARN) <small>(optional)</small>
 </label>
-<input class="f mono" id="f-arn" maxlength="15" :value="V.v.arn" @input="V.h.arn" style="max-width:360px" />
+<input class="f mono" id="f-arn" maxlength="15" :value="V.v.arn" @input="V.h.arn" />
 <div class="hn">Add the GSTIN here once it is issued. We’ll remind the billing contact.</div>
-</div>
+</div></div>
 </div>
 <div style="border-top:1px solid #EEF0F6;padding-top:18px;display:flex;flex-direction:column;gap:12px">
 <h3 style="margin:0;font-size:15px;font-weight:800">Company registration</h3>
-<div v-if="V.showId" data-fx>
-<div class="lb-r" :class="{wide: V.idBoxes.length > 2}"><component :is="V.idBoxes.length ? 'span' : 'label'" class="lb" id="id-l" :for="V.idBoxes.length ? null : 'f-id'">{{ V.idLabel }}</component><copy-btn v-if="V.idOk" :text="V.idText" :what="V.idShort"></copy-btn></div>
+<div v-if="V.showId" class="gr" data-fx><div :class="{s2: V.idBoxes.length > 2}">
+<div class="lb-r"><component :is="V.idBoxes.length ? 'span' : 'label'" class="lb" id="id-l" :for="V.idBoxes.length ? null : 'f-id'">{{ V.idLabel }}</component><copy-btn v-if="V.idOk" :text="V.idText" :what="V.idShort"></copy-btn></div>
 <div v-if="V.idBoxes.length" class="segs idparts" role="group" aria-labelledby="id-l" @paste="V.idPaste">
 <div v-for="b in V.idBoxes" :key="b.id" class="pseg" :style="{flex: b.flex}"><input class="f mono seg-in" :id="b.id" autocomplete="off" spellcheck="false" :inputmode="b.num ? 'numeric' : null" :placeholder="b.ph" :aria-label="b.aria" :class="{bad: b.bad}" :aria-invalid="b.bad ? 'true' : null" :value="b.val" @input="b.on.input" @keydown="b.on.key" /><span class="seg-cap">{{ b.cap }}</span></div>
 </div>
-<input v-else class="f mono" id="f-id" autocomplete="off" :placeholder="V.idPh" :class="{bad: V.e.idno}" :aria-invalid="V.e.idno ? 'true' : null" :value="V.idOne" @input="V.onIdOne" style="letter-spacing:.04em;max-width:420px" />
+<input v-else class="f mono" id="f-id" autocomplete="off" :placeholder="V.idPh" :class="{bad: V.e.idno}" :aria-invalid="V.e.idno ? 'true' : null" :value="V.idOne" @input="V.onIdOne" style="letter-spacing:.04em" />
 <div v-if="V.segHint.g === 'id'" class="hn" style="color:#8A5A00;font-weight:600" :key="V.segHint.t" data-fx>{{ V.segHint.t }}</div>
 <div v-else-if="V.e.idno" class="ferr" data-fx>{{ V.e.idno }}</div>
 <div v-else-if="V.idOk" class="hn" style="color:#12704B;font-weight:600" data-fx>Format looks right.</div>
 <div v-else class="hn">{{ V.idEmpty ? V.idNeed + ' ' + V.idHint : '' }} {{ V.idFull }}</div>
-</div>
+</div></div>
 <div v-if="V.noId" style="display:flex;gap:10px;align-items:flex-start;background:#F7F8FC;border:1px solid #E6E8F0;border-radius:10px;padding:12px 14px;font-size:13px;color:#3A3F5C" data-fx><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="margin-top:1px"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
 <div>{{ V.idNeed }}</div>
 </div>
@@ -273,8 +274,8 @@ PH.orgTemplate = `
 <sec-head :s="V.sec.registration" :n="4" title="Accreditation" desc="CE registration and accreditation" hid="s4h"></sec-head>
 <div class="clps" id="b-registration" :class="{closed: !V.sec.registration.open}" :inert="!V.sec.registration.open ? '' : null">
 <fieldset class="clps-in" :disabled="V.readOnly">
-<div style="border-top:1px solid #EEF0F6;padding:20px 22px 22px">
-<div v-if="V.regOpen" class="acw" @keydown.enter="V.regEnter"><div class="acg">
+<div class="sb">
+<div v-if="V.regOpen" @keydown.enter="V.regEnter"><div class="gr">
 <div>
 <label class="lb" for="f-ce">Registration no. <small>CE Act</small></label>
 <input class="f mono" id="f-ce" autocomplete="off" spellcheck="false" placeholder="GJ/AMC/CE/2019/0457" :class="{bad: V.e.ce}" :aria-invalid="V.e.ce ? 'true' : null" :value="V.ce" @input="V.onCe" />
@@ -285,7 +286,7 @@ PH.orgTemplate = `
 <div class="aseg" :class="{bad: V.e.acc}" role="group" aria-labelledby="acc-l">
 <button v-for="o in V.accOpts" :key="o.v" :id="'acc-' + o.v" type="button" :class="{on: o.on}" :aria-pressed="o.on ? 'true' : 'false'" @click="o.pick"><svg v-if="o.on" class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>{{ o.v }}</button>
 </div>
-<div v-if="V.e.acc" class="ferr" style="max-width:190px" data-fx>{{ V.e.acc }}</div>
+<div v-if="V.e.acc" class="ferr" data-fx>{{ V.e.acc }}</div>
 </div>
 <div class="certs">
 <div v-for="c in V.certRows" :key="c.k" class="cert">
@@ -306,7 +307,7 @@ PH.orgTemplate = `
 <div v-if="V.regSave || V.cancelReg" class="prow-f" data-fx><button type="button" class="b2 sm" @click="V.saveReg">{{ V.cancelReg ? 'Save changes' : 'Save details' }}</button><button v-if="V.cancelReg" type="button" class="lnk" @click="V.cancelReg">Cancel</button></div>
 <div class="hn" style="margin-top:14px;line-height:1.5">CE Act is the Clinical Establishments Act. NABH is India’s national hospital accreditation, and JCI (Joint Commission International) is the international one. Select both if the provider holds both.</div>
 </div>
-<div v-else class="icards">
+<div v-else class="gr icards">
 <div v-for="c in V.regCards" :key="c.k" class="icard" role="group" :aria-label="c.title" data-fx>
 <div class="ic-top"><span class="av sq" aria-hidden="true"><svg v-if="c.k === 'ce'" class="ic" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6" /></svg><svg v-else class="ic" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6" /><path d="M8.5 14L7 22l5-3 5 3-1.5-8" /></svg></span>
 <div class="ic-id"><b>{{ c.title }}</b><span>{{ c.sub }}</span></div>
@@ -327,12 +328,12 @@ PH.orgTemplate = `
 <sec-head :s="V.sec.brand" :n="5" title="Brand and region" desc="Logo, brand colour and regional settings" hid="s5h"></sec-head>
 <div class="clps" id="b-brand" :class="{closed: !V.sec.brand.open}" :inert="!V.sec.brand.open ? '' : null">
 <fieldset class="clps-in" :disabled="V.readOnly">
-<div style="border-top:1px solid #EEF0F6;padding:20px 22px 22px;display:flex;flex-direction:column;gap:22px">
+<div class="sb">
 <div style="display:flex;gap:10px;align-items:flex-start;background:#F7F8FC;border:1px solid #E6E8F0;border-radius:10px;padding:12px 14px;font-size:13px;color:#3A3F5C"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="margin-top:1px"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
 <div>If you skip this, PositiveHealth defaults are used: Clinical Blue, Asia/Kolkata, INR and English. You can change them before go-live.</div>
 </div>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
-<div>
+<div class="gr brand-top">
+<div class="col-fill">
 <span class="lb">Organisation logo</span>
 <label class="upl" :class="{has: V.logo}">
 <template v-if="V.logo">
@@ -346,33 +347,13 @@ PH.orgTemplate = `
 <input type="file" accept=".png,.svg,.jpg,.jpeg" class="sr" @change="V.onLogo" />
 </label>
 </div>
-<div>
+<div class="s2">
 <span class="lb">Protected clinical colours</span>
-<div style="border:1px solid #E2E5EF;border-radius:12px;padding:4px 14px">
-<div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #EEF0F6"><span style="width:22px;height:22px;border-radius:6px;background:#C62828;flex:none"></span>
-<div style="flex:1;min-width:0">
-<div style="font-size:13px;font-weight:700">Critical</div>
-<div style="font-size:12px;color:#5A6080">Allergies, critical alerts</div>
-</div><svg class="ic" viewBox="0 0 24 24" aria-label="Locked" role="img" style="color:#5A6080"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
-</div>
-<div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #EEF0F6"><span style="width:22px;height:22px;border-radius:6px;background:#B7791F;flex:none"></span>
-<div style="flex:1;min-width:0">
-<div style="font-size:13px;font-weight:700">Warning</div>
-<div style="font-size:12px;color:#5A6080">Pending actions, caution</div>
-</div><svg class="ic" viewBox="0 0 24 24" aria-label="Locked" role="img" style="color:#5A6080"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
-</div>
-<div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #EEF0F6"><span style="width:22px;height:22px;border-radius:6px;background:#1E8449;flex:none"></span>
-<div style="flex:1;min-width:0">
-<div style="font-size:13px;font-weight:700">Success</div>
-<div style="font-size:12px;color:#5A6080">Completed or successful actions</div>
-</div><svg class="ic" viewBox="0 0 24 24" aria-label="Locked" role="img" style="color:#5A6080"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
-</div>
-<div style="display:flex;align-items:center;gap:12px;padding:9px 0"><span style="width:22px;height:22px;border-radius:6px;background:#1F6FB2;flex:none"></span>
-<div style="flex:1;min-width:0">
-<div style="font-size:13px;font-weight:700">Information</div>
-<div style="font-size:12px;color:#5A6080">General system information</div>
-</div><svg class="ic" viewBox="0 0 24 24" aria-label="Locked" role="img" style="color:#5A6080"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
-</div>
+<div class="gr2 prot">
+<div class="prot-i"><span class="prot-c" style="background:#C62828"></span><div><b>Critical</b><span>Allergies, critical alerts</span></div><svg class="ic" viewBox="0 0 24 24" aria-label="Locked" role="img"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg></div>
+<div class="prot-i"><span class="prot-c" style="background:#B7791F"></span><div><b>Warning</b><span>Pending actions, caution</span></div><svg class="ic" viewBox="0 0 24 24" aria-label="Locked" role="img"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg></div>
+<div class="prot-i"><span class="prot-c" style="background:#1E8449"></span><div><b>Success</b><span>Completed or successful actions</span></div><svg class="ic" viewBox="0 0 24 24" aria-label="Locked" role="img"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg></div>
+<div class="prot-i"><span class="prot-c" style="background:#1F6FB2"></span><div><b>Information</b><span>General system information</span></div><svg class="ic" viewBox="0 0 24 24" aria-label="Locked" role="img"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg></div>
 </div>
 <div class="hn">Same in every hospital. The brand colour never changes them.</div>
 </div>
@@ -392,22 +373,26 @@ PH.orgTemplate = `
 <input type="color" class="sw-input" aria-label="Pick a custom brand colour" :value="V.custom.hex" @input="V.custom.onPick" />
 </label>
 </div>
-<div class="hexrow">
-<label class="lb" for="f-hex" style="margin:0">Hex code</label>
+<div class="gr hexrow">
+<div>
+<label class="lb" for="f-hex">Hex code</label>
 <div class="hexbox" :class="{bad: V.custom.hexBad}"><span class="hexdot" :style="{background: V.brandHex}"></span><input id="f-hex" class="mono" maxlength="7" spellcheck="false" autocomplete="off" :value="V.custom.text" @input="V.custom.onHex" @blur="V.custom.onHexBlur" /></div>
-<span v-if="V.custom.hexBad" class="ferr" style="margin:0" data-fx>Use 6 characters, like #3743B5.</span>
-<span v-else class="hn" style="margin:0">Type a hex code, or click Custom to use the colour picker.</span>
+<div v-if="V.custom.hexBad" class="ferr" data-fx>Use 6 characters, like #3743B5.</div>
+<div v-else class="hn">Or click Custom to use the colour picker.</div>
 </div>
+<div class="s2 hex-msg">
 <div v-if="V.brandPass" class="cmsg ok" :key="'p' + V.brandHex" data-fx><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" /></svg><span>White text on {{ V.brandName }} is {{ V.brandRatio }}, which passes WCAG AA.</span></div>
 <div v-if="V.brandFail" class="cmsg bad" data-fx><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9 9l6 6M15 9l-6 6" /></svg><span style="flex:1 1 240px">White text on this colour is only {{ V.brandRatio }}. It needs at least 4.5:1, so it can’t be saved.</span>
 <button type="button" class="fixbtn" @click="V.custom.useFix"><span class="hexdot" :style="{background: V.custom.fix}"></span>Use {{ V.custom.fix }} instead · {{ V.custom.fixRatio }}</button></div>
+</div>
+</div>
 </div>
 <div>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><span class="lb" style="margin:0">Live preview</span>
 <button type="button" @click="V.resetBrand" class="addb">Reset to PositiveHealth default</button>
 </div>
 <p class="sr">Preview of the sign-in page and hospital app in the chosen brand colour. Allergy and warning colours stay the same.</p>
-<div aria-hidden="true" class="pv">
+<div aria-hidden="true" class="gr pv">
 <div class="pv-win">
 <span class="pv-cap">Sign-in page</span>
 <div class="pv-frame">
@@ -425,7 +410,7 @@ PH.orgTemplate = `
 </div>
 </div>
 </div>
-<div class="pv-win">
+<div class="pv-win s2">
 <span class="pv-cap">Hospital app</span>
 <div class="pv-frame">
 <div class="pv-top" :style="{background: V.brandHex}"><span class="pv-mlogo"><img v-if="V.logo" :src="V.logo" alt="" /><svg v-else width="11" height="11" viewBox="0 0 24 24" fill="none" :stroke="V.brandHex" stroke-width="3.6" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg></span><b>{{ V.title }}</b><span class="pv-av">RM</span></div>
@@ -450,7 +435,7 @@ PH.orgTemplate = `
 </div>
 <div style="border-top:1px solid #EEF0F6;padding-top:18px">
 <h3 style="margin:0 0 12px;font-size:15px;font-weight:800">Regional settings</h3>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px">
+<div class="gr">
 <div>
 <label class="lb" for="f-tz">Time zone</label>
 <select class="f" id="f-tz" :value="V.v.tz" @change="V.h.tz"><option>Asia/Kolkata (IST, UTC+05:30)</option><option>Asia/Dubai (GST, UTC+04:00)</option><option>Asia/Singapore (SGT, UTC+08:00)</option>
