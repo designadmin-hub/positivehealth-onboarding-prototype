@@ -112,7 +112,7 @@ PH.orgTemplate = `
 <div class="plist"><template v-for="r in V.admins" :key="r.id"><person-row v-if="r.view === 'form'" :r="r"></person-row>
 <button v-else-if="r.view === 'slot'" type="button" class="islot" @click="r.fill"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg><span><b>Add another administrator</b><small>Optional</small></span></button>
 <person-card v-else-if="r.view === 'card'" :r="r">
-<div class="pnote" aria-live="polite"><span v-if="r.same">Same as the primary contact</span><span v-if="r.same" aria-hidden="true">·</span><span>Access to {{ r.access }}</span><span aria-hidden="true">·</span>
+<div class="pnote" aria-live="polite"><span class="pn-a">Access to {{ r.access }}<template v-if="r.same"> · same as the primary contact</template></span>
 <template v-if="r.inv === 'notsent'"><span>Invitation not sent</span><button v-if="!V.readOnly" type="button" class="lnk" @click="r.send">Send invitation</button></template>
 <template v-else-if="r.inv === 'expired'"><span style="color:#9A4A00;font-weight:600">Invitation expired Mon 30 Nov</span><button v-if="!V.readOnly" type="button" class="lnk" @click="r.send">Resend</button></template>
 <template v-else-if="r.inv === 'sending'"><span class="spin spin-d" aria-hidden="true"></span><span>Sending invitation…</span></template>
