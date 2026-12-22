@@ -3,11 +3,12 @@
   const reduceDefault = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   PH.store = Vue.reactive({
-    route: { name: null, id: null, s: null },
+    route: { name: null, id: null, step: null, s: null },
     proto: { open: false, slow: false, reduce: reduceDefault },
     ui: { menu: false, nav: false, toasts: [], modal: null },
     list: { ready: false, scenario: 'default', role: 'admin', createFails: false, providers: [], status: 'loading', tab: 'all', q: '', lead: 'Anyone', sort: 'golive', filterOpen: false, exiting: null, retrying: false },
-    org: { scenario: 'progress', provider: null, state: {}, save: 'saved', saveBy: '', savedAt: '09:12', saveMode: 'auto', checkResult: 'ok', flash: null, ready: false }
+    /* The open onboarding step. state is that step's answers; kept holds the other steps' while you move between them. run goes up each time a scenario starts. */
+    org: { step: 'organisation', scenario: 'progress', provider: null, state: {}, kept: {}, run: 0, save: 'saved', saveBy: '', savedAt: '09:12', saveMode: 'auto', checkResult: 'ok', docCheck: 'pass', flash: null, ready: false }
   });
 
   /* Timers belong to the scenario that started them, so switching scenario cancels them. */
@@ -90,19 +91,30 @@
     });
   };
 
-  /* ---------- Organisation step scenarios ---------- */
+  /* ---------- Onboarding step scenarios ---------- */
   PH.applyOrgScenario = function (name) {
     const O = PH.store.org;
     PH.bumpGen();
-    Object.assign(O, { scenario: name, save: 'saved', saveBy: '', saveMode: 'auto', checkResult: 'ok', flash: null, ready: false, savedAt: '09:12' });
-    O.state = PH.orgPreset(name, O.provider);
+    Object.assign(O, FRESH, { scenario: name, savedAt: '09:12', run: O.run + 1 });
+    O.state = PH.stepOf(O.step).preset(name, O.provider);
   };
+  const FRESH = { save: 'saved', saveBy: '', saveMode: 'auto', checkResult: 'ok', docCheck: 'pass', flash: null, ready: false };
+  /* Moving between steps: put this one's answers aside, and pick up where the other one was left */
+  function keepStep(O) {
+    Object.assign(O.state, { drawer: null, view: null, checking: false });
+    /* A save still on its way counts as done */
+    O.kept[O.step] = { scenario: O.scenario, state: O.state, savedAt: O.save === 'saving' ? new Date().toTimeString().slice(0, 5) : O.savedAt };
+  }
+  function resumeStep(O, was) {
+    PH.bumpGen();
+    Object.assign(O, FRESH, { scenario: was.scenario, state: was.state, savedAt: was.savedAt, run: O.run + 1 });
+  }
 
   /* ---------- Scenario in the URL, so a link opens the same state ---------- */
   PH.setUrlScenario = function (s) {
     const r = PH.store.route;
-    const path = r.name === 'org' ? '#/onboarding/' + r.id + '/organisation' : '#/onboarding';
-    const isDefault = r.name === 'org' ? s === PH.defaultOrgScenario(PH.store.org.provider) : s === 'default';
+    const path = r.name === 'org' ? PH.stepHash(r.id, r.step) : '#/onboarding';
+    const isDefault = r.name === 'org' ? s === PH.stepOf(r.step).def(PH.store.org.provider) : s === 'default';
     history.replaceState(null, '', path + (isDefault ? '' : '?s=' + s));
     r.s = isDefault ? null : s;
   };
@@ -126,15 +138,16 @@
     const path = qi > -1 ? raw.slice(0, qi) : raw;
     const q = new URLSearchParams(qi > -1 ? raw.slice(qi + 1) : '');
     const parts = path.split('/').filter(Boolean);
-    if (parts[0] === 'onboarding' && parts[1] && parts[2] === 'organisation') return { name: 'org', id: decodeURIComponent(parts[1]), s: q.get('s') };
-    if (parts[0] === 'menu' && PH.findMenu(parts[1])) return { name: 'menu', id: parts[1], s: null };
-    return { name: 'list', id: null, s: q.get('s') };
+    if (parts[0] === 'onboarding' && parts[1] && PH.STEPS.some((x) => x.id === parts[2])) return { name: 'org', id: decodeURIComponent(parts[1]), step: parts[2], s: q.get('s') };
+    if (parts[0] === 'menu' && PH.findMenu(parts[1])) return { name: 'menu', id: parts[1], step: null, s: null };
+    return { name: 'list', id: null, step: null, s: q.get('s') };
   }
   function onRoute() {
     const S = PH.store;
     const r = parseHash();
     const prev = S.route;
-    const screenChanged = r.name !== prev.name || r.id !== prev.id;
+    const entered = r.name !== prev.name || r.id !== prev.id, screenChanged = entered || r.step !== prev.step;
+    let resumed = false;
     S.ui.menu = false;
     S.ui.nav = false;
     if (r.name === 'list') {
@@ -144,11 +157,16 @@
     } else if (r.name === 'org') {
       const p = PH.findProvider(r.id);
       if (!p) { location.replace('#/onboarding'); return; }
-      const ids = PH.ORG_SCENARIOS.map((x) => x.id);
-      const scen = ids.indexOf(r.s) > -1 ? r.s : PH.defaultOrgScenario(p);
-      if (screenChanged || scen !== S.org.scenario) { S.org.provider = p; PH.applyOrgScenario(scen); }
+      const O = S.org, d = PH.stepOf(r.step), asked = d.scenarios.some((x) => x.id === r.s);
+      if (entered) Object.assign(O, { provider: p, kept: {} });
+      else if (screenChanged) keepStep(O);
+      O.step = r.step;
+      const scen = asked ? r.s : d.def(p), was = O.kept[r.step];
+      if (screenChanged && !asked && was) { resumeStep(O, was); resumed = true; }
+      else if (screenChanged || scen !== O.scenario) PH.applyOrgScenario(scen);
     }
     S.route = r;
+    if (resumed) PH.setUrlScenario(S.org.scenario);
     if (screenChanged) window.scrollTo(0, 0);
   }
   PH.startRouter = function () {
@@ -160,7 +178,7 @@
     const S = PH.store;
     Object.assign(S.list, { ready: false, role: 'admin', createFails: false, sort: 'golive' });
     Object.assign(S.proto, { slow: false });
-    S.route = { name: null, id: null, s: null };
+    S.route = { name: null, id: null, step: null, s: null };
     S.ui.modal = null;
     if (location.hash === '#/onboarding') onRoute(); else location.hash = '#/onboarding';
     PH.toast('Prototype reset.', 'info');

@@ -1,6 +1,5 @@
 /* Organisation step: values for the template (V.*), section accordion and validation. */
 (function () {
-  const STEP_NAMES = ['Organisation', 'Facilities', 'Modules', 'Plan and billing', 'KYC', 'Final review'];
   const ORDER = ['identity', 'people', 'legal', 'registration', 'brand'];
   const LAST = ORDER[ORDER.length - 1];
   const REQUIRED = ['identity', 'people', 'legal', 'registration'];
@@ -268,7 +267,7 @@
     const st = this.state;
     const set = (o) => this.setState(o);
     const org = PH.store.org;
-    const p = PH.orgSource(org.provider, st.filled);
+    const p = PH.orgSource(this.provider, st.filled);
     const D = st.base;
     const isOpen = (k) => (st.open === 'all' ? !(st.shut || {})[k] : st.open === k);
     const v = Object.assign({}, D, st.v || {});
@@ -766,12 +765,25 @@
     const doneCount = REQUIRED.filter((k) => done[k]).length;
     const left = 4 - doneCount;
     const readOnly = !!st.ro;
-    const steps = STEP_NAMES.map((name, i) => ({
-      name, n: i + 1, current: i === 0,
-      go: i === 0 ? () => window.scrollTo({ top: 0, behavior: smooth() }) : () => PH.soon('The ' + name + ' step')
-    }));
+    /* Runs before Continue moves on to Facilities. It stops at the first section that isn't finished. */
+    const check = () => {
+      const todo = REQUIRED.find((k) => !done[k]);
+      if (todo) {
+        set({ tried: Object.assign({}, st.tried, { [todo]: true }) });
+        PH.toast('Finish ' + NAMES[todo] + ' to continue.', 'warn');
+        PH.scrollToSection(todo, true);
+        return false;
+      }
+      if (!cur.pass) {
+        PH.toast('Pick a brand colour that passes contrast, or reset it, to continue.', 'warn');
+        PH.scrollToSection('brand', true);
+        return false;
+      }
+      return true;
+    };
+    const page = PH.shell({ state: st, provider: this.provider, rid: this.rid, set }, { step: 'organisation', title, left: left === 0 ? 'All required sections complete' : left + (left === 1 ? ' section' : ' sections') + ' left to fill', can: left === 0 && cur.pass, check });
 
-    return {
+    return Object.assign(page, {
       p, title, v, h, e, pinMsg,
       addr, onAddr: (ev) => set({ addr: ev.target.value.toLowerCase(), checked: false, checkErr: false }),
       checkAddr, checking, cantCheck: !fmtOk || checked || checking,
@@ -808,81 +820,20 @@
         const r = new FileReader();
         r.onload = () => set({ logo: r.result, logoName: f.name });
         r.readAsDataURL(f);
-      },
-      leftText: left === 0 ? 'All required sections complete' : left + (left === 1 ? ' section' : ' sections') + ' left to fill',
-      steps,
-      readOnly, flash: org.flash, ready: org.ready,
-      save: org.save, savedAt: org.savedAt, draftBusy: org.saveBy === 'draft', retrying: org.saveBy === 'retry',
-      canContinue: left === 0 && cur.pass,
-      cont: () => {
-        const todo = REQUIRED.find((k) => !done[k]);
-        if (todo) {
-          set({ tried: Object.assign({}, st.tried, { [todo]: true }) });
-          PH.toast('Finish ' + NAMES[todo] + ' to continue.', 'warn');
-          PH.scrollToSection(todo, true);
-          return;
-        }
-        if (!cur.pass) {
-          PH.toast('Pick a brand colour that passes contrast, or reset it, to continue.', 'warn');
-          PH.scrollToSection('brand', true);
-          return;
-        }
-        if (org.save === 'failed') { PH.toast('Your last changes aren’t saved. Try again, then continue.', 'error'); return; }
-        if (org.saveMode === 'saving' && org.save !== 'saved') { PH.toast('Your changes are still being saved. Continue once that’s done.', 'warn'); return; }
-        PH.toast(title + ': Organisation is complete. The Facilities step isn’t part of this prototype, so you’re back on the list.', 'success');
-        PH.go('#/onboarding');
-      },
-      saveDraft: () => PH.saveNow('draft', 'Draft saved.', 'Couldn’t save the draft. Check your connection.'),
-      retrySave: () => PH.saveNow('retry', 'All changes saved.', 'Still couldn’t save. Check your connection.'),
-      reopen: () => { set({ ro: false }); PH.toast('Step reopened. Meghna Pillai, the reviewer, has been told.', 'info'); },
-      backToList: () => PH.go('#/onboarding'),
-      soon: (label) => PH.soon(label)
-    };
-  };
-
-  /* Section header: number (or a tick when complete), title, a summary once complete, status and chevron */
-  PH.SecHead = {
-    props: { s: Object, n: Number, title: String, desc: String, hid: String },
-    components: { InfoTip: PH.InfoTip },
-    template: `<div class="sec-h" @click="s.toggle">
-<div class="sec-hx">
-<span class="sec-n" :class="{ok: s.done}"><svg v-if="s.done" class="ic draw" viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;stroke-width:2.8"><path d="M5 12l5 5 9-10" /></svg><template v-else>{{ n }}</template></span>
-<h2 :id="hid" class="sec-t"><button type="button" class="sec-btn" :aria-expanded="s.open ? 'true' : 'false'" :aria-controls="'b-' + s.id">{{ title }}</button></h2>
-<info-tip :about="title" :text="desc + '.'"></info-tip>
-</div>
-<p class="sec-d"><span v-if="s.showSum" data-fx>{{ s.summary }}</span></p>
-<span class="pl" :class="s.status.cls" :key="s.status.t" data-fx>{{ s.status.t }}</span>
-<svg class="ic chev-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-</div>`
-  };
-
-  /* Section footer: what's left to fix, and the Save and continue button */
-  PH.SecFoot = {
-    props: { s: Object },
-    components: { InfoTip: PH.InfoTip },
-    template: `<div class="sec-foot">
-<div aria-live="polite" style="flex:1 1 220px;min-width:0">
-<span v-if="s.errCount" class="sec-err" :key="'e' + s.tryN" data-fx><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v6M12 16.5h.01" /></svg>{{ s.errText }}</span>
-</div>
-<div class="sec-acts">
-<info-tip v-if="s.hint" about="saving this section" :text="s.hint"></info-tip>
-<button v-if="s.cancel" type="button" class="b2" @click="s.cancel">Cancel</button>
-<button v-if="s.skip" type="button" class="b2" @click="s.skip">Skip for now</button>
-<button type="button" class="b1" :class="{shake: s.tryN && s.errCount}" :key="'b' + s.tryN" @click="s.save" :disabled="s.busy"><span v-if="s.busy" class="spin"></span>{{ s.busy ? 'Saving…' : s.cta }}<svg v-if="s.arrow && !s.busy" class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
-</div>
-</div>`
+      }
+    });
   };
 
   PH.OrgScreen = {
     name: 'OrgScreen',
-    components: { SecHead: PH.SecHead, SecFoot: PH.SecFoot, PersonCard: PH.PersonCard, PersonDrawer: PH.PersonDrawer, CopyBtn: PH.CopyBtn, FullNo: PH.FullNo, InfoTip: PH.InfoTip, DateField: PH.DateField },
+    components: { StepShell: PH.StepShell, SecHead: PH.SecHead, SecFoot: PH.SecFoot, PersonCard: PH.PersonCard, PersonDrawer: PH.PersonDrawer, CopyBtn: PH.CopyBtn, FullNo: PH.FullNo, InfoTip: PH.InfoTip, DateField: PH.DateField },
     template: PH.orgTemplate,
     setup() {
-      const org = PH.store.org;
+      const me = PH.stepSelf();
       const self = {
-        get state() { return org.state; },
+        state: me.state, provider: me.provider, rid: me.rid,
         setState(o) {
-          Object.assign(org.state, o);
+          me.set(o);
           if (Object.keys(o).some((k) => SAVE_KEYS.indexOf(k) > -1)) PH.autosave();
         }
       };
@@ -890,4 +841,5 @@
       return { V };
     }
   };
+  PH.defineStep('organisation', { screen: 'OrgScreen', scenarios: PH.ORG_SCENARIOS, preset: PH.orgPreset, def: PH.defaultOrgScenario });
 })();

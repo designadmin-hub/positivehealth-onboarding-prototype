@@ -90,7 +90,7 @@
 </tbody>
 <transition-group v-else tag="tbody" name="row" appear @leave="leaveNow">
 <tr v-for="(p, i) in rows" :key="p.id" :style="{'--i': i}" :class="{exiting: L.exiting === p.id}" @click="openRow($event, p)">
-<th scope="row"><div class="pcell"><a :href="'#/onboarding/' + p.id + '/organisation'" class="pn">{{ p.name }}</a><span class="mono pid">{{ p.id }}</span></div></th>
+<th scope="row"><div class="pcell"><a :href="stepHref(p)" class="pn">{{ p.name }}</a><span class="mono pid">{{ p.id }}</span></div></th>
 <td><div class="st"><span class="dot" :style="{background: STATUS[p.status].dot}"></span>{{ STATUS[p.status].label }}</div></td>
 <td><div class="pg"><span class="bar"><i :style="{width: p.progress + '%'}"></i></span><span style="min-width:34px">{{ p.progress }}%</span></div></td>
 <td><span v-if="p.overdue" class="n">{{ p.overdue }}</span><span v-else class="z"><span aria-hidden="true">–</span><span class="sr">None</span></span></td>
@@ -167,10 +167,12 @@
       const setTab = (t) => { L.tab = t; };
       const sortBy = (s) => { L.sort = s; L.tab = 'all'; };
       const clearFilters = () => { L.q = ''; L.lead = 'Anyone'; L.tab = 'all'; };
+      /* A provider opens at the step it needs next */
+      const stepHref = (p) => PH.stepHash(p.id, PH.nextStepOf(p));
       const openRow = (e, p) => {
         const hit = e.target.closest('a,button,[tabindex="0"]');
         if (hit && e.currentTarget.contains(hit)) return;
-        PH.go('#/onboarding/' + p.id + '/organisation');
+        PH.go(stepHref(p));
       };
       const startNew = () => PH.go('#/onboarding/new/organisation');
       const retry = () => PH.retryList();
@@ -196,7 +198,7 @@
       return {
         leaveNow: (el, done) => done(),
         L, S, loading, canCreate, tabs, rows, kpi, leads: PH.LEADS, STATUS: PH.STATUS, today: PH.TODAY,
-        setTab, sortBy, clearFilters, openRow, startNew, retry, askCreate,
+        setTab, sortBy, clearFilters, stepHref, openRow, startNew, retry, askCreate,
         initials: PH.initials, firstName: PH.firstName, fmtDate: PH.fmtDate
       };
     }

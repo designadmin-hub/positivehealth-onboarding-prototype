@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Provider onboarding · PositiveHealth prototype</title>
-<meta name="description" content="Clickable prototype of the PositiveHealth provider onboarding list and Organisation step, with scenario controls.">
+<meta name="description" content="Clickable prototype of the PositiveHealth provider onboarding: the list and the steps for setting up a provider, with scenario controls.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234650C6'/%3E%3Cpath d='M16 9v14M9 16h14' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,7 +28,7 @@ window.PH_CSS = new Promise(function (done) {
 <script>
 /* Load the app's scripts in order, once the styles are in, so the page never shows unstyled. */
 window.PH_CSS.then(function () {
-  ['data', 'store', 'components', 'org-template', 'org', 'list', 'controls', 'app'].forEach(function (f) {
+  ['data', 'store', 'components', 'steps', 'org-template', 'org', 'facilities', 'modules', 'plan', 'kyc', 'list', 'controls', 'app'].forEach(function (f) {
     var s = document.createElement('script');
     s.src = 'js/' + f + '.js?v=' + window.PH_V;
     s.async = false;

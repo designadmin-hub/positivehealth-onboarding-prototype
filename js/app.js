@@ -66,7 +66,7 @@
   };
 
   const App = {
-    components: { ListScreen: PH.ListScreen, OrgScreen: PH.OrgScreen, MenuScreen, ProtoPanel: PH.ProtoPanel, Icon: PH.Icon },
+    components: Object.assign({ ListScreen: PH.ListScreen, MenuScreen, ProtoPanel: PH.ProtoPanel, Icon: PH.Icon }, PH.STEPS.reduce((a, s) => Object.assign(a, { [s.screen]: PH[s.screen] }), {})),
     template: `
 <div class="app" :class="{rm: P.reduce, 'pp-open': P.open}">
 <a class="skip" href="#main-content" @click.prevent="focusMain">Skip to content</a>
@@ -150,9 +150,9 @@
       };
       const release = () => { hold = 0; };
       onMounted(() => { window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('wheel', release, { passive: true }); window.addEventListener('touchmove', release, { passive: true }); });
-      const screen = computed(() => (S.route.name === 'org' ? 'OrgScreen' : S.route.name === 'list' ? 'ListScreen' : S.route.name === 'menu' ? 'MenuScreen' : null));
+      const screen = computed(() => (S.route.name === 'org' ? PH.stepOf(S.route.step).screen : S.route.name === 'list' ? 'ListScreen' : S.route.name === 'menu' ? 'MenuScreen' : null));
       /* A new scenario gets a fresh page: reusing the old one could leave a section's fields without a layout in Chrome */
-      const screenKey = computed(() => S.route.name + ':' + (S.route.id || '') + (S.route.name === 'org' ? ':' + S.org.scenario : ''));
+      const screenKey = computed(() => S.route.name + ':' + (S.route.id || '') + (S.route.name === 'org' ? ':' + S.route.step + ':' + S.org.run : ''));
       const M = computed(() => S.ui.modal);
       const count = computed(() => S.list.providers.length || PH.PROVIDERS.length);
       const closeModal = () => { if (S.ui.modal && !S.ui.modal.busy) S.ui.modal = null; };
@@ -179,6 +179,7 @@
     if (e.key === 'Escape') {
       if (e.target.tagName === 'OPTION' || e.target.closest('[popover]') || document.querySelector('[popover]:popover-open')) return;
       if (S.ui.modal && !S.ui.modal.busy) { S.ui.modal = null; return; }
+      if (S.route.name === 'org' && S.org.state.view) { S.org.state.view = null; return; }
       if (S.route.name === 'org' && S.org.state.drawer) { const x = document.querySelector('.pd-h .pp-x'); if (x) x.click(); return; }
       if (S.ui.menu || S.list.filterOpen) { S.ui.menu = false; S.list.filterOpen = false; return; }
       if (S.proto.open) S.proto.open = false;

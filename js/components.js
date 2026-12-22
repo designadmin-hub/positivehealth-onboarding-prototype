@@ -147,20 +147,20 @@
 </div>`
   };
 
+  /* Tab stays inside a drawer or dialog while it is open */
+  PH.trapTab = function (e) {
+    const all = [...this.$el.querySelectorAll('button,input,select,[tabindex="0"]')].filter((x) => !x.disabled && x.offsetParent !== null);
+    if (!all.length) return;
+    const first = all[0], last = all[all.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  };
+
   /* The drawer for adding or changing one contact or administrator. d comes from PH.orgVals (V.drawer). */
   PH.PersonDrawer = {
     props: { d: Object },
     components: { InfoTip: PH.InfoTip },
-    methods: {
-      /* Tab stays inside the drawer while it is open */
-      trap(e) {
-        const all = [...this.$el.querySelectorAll('button,input,select,[tabindex="0"]')].filter((x) => !x.disabled && x.offsetParent !== null);
-        if (!all.length) return;
-        const first = all[0], last = all[all.length - 1];
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-      }
-    },
+    methods: { trap: PH.trapTab },
     template: `<div class="pd-wrap" @keydown.tab="trap">
 <div class="pd-scrim" @mousedown="d.close" @wheel.prevent></div>
 <form class="pd" role="dialog" aria-modal="true" aria-labelledby="pd-t" novalidate @submit.prevent="d.save">
@@ -250,14 +250,14 @@
       press() { const was = this.pinned; this.show(); this.pinned = !was; },
       esc(e) { if (this.open) { e.stopPropagation(); this.hide(); } }
     },
-    template: `<span class="inf" @mouseenter="show" @mouseleave="leave" @click.stop><span ref="btn" class="inf-b" role="button" tabindex="0" :aria-label="'About ' + about" :aria-describedby="id" @click="press" @focus="focus" @blur="hide" @keydown.enter.prevent.stop="press" @keydown.space.prevent.stop="press" @keydown.esc="esc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg></span><span ref="pop" popover="manual" class="inf-p" role="tooltip" :id="id">{{ text }}<span v-if="parts" class="inf-l" :class="{gap: text}"><span v-for="x in parts" :key="x[0]"><b>{{ x[0] }}</b><span>{{ x[1] }}</span></span></span></span></span>`
+    template: `<span class="inf" @mouseenter="show" @mouseleave="leave" @click.stop.prevent><span ref="btn" class="inf-b" role="button" tabindex="0" :aria-label="'About ' + about" :aria-describedby="id" @click="press" @focus="focus" @blur="hide" @keydown.enter.prevent.stop="press" @keydown.space.prevent.stop="press" @keydown.esc="esc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg></span><span ref="pop" popover="manual" class="inf-p" role="tooltip" :id="id">{{ text }}<span v-if="parts" class="inf-l" :class="{gap: text}"><span v-for="x in parts" :key="x[0]"><b>{{ x[0] }}</b><span>{{ x[1] }}</span></span></span></span></span>`
   };
 
   /* The whole number, put together from the boxes beside it. Copy shows once it is complete. */
   PH.FullNo = {
-    props: { label: String, what: String, text: String, ok: Boolean },
-    components: { get CopyBtn() { return PH.CopyBtn; } },
-    template: `<div><div class="lb-r"><span class="lb">{{ label }}</span><copy-btn v-if="ok" :text="text" :what="what"></copy-btn></div>
+    props: { label: String, what: String, text: String, ok: Boolean, tip: String },
+    components: { InfoTip: PH.InfoTip, get CopyBtn() { return PH.CopyBtn; } },
+    template: `<div><div class="lb-r"><span class="lb">{{ label }}</span><info-tip v-if="tip" :about="'the ' + what" :text="tip"></info-tip><copy-btn v-if="ok" :text="text" :what="what"></copy-btn></div>
 <div class="calc mono" :class="{ok}"><span>{{ text }}</span><svg v-if="ok" class="ic draw" viewBox="0 0 24 24" aria-label="Complete" role="img"><circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" /></svg></div></div>`
   };
 

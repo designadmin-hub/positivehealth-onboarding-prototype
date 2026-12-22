@@ -1,34 +1,6 @@
 /* Organisation step markup. Values come from PH.orgVals (js/org.js) as V.*. */
 PH.orgTemplate = `
-<main class="page org" style="padding:20px 28px 28px;display:flex;flex-direction:column;gap:18px;box-sizing:border-box;width:100%">
-<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px">
-<div style="min-width:0">
-<div class="h1-r"><h1 style="margin:0;font-size:24px;font-weight:800;letter-spacing:-0.01em;color:#1B1F3B;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px">{{ V.title }}<span class="mono" style="font-size:12px;font-weight:500;color:#5A6080;letter-spacing:0">{{ V.p.id }}</span>
-</h1><info-tip about="this step" text="Work through one section at a time, then Save and continue. Fields are required unless marked optional."></info-tip></div>
-<nav aria-label="Breadcrumb" style="margin-top:4px">
-<ol style="list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:13px;font-weight:600;color:#5A6080">
-<li>Healthcare Providers</li>
-<li style="display:flex;align-items:center;gap:4px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;color:#8C93AE"><path d="M9 6l6 6-6 6" /></svg>
-<a href="#/onboarding">Provider onboarding</a>
-</li>
-<li style="display:flex;align-items:center;gap:4px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;color:#8C93AE"><path d="M9 6l6 6-6 6" /></svg><span aria-current="page" style="color:#3A3F5C">{{ V.title }}</span>
-</li>
-</ol>
-</nav>
-</div>
-</div>
-<nav class="card stepper" aria-label="Onboarding steps">
-<ol>
-<li v-for="s in V.steps" :key="s.name" :class="{cur: s.current}">
-<button type="button" class="stp" :title="s.name" :aria-label="'Step ' + s.n + ' of 6: ' + s.name" :aria-current="s.current ? 'step' : null" @click="s.go"><span class="stp-n">{{ s.n }}</span><span class="stp-l">{{ s.name }}</span></button>
-</li>
-</ol>
-</nav>
-<div style="display:flex;flex-direction:column;gap:16px;min-width:0">
-<div v-if="V.readOnly" data-fx class="ro-banner"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
-<div style="flex:1 1 260px;min-width:0;display:flex;align-items:center;gap:6px"><b style="color:#1B1F3B">Submitted for final review on Mon 30 Nov</b><info-tip about="the submitted step" text="This step is read-only. Reopen it to make changes; the reviewer is told."></info-tip></div>
-<button type="button" class="b2" @click="V.reopen">Reopen step</button>
-</div>
+<step-shell :v="V" about="Work through one section at a time, then Save and continue. Fields are required unless marked optional.">
 <section id="identity" class="card sec" :class="{flash: V.flash === 'identity', open: V.sec.identity.open}" aria-labelledby="s1h">
 <sec-head :s="V.sec.identity" :n="1" title="Identity" desc="Organisation name, type, hosting and web address" hid="s1h"></sec-head>
 <div class="clps" id="b-identity" :class="{closed: !V.sec.identity.open}" :inert="!V.sec.identity.open ? '' : null">
@@ -428,29 +400,6 @@ PH.orgTemplate = `
 </fieldset>
 </div>
 </section>
-<div class="card sbar">
-<div v-if="!V.readOnly && (V.save === 'failed' || V.retrying)" class="sv bad" role="alert" data-fx><span v-if="V.retrying" class="spin"></span><svg v-else class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v6M12 16.5h.01" /></svg>
-<span>{{ V.retrying ? 'Trying to save again…' : 'Your last changes aren’t saved. They’re kept on this device.' }}</span><button v-if="!V.retrying" type="button" @click="V.retrySave">Try again</button></div>
-<div v-else-if="!V.readOnly && V.save === 'stuck'" class="sv wait" role="alert" data-fx><span class="spin"></span><span>Still saving. This is taking longer than usual, so keep this page open.</span></div>
-<div style="font-size:13px;color:#5A6080;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0"><b style="color:#1B1F3B">Step 1 of 6</b><span aria-hidden="true">·</span>
-<span class="save" aria-live="polite">
-<template v-if="V.readOnly">Submitted Mon 30 Nov</template>
-<template v-else-if="V.save === 'saving' || V.save === 'stuck'"><span class="pulse" aria-hidden="true"></span>Saving…</template>
-<span v-else-if="V.save === 'failed'" style="color:#B42318;font-weight:600">Not saved since {{ V.savedAt }}</span>
-<template v-else><span :key="V.savedAt" data-fx>Saved at {{ V.savedAt }}</span>
-</template>
-</span><span aria-hidden="true">·</span><span :key="V.leftText" data-fx>{{ V.leftText }}</span>
-</div>
-<div style="display:flex;gap:10px;flex-wrap:wrap">
-<button v-if="V.readOnly" type="button" class="b1" @click="V.backToList">Back to provider list</button>
-<template v-else>
-<button type="button" class="b2" :disabled="V.draftBusy" @click="V.saveDraft"><span v-if="V.draftBusy" class="spin spin-d"></span>{{ V.draftBusy ? 'Saving…' : 'Save draft' }}</button>
-<button type="button" class="b1" :class="{dim: !V.canContinue, ready: V.ready}" @click="V.cont">Continue to Facilities<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-</button>
-</template>
-</div>
-</div>
-</div>
-<transition name="pd"><person-drawer v-if="V.drawer" :d="V.drawer"></person-drawer></transition>
-</main>
+<template #over><transition name="pd"><person-drawer v-if="V.drawer" :d="V.drawer"></person-drawer></transition></template>
+</step-shell>
 `;

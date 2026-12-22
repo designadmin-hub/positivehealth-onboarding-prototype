@@ -96,6 +96,9 @@ PH.PROVIDERS = [
   }
 ];
 
+/* Cities to choose from, with their state */
+PH.CITIES = [['Agra', 'Uttar Pradesh'], ['Ahmedabad', 'Gujarat'], ['Amritsar', 'Punjab'], ['Anand', 'Gujarat'], ['Bardoli', 'Gujarat'], ['Bengaluru', 'Karnataka'], ['Bhavnagar', 'Gujarat'], ['Bhopal', 'Madhya Pradesh'], ['Bhubaneswar', 'Odisha'], ['Chandigarh', 'Chandigarh'], ['Chennai', 'Tamil Nadu'], ['Coimbatore', 'Tamil Nadu'], ['Dehradun', 'Uttarakhand'], ['Gandhinagar', 'Gujarat'], ['Gurugram', 'Haryana'], ['Guwahati', 'Assam'], ['Himmatnagar', 'Gujarat'], ['Hosur', 'Tamil Nadu'], ['Hubballi', 'Karnataka'], ['Hyderabad', 'Telangana'], ['Indore', 'Madhya Pradesh'], ['Jaipur', 'Rajasthan'], ['Jamnagar', 'Gujarat'], ['Jodhpur', 'Rajasthan'], ['Kanpur', 'Uttar Pradesh'], ['Kochi', 'Kerala'], ['Kolkata', 'West Bengal'], ['Lucknow', 'Uttar Pradesh'], ['Ludhiana', 'Punjab'], ['Madurai', 'Tamil Nadu'], ['Mangaluru', 'Karnataka'], ['Mehsana', 'Gujarat'], ['Mumbai', 'Maharashtra'], ['Mysuru', 'Karnataka'], ['Nagpur', 'Maharashtra'], ['Nashik', 'Maharashtra'], ['Navsari', 'Gujarat'], ['New Delhi', 'Delhi'], ['Noida', 'Uttar Pradesh'], ['Palanpur', 'Gujarat'], ['Panaji', 'Goa'], ['Patna', 'Bihar'], ['Puducherry', 'Puducherry'], ['Pune', 'Maharashtra'], ['Raipur', 'Chhattisgarh'], ['Rajkot', 'Gujarat'], ['Ranchi', 'Jharkhand'], ['Shimla', 'Himachal Pradesh'], ['Srinagar', 'Jammu and Kashmir'], ['Surat', 'Gujarat'], ['Thane', 'Maharashtra'], ['Thiruvananthapuram', 'Kerala'], ['Vadodara', 'Gujarat'], ['Varanasi', 'Uttar Pradesh'], ['Vijayawada', 'Andhra Pradesh'], ['Visakhapatnam', 'Andhra Pradesh']];
+
 PH.newProvider = function () {
   return {
     id: 'PRV-10056', name: 'New provider', isNew: true, type: '', orgType: 'Multi-speciality hospital',
