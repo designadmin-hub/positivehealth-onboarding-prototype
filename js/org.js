@@ -89,10 +89,10 @@
     const w = name.replace(/^Dr\s+/, '').split(' ');
     return Object.assign(blankPerson(), { f: w[0], m: w.slice(1, -1).join(' '), l: w.length > 1 ? w[w.length - 1] : '', role, phone, email: w.join('.').toLowerCase() + '@' + domain });
   };
-  /* pc and pa are the starred (primary) people. An administrator's invitation status sits on their row. */
-  PH.orgPeople = function (p, filled, inv) {
+  /* pc and pa are the starred (primary) people */
+  PH.orgPeople = function (p, filled) {
     const c = filled ? p.ppl.c.map((x) => makePerson(x[0], x[1], x[2], p.domain)) : [];
-    const a = filled ? p.ppl.a.map((x, i) => Object.assign(makePerson(x[0], ADMIN_ROLES[i], ['+91 97240 XXXXX', '+91 98790 XXXXX'][i], p.domain), { inv: (inv || ['notsent', 'expired'])[i] || 'notsent' })) : [];
+    const a = filled ? p.ppl.a.map((x, i) => makePerson(x[0], ADMIN_ROLES[i], ['+91 97240 XXXXX', '+91 98790 XXXXX'][i], p.domain)) : [];
     return { c, a, pc: c.length ? c[0].id : null, pa: a.length ? a[0].id : null, same: false };
   };
   const fullName = (r) => [r.f, r.m, r.l].map((x) => String(x || '').trim()).filter(Boolean).join(' ');
@@ -123,13 +123,13 @@
 
   /* Scenario presets */
   PH.ORG_SCENARIOS = [
-    { id: 'progress', label: 'In progress', hint: 'Three sections done. Legal and tax is open: the company number is missing.' },
-    { id: 'fresh', label: 'Just started', hint: 'Nothing filled in yet. Identity is open, and every section has empty fields to fill.' },
-    { id: 'identity', label: 'First section filled', hint: 'Identity is saved. People is open next with nobody added, and the other sections are still empty.' },
-    { id: 'filled', label: 'All fields correct', hint: 'Every field filled in and valid. All sections are open so you can check each value.' },
-    { id: 'complete', label: 'All sections complete', hint: 'Every section saved and collapsed to a summary. Continue goes to the next step.' },
-    { id: 'errors', label: 'Validation errors', hint: 'Taken web address, incomplete email and phone, bad PAN and CIN, wrong GST state, missing certificate number, weak brand colour.' },
-    { id: 'readonly', label: 'Submitted (read-only)', hint: 'Locked after submission, with an option to reopen.' }
+    { id: 'progress', label: 'In progress' },
+    { id: 'fresh', label: 'Just started' },
+    { id: 'identity', label: 'First section filled' },
+    { id: 'filled', label: 'All fields correct' },
+    { id: 'complete', label: 'All sections complete' },
+    { id: 'errors', label: 'Validation errors' },
+    { id: 'readonly', label: 'Submitted (read-only)' }
   ];
   /* A new provider has no details until someone types them, so filled-in scenarios borrow its sample values */
   PH.orgSource = (p, filled) => (p && p.isNew && filled && p.sample ? Object.assign({}, p, p.sample) : p);
@@ -143,7 +143,7 @@
     if (first) base.orgName = p.name;
     const entity = p.entity || 'pvt', kind = ID_KIND[entity];
     const id = (s) => (kind ? { [kind]: splitId(kind, s) } : {});
-    const ppl = PH.orgPeople(p, rest, name === 'filled' ? ['accepted', 'accepted'] : name === 'complete' || name === 'readonly' ? ['sent', 'accepted'] : null);
+    const ppl = PH.orgPeople(p, rest);
     const s = {
       base, filled, v: {}, addr: p.slug, checked: true, checking: false, checkErr: false,
       entity, idp: {}, gst: 'reg', brand: 'blue', custom: '', hexDraft: null,
@@ -155,7 +155,7 @@
     if (name === 'progress') Object.assign(s, { confirmed: { identity: true, people: true, registration: true }, open: 'legal' });
     if (name === 'fresh') Object.assign(s, { addr: '', checked: false, open: 'identity' });
     if (first) Object.assign(s, { confirmed: { identity: true }, open: 'people' });
-    /* Every field valid: the CIN is filled in, invitations accepted, the JCI certificate current, and every section open to review */
+    /* Every field valid: the CIN is filled in, the JCI certificate current, and every section open to review */
     if (name === 'filled') Object.assign(s, { idp: id(p.cin), certs: PH.orgCerts('valid'), confirmed: Object.assign({}, all), open: 'all' });
     if (name === 'complete' || name === 'readonly') Object.assign(s, { idp: id(p.cin), confirmed: Object.assign({}, all) });
     if (name === 'readonly') s.ro = true;
@@ -218,6 +218,7 @@
     const go = () => {
       const el = document.getElementById(id);
       if (el) {
+        if (PH.holdHeader) PH.holdHeader();
         el.scrollIntoView({ behavior: smooth(), block: 'start' });
         /* On a slow device the other section may still be closing: if the header ends up above the fold, bring it back */
         setTimeout(() => { if (isOpen() && el.getBoundingClientRect().top < 0) el.scrollIntoView({ behavior: smooth(), block: 'start' }); }, 700);
@@ -306,7 +307,6 @@
     e.web = !sI ? '' : fmt === 'empty' ? 'Enter a web address.' : (fmtOk && !checked && !checking && !checkErr ? 'Check availability to reserve this address.' : '');
 
     /* ---------- People ---------- */
-    const fac = p.fac || ['Main facility'];
     const sP = show('people');
     const ppl = st.ppl;
     const setPpl = (o) => set({ ppl: Object.assign({}, ppl, o) });
@@ -328,7 +328,6 @@
       if (list === 'a' && o.same && id !== o.pa) Object.assign(next, { same: false, a: o.a.map((r) => (r.id === o.pa ? Object.assign({}, r, borrowed, { auto: false }) : r)) });
       return next;
     };
-    const setInv = (id, inv) => set({ ppl: Object.assign({}, st.ppl, { a: st.ppl.a.map((x) => (x.id === id ? Object.assign({}, x, { inv }) : x)) }) });
     let peopleErrs = 0, peopleShown = 0;
     const personCard = (list, r, i) => {
       const admin = list === 'a', what = admin ? 'administrator' : 'contact';
@@ -350,10 +349,7 @@
           PH.toast(name + ' removed.', 'info', { label: 'Undo', run: () => set({ ppl: before }) });
         },
         edit: () => openDrawer(list, r.id, false),
-        fix: () => openDrawer(list, r.id, true),
-        inv: r.inv || 'notsent', same: !!r.locked,
-        send: () => { setInv(r.id, 'sending'); PH.later(PH.delay(1000), () => { setInv(r.id, 'sent'); PH.toast('Invitation sent to ' + name + '.', 'success'); }); },
-        access: r.role === ADMIN_ROLES[1] ? fac.slice(0, 2).join(' and ') : 'all facilities'
+        fix: () => openDrawer(list, r.id, true)
       });
     };
     const contacts = ppl.c.map((r, i) => personCard('c', r, i));
@@ -391,12 +387,10 @@
       const save = (more) => {
         if (Object.keys(er).length) { put({ tried: true, ask: false }); focusIn('.pd [aria-invalid="true"]'); return; }
         const old = dw.id ? ppl[dw.list].find((x) => x.id === dw.id) : null;
-        let row = Object.assign({}, old || blankPerson(), admin && !old ? { inv: 'notsent' } : {});
+        let row = Object.assign({}, old || blankPerson());
         /* Borrowed details stay with the contact, so only the role is kept here */
         FIELDS.forEach((k) => { if (!dw.locked || k === 'role') row[k] = trim(d[k]); });
         row = tidy(row);
-        /* An invitation goes to an email, so a new email needs a new one */
-        if (admin && old && !dw.locked && old.email !== row.email) row.inv = 'notsent';
         let next = Object.assign({}, ppl, { [dw.list]: old ? ppl[dw.list].map((x) => (x.id === row.id ? row : x)) : ppl[dw.list].concat([row]) });
         if (d.primary && ppl[admin ? 'pa' : 'pc'] !== row.id) next = withPrimary(next, dw.list, row.id);
         set({ ppl: next, drawer: more ? newDraft(dw.list, fullName(row)) : null });
@@ -421,7 +415,7 @@
     const onSame = (ev) => {
       if (ev.target.checked) {
         if (ppl.pa) { setPpl({ same: true }); return; }
-        const row = Object.assign(blankPerson(), { role: ADMIN_ROLES[0], inv: 'notsent', auto: true });
+        const row = Object.assign(blankPerson(), { role: ADMIN_ROLES[0], auto: true });
         setPpl({ same: true, a: [row], pa: row.id });
         return;
       }
@@ -606,8 +600,9 @@
     const custom = {
       has: !!customHex, sel: cur.id === 'custom', hex: customHex || cur.hex,
       ratio: customHex ? fmtRatio(customR) : '', verdict: customR >= 4.5 ? 'AA' : 'Fails', rc: customR >= 4.5 ? '#5A6080' : '#B42318',
-      text: st.hexDraft != null ? st.hexDraft : (customHex || cur.hex),
+      text: st.hexDraft != null ? st.hexDraft : cur.hex,
       hexBad: st.hexDraft != null && st.hexDraft !== '' && !isHex(st.hexDraft.charAt(0) === '#' ? st.hexDraft : '#' + st.hexDraft),
+      pick: () => set({ brand: 'custom', hexDraft: null }),
       onPick: (ev) => set({ brand: 'custom', custom: ev.target.value.toUpperCase(), hexDraft: null }),
       onHex: (ev) => {
         const raw = ev.target.value.trim();
@@ -665,6 +660,7 @@
         Vue.nextTick(() => {
           const el = document.querySelector('#' + k + ' [aria-invalid="true"], #' + k + ' [data-err], #' + k + ' .ferr');
           if (!el) return;
+          if (PH.holdHeader) PH.holdHeader();
           el.scrollIntoView({ behavior: smooth(), block: 'center' });
           if (/^(INPUT|SELECT|BUTTON)$/.test(el.tagName)) el.focus({ preventScroll: true });
         });

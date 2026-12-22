@@ -1,6 +1,6 @@
 /* App shell: sidebar, header, page transitions, modal and toasts. */
 (function () {
-  const { computed, watch, nextTick, ref } = Vue;
+  const { computed, watch, nextTick, onMounted, ref } = Vue;
 
   const NAV = [
     { h: 'Overview', items: [
@@ -42,7 +42,7 @@
   const App = {
     components: { ListScreen: PH.ListScreen, OrgScreen: PH.OrgScreen, ProtoPanel: PH.ProtoPanel, Icon: PH.Icon },
     template: `
-<div class="app" :class="{rm: P.reduce, hot: P.hotspots, 'pp-open': P.open}">
+<div class="app" :class="{rm: P.reduce, 'pp-open': P.open}">
 <a class="skip" href="#main-content" @click.prevent="focusMain">Skip to content</a>
 <nav class="nav" aria-label="Platform">
 <div class="brand"><div class="brand-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4650C6" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div>
@@ -56,7 +56,7 @@
 </nav>
 
 <div class="col">
-<header class="hdr">
+<header class="hdr" ref="hdr" :class="{away: hdrAway && !S.ui.menu, over: hdrOver}">
 <button type="button" class="proto-btn" :aria-expanded="P.open ? 'true' : 'false'" @click="P.open = !P.open"><icon n="sliders"></icon>Prototype controls<kbd>P</kbd></button>
 <div class="anchor" data-pop>
 <button type="button" class="um" aria-haspopup="true" :aria-expanded="S.ui.menu ? 'true' : 'false'" @click="S.ui.menu = !S.ui.menu"><span class="ua" aria-hidden="true">JK</span><span style="font-size:13px;font-weight:700">Jeeva Kumar</span><icon n="chevD" :size="14" class="chev" :class="{up: S.ui.menu}" style="color:#DDE0FB"></icon></button>
@@ -102,6 +102,25 @@
     setup() {
       const S = PH.store, P = S.proto;
       const okBtn = ref(null);
+      /* The header leaves on the way down and slides back in on the way up. Small jitters don't count.
+         holdHeader() keeps it away while the page scrolls itself to a section; a wheel or a swipe ends that. */
+      const hdr = ref(null), hdrAway = ref(false), hdrOver = ref(false);
+      let from = window.scrollY, last = from, hold = 0;
+      PH.holdHeader = () => { hold = Date.now() + 1200; };
+      const onScroll = () => {
+        if (!hdr.value) return;
+        const y = Math.max(0, Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight));
+        const top = hdr.value.parentNode.offsetTop, h = hdr.value.offsetHeight;
+        if ((y > last) !== (last > from)) from = last;
+        last = y;
+        hdrOver.value = y > top;
+        if (y <= top) hdrAway.value = false;
+        else if (Date.now() < hold) { if (y > top + h) hdrAway.value = true; from = y; }
+        else if (y - from > 6 && y > top + h) hdrAway.value = true;
+        else if (from - y > 6) hdrAway.value = false;
+      };
+      const release = () => { hold = 0; };
+      onMounted(() => { window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('wheel', release, { passive: true }); window.addEventListener('touchmove', release, { passive: true }); });
       const screen = computed(() => (S.route.name === 'org' ? 'OrgScreen' : S.route.name === 'list' ? 'ListScreen' : null));
       /* A new scenario gets a fresh page: reusing the old one could leave a section's fields without a layout in Chrome */
       const screenKey = computed(() => S.route.name + ':' + (S.route.id || '') + (S.route.name === 'org' ? ':' + S.org.scenario : ''));
@@ -117,7 +136,7 @@
       const menuSoon = (l) => { S.ui.menu = false; PH.soon(l); };
       const focusMain = () => { const el = document.getElementById('main-content'); if (el) el.focus(); };
       return {
-        S, P, M, okBtn, screen, screenKey, count, nav: NAV, closeModal, navClick, menuSoon, focusMain,
+        S, P, M, okBtn, hdr, hdrAway, hdrOver, screen, screenKey, count, nav: NAV, closeModal, navClick, menuSoon, focusMain,
         dismiss: PH.dismissToast,
         toastIcon: { success: 'checkC', info: 'info', warn: 'alert', error: 'xC' }
       };

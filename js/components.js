@@ -69,9 +69,9 @@
 
   /* Switch */
   PH.Tog = {
-    props: { modelValue: Boolean, label: String, hint: String },
+    props: { modelValue: Boolean, label: String },
     emits: ['update:modelValue'],
-    template: `<label class="tog"><span style="flex:1;min-width:0"><span class="tog-l">{{ label }}</span><span v-if="hint" class="tog-h">{{ hint }}</span></span>
+    template: `<label class="tog"><span class="tog-l">{{ label }}</span>
 <input type="checkbox" role="switch" :checked="modelValue" @change="$emit('update:modelValue', $event.target.checked)"><span class="tog-t" aria-hidden="true"></span></label>`
   };
 
@@ -189,7 +189,7 @@
 </div>`
   };
 
-  /* A saved contact or administrator. The slot holds an administrator's access and invitation. */
+  /* A saved contact or administrator */
   PH.PersonCard = {
     props: { r: Object },
     template: `<div class="icard" :id="'row-' + r.id" role="group" :aria-label="r.label" :class="{bad: r.errs.length}" data-fx>
@@ -203,7 +203,6 @@
 </div></div>
 <div class="ic-ct"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg><span>{{ r.email }}</span></span><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" /></svg><span>{{ r.phone }}</span></span></div>
 <div v-if="r.errs.length" class="ic-err"><span><span v-for="x in r.errs" :key="x" class="ferr">{{ x }}</span></span><button v-if="!r.ro" type="button" class="lnk" data-err @click="r.fix">Fix</button></div>
-<slot></slot>
 </div>`
   };
 

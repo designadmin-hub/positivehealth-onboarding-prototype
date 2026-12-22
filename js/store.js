@@ -4,7 +4,7 @@
 
   PH.store = Vue.reactive({
     route: { name: null, id: null, s: null },
-    proto: { open: false, slow: false, reduce: reduceDefault, hotspots: false },
+    proto: { open: false, slow: false, reduce: reduceDefault },
     ui: { menu: false, toasts: [], modal: null },
     list: { ready: false, scenario: 'default', role: 'admin', createFails: false, providers: [], status: 'loading', tab: 'all', q: '', lead: 'Anyone', sort: 'golive', filterOpen: false, exiting: null, retrying: false },
     org: { scenario: 'progress', provider: null, state: {}, save: 'saved', savedAt: '09:12', saveMode: 'auto', checkResult: 'ok', flash: null, ready: false }
@@ -48,12 +48,12 @@
 
   /* ---------- Onboarding list scenarios ---------- */
   PH.LIST_SCENARIOS = [
-    { id: 'default', label: 'Mixed progress', hint: 'Eight providers: two at risk, two need attention, one ready to create.' },
-    { id: 'calm', label: 'All on track', hint: 'Nothing overdue or at risk. Calm KPI tiles.' },
-    { id: 'loading', label: 'Loading', hint: 'Skeleton tiles and rows while data loads.' },
-    { id: 'error', label: 'Couldn’t load', hint: 'The service fails. Try again recovers.' },
-    { id: 'empty', label: 'No providers yet', hint: 'First-run empty state with a call to action.' },
-    { id: 'nomatch', label: 'Search finds nothing', hint: 'A search with no results and a way to clear it.' }
+    { id: 'default', label: 'Mixed progress' },
+    { id: 'calm', label: 'All on track' },
+    { id: 'loading', label: 'Loading' },
+    { id: 'error', label: 'Couldn’t load' },
+    { id: 'empty', label: 'No providers yet' },
+    { id: 'nomatch', label: 'Search finds nothing' }
   ];
   function calmData() {
     return PH.clone(PH.PROVIDERS).map((p) => Object.assign(p, {
@@ -157,7 +157,7 @@
   PH.resetPrototype = function () {
     const S = PH.store;
     Object.assign(S.list, { ready: false, role: 'admin', createFails: false, sort: 'golive' });
-    Object.assign(S.proto, { slow: false, hotspots: false });
+    Object.assign(S.proto, { slow: false });
     S.route = { name: null, id: null, s: null };
     S.ui.modal = null;
     if (location.hash === '#/onboarding') onRoute(); else location.hash = '#/onboarding';

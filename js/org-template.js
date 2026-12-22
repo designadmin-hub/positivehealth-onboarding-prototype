@@ -99,19 +99,11 @@ PH.orgTemplate = `
 <div v-if="V.e.contact" class="ferr" style="margin-top:-6px" data-fx>{{ V.e.contact }}</div>
 </div>
 <div class="sub">
-<div class="sub-h"><h3>Hospital administrators</h3><info-tip about="hospital administrators" text="Administrators get an email invitation to sign in; contacts don’t. At least one is needed. The star marks the primary administrator."></info-tip>
+<div class="sub-h"><h3>Hospital administrators</h3><info-tip about="hospital administrators" text="Administrators are invited to sign in once the provider is created; contacts aren’t. At least one is needed. The star marks the primary administrator."></info-tip>
 <button v-if="!V.readOnly && V.admins.length" type="button" class="addb" id="add-a" @click="V.addAdmin"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Add administrator</button>
 </div>
 <label class="ck"><input type="checkbox" :checked="V.sameAsContact" :disabled="!V.canSame" @change="V.onSame" />Primary is the same as the primary contact</label>
-<div class="plist"><person-card v-for="r in V.admins" :key="r.id" :r="r">
-<div class="pnote" aria-live="polite"><span class="pn-a">Access to {{ r.access }}<template v-if="r.same"> · same as the primary contact</template></span>
-<template v-if="r.inv === 'notsent'"><span>Invitation not sent</span><button v-if="!V.readOnly" type="button" class="lnk" @click="r.send">Send invitation</button></template>
-<template v-else-if="r.inv === 'expired'"><span style="color:#9A4A00;font-weight:600">Invitation expired Mon 30 Nov</span><button v-if="!V.readOnly" type="button" class="lnk" @click="r.send">Resend</button></template>
-<template v-else-if="r.inv === 'sending'"><span class="spin spin-d" aria-hidden="true"></span><span>Sending invitation…</span></template>
-<template v-else-if="r.inv === 'sent'"><span style="color:#12704B;font-weight:600">Invitation sent, expires Wed 9 Dec</span><button v-if="!V.readOnly" type="button" class="lnk" @click="r.send">Resend</button></template>
-<template v-else><span style="color:#12704B;font-weight:600">Invitation accepted Tue 1 Dec</span></template>
-</div>
-</person-card>
+<div class="plist"><person-card v-for="r in V.admins" :key="r.id" :r="r"></person-card>
 <button v-if="!V.admins.length" type="button" class="islot" id="add-a" :class="{bad: V.e.admin}" :data-err="V.e.admin ? '' : null" @click="V.addAdmin"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg><span><b>Add an administrator</b><small>At least one is needed</small></span></button></div>
 <div v-if="V.e.admin" class="ferr" style="margin-top:-6px" data-fx>{{ V.e.admin }}</div>
 </div></div>
@@ -319,12 +311,17 @@ PH.orgTemplate = `
 <span class="sw-n">{{ sw.name }}</span>
 <span class="sw-r" :style="{color: sw.rc}">{{ sw.ratio }} · {{ sw.verdict }}</span>
 </button>
-<label class="sw sw-pick" :class="{on: V.custom.sel}">
-<span class="sw-chip" :class="{rainbow: !V.custom.has}" :style="V.custom.has ? {background: V.custom.hex} : null"><svg v-if="V.custom.sel" class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;stroke-width:2.6" data-fx><path d="M5 12l5 5 9-10" /></svg><svg v-else class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;stroke-width:2.4"><path d="M12 5v14M5 12h14" /></svg></span>
-<span class="sw-n">{{ V.custom.has ? V.custom.hex : 'Custom' }}</span>
-<span class="sw-r" :style="{color: V.custom.has ? V.custom.rc : '#5A6080'}">{{ V.custom.has ? V.custom.ratio + ' · ' + V.custom.verdict : 'Pick any colour' }}</span>
+<label class="sw sw-pick">
+<span class="sw-chip rainbow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;stroke-width:2.6"><path d="M12 5v14M5 12h14" /></svg></span>
+<span class="sw-n">Custom</span>
+<span class="sw-r" style="color:#5A6080">Pick any colour</span>
 <input type="color" class="sw-input" aria-label="Pick a custom brand colour" :value="V.custom.hex" @input="V.custom.onPick" />
 </label>
+<button v-if="V.custom.has" type="button" class="sw" id="sw-own" :class="{on: V.custom.sel}" @click="V.custom.pick" :aria-pressed="V.custom.sel ? 'true' : 'false'" data-fx>
+<span class="sw-chip" :style="{background: V.custom.hex}"><svg v-if="V.custom.sel" class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;stroke-width:2.6" data-fx><path d="M5 12l5 5 9-10" /></svg></span>
+<span class="sw-n">{{ V.custom.hex }}</span>
+<span class="sw-r" :style="{color: V.custom.rc}">{{ V.custom.ratio }} · {{ V.custom.verdict }}</span>
+</button>
 </div>
 <div class="gr hexrow">
 <div>
