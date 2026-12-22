@@ -204,9 +204,15 @@ PH.orgTemplate = `
 <full-no label="Full GSTIN" what="GSTIN" :text="V.gstin" :ok="V.gstOk"></full-no>
 </div>
 <div v-if="V.gstPending" class="gr" data-fx><div>
-<div class="lb-r"><label class="lb" for="f-arn">GST application number (ARN) <small>(optional)</small></label><info-tip about="the application number" text="Add the GSTIN here once it is issued. We’ll remind the billing contact."></info-tip></div>
-<input class="f mono" id="f-arn" maxlength="15" :value="V.v.arn" @input="V.h.arn" />
-</div></div>
+<div class="lb-r"><span class="lb" id="arn-l">GST application number (ARN) <small>(optional)</small></span><info-tip about="the application number" text="15 characters, from the GST application receipt. Paste the full ARN into any box to fill them all. We’ll remind the billing contact to add the GSTIN once it is issued." :parts="V.arnPartsTip"></info-tip></div>
+<div class="segs idparts" role="group" aria-labelledby="arn-l" @paste="V.arnPaste">
+<div v-for="b in V.arnBoxes" :key="b.id" class="pseg" :style="{flex: b.flex}"><input class="f mono seg-in" :id="b.id" autocomplete="off" spellcheck="false" :inputmode="b.num ? 'numeric' : null" :placeholder="b.ph" :aria-label="b.aria" :class="{bad: b.bad}" :aria-invalid="b.bad ? 'true' : null" :value="b.val" @input="b.on.input" @keydown="b.on.key" /></div>
+</div>
+<div v-if="V.segHint.g === 'arn'" class="hn amb" :key="V.segHint.t" data-fx>{{ V.segHint.t }}</div>
+<div v-else-if="V.e.arn" class="ferr" data-fx>{{ V.e.arn }}</div>
+</div>
+<full-no label="Full ARN" what="ARN" :text="V.arnFull" :ok="V.arnOk"></full-no>
+</div>
 </div>
 <div class="sub">
 <div class="sub-h"><h3>Company registration</h3></div>
@@ -423,13 +429,14 @@ PH.orgTemplate = `
 </div>
 </section>
 <div class="card sbar">
+<div v-if="!V.readOnly && (V.save === 'failed' || V.retrying)" class="sv bad" role="alert" data-fx><span v-if="V.retrying" class="spin"></span><svg v-else class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v6M12 16.5h.01" /></svg>
+<span>{{ V.retrying ? 'Trying to save again…' : 'Your last changes aren’t saved. They’re kept on this device.' }}</span><button v-if="!V.retrying" type="button" @click="V.retrySave">Try again</button></div>
+<div v-else-if="!V.readOnly && V.save === 'stuck'" class="sv wait" role="alert" data-fx><span class="spin"></span><span>Still saving. This is taking longer than usual, so keep this page open.</span></div>
 <div style="font-size:13px;color:#5A6080;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0"><b style="color:#1B1F3B">Step 1 of 6</b><span aria-hidden="true">·</span>
 <span class="save" aria-live="polite">
 <template v-if="V.readOnly">Submitted Mon 30 Nov</template>
-<template v-else-if="V.save === 'saving'"><span class="pulse" aria-hidden="true"></span>Saving…</template>
-<template v-else-if="V.save === 'failed'"><span data-fx style="display:inline-flex;align-items:center;gap:6px;color:#B42318;font-weight:600"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9 9l6 6M15 9l-6 6" /></svg>Couldn’t save. Changes are kept on this device.</span>
-<button type="button" class="lnk" style="padding:0" @click="V.retrySave">Retry</button>
-</template>
+<template v-else-if="V.save === 'saving' || V.save === 'stuck'"><span class="pulse" aria-hidden="true"></span>Saving…</template>
+<span v-else-if="V.save === 'failed'" style="color:#B42318;font-weight:600">Not saved since {{ V.savedAt }}</span>
 <template v-else><span :key="V.savedAt" data-fx>Saved at {{ V.savedAt }}</span>
 </template>
 </span><span aria-hidden="true">·</span><span :key="V.leftText" data-fx>{{ V.leftText }}</span>
@@ -437,7 +444,7 @@ PH.orgTemplate = `
 <div style="display:flex;gap:10px;flex-wrap:wrap">
 <button v-if="V.readOnly" type="button" class="b1" @click="V.backToList">Back to provider list</button>
 <template v-else>
-<button type="button" class="b2" @click="V.saveDraft">Save draft</button>
+<button type="button" class="b2" :disabled="V.draftBusy" @click="V.saveDraft"><span v-if="V.draftBusy" class="spin spin-d"></span>{{ V.draftBusy ? 'Saving…' : 'Save draft' }}</button>
 <button type="button" class="b1" :class="{dim: !V.canContinue, ready: V.ready}" @click="V.cont">Continue to Facilities<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
 </button>
 </template>

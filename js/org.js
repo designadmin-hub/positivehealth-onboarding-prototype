@@ -52,7 +52,7 @@
       orgName: empty && p.isNew ? '' : p.name, orgType: p.orgType || 'Multi-speciality hospital', primary: 'sub', hosting: 'Shared SaaS',
       legalName: empty ? '' : p.legal, addr1: empty ? '' : p.addr1, addr2: empty ? '' : p.addr2, pin: empty ? '' : p.pin, city: empty ? '' : p.city, state: empty ? '' : p.state,
       panA: pan.slice(0, 5), panB: pan.slice(5, 9), panC: pan.slice(9, 10),
-      gstState: '', gstEnt: g.charAt(12), gstChk: g.charAt(14), arn: ''
+      gstState: '', gstEnt: g.charAt(12), gstChk: g.charAt(14), arn: ARN_PARTS.map(() => '')
     }, REGION);
   };
 
@@ -72,6 +72,14 @@
       { max: 4, bad: NUM, cap: 'Second part', d: '4 digits', name: 'the 4 digits', hint: 'The last part is 4 digits.', ph: '0000', flex: '4 1 0' }
     ]
   };
+  /* A GST application number reads: 2 letters, state code, month and year, number, check character */
+  const ARN_PARTS = [
+    { id: 'f-arn0', max: 2, bad: AZ, cap: 'Letters', d: '2 letters, usually AA', name: 'the 2 letters', hint: 'An ARN starts with 2 letters.', ph: 'AA', flex: '2 1 20px' },
+    { id: 'f-arn1', max: 2, bad: NUM, cap: 'State code', d: '2 digits, like 24', name: 'the state code', hint: 'The state code is 2 digits, like 24.', ph: '24', flex: '2 1 20px' },
+    { id: 'f-arn2', max: 4, bad: NUM, cap: 'Month and year', d: '4 digits, like 1126', name: 'the month and year', hint: 'The month and year are 4 digits, like 1126.', ph: '1126', flex: '4 1 20px' },
+    { id: 'f-arn3', max: 6, bad: NUM, cap: 'Number', d: '6 digits', name: 'the number', hint: 'The number is 6 digits.', ph: '000000', flex: '6 1 20px' },
+    { id: 'f-arn4', max: 1, bad: /[^0-9A-Z]/g, cap: 'Check', d: '1 letter or digit', name: 'the last character', hint: 'The last character is a letter or digit.', ph: '0', flex: '1 1 20px' }
+  ];
   const ID_KIND = { pvt: 'cin', pub: 'cin', llp: 'llpin', trust: 'reg' };
   const splitId = (kind, s) => {
     if (kind === 'reg') return [s];
@@ -191,18 +199,32 @@
   const plural = (n, w) => (n === 0 ? 'No ' + w + 's' : n + ' ' + w + (n === 1 ? '' : 's'));
   const smooth = () => (PH.store.proto.reduce ? 'auto' : 'smooth');
 
-  /* Autosave indicator */
-  let saveTimer = null;
-  PH.autosave = function () {
-    const org = PH.store.org;
-    if (org.state.ro) return;
-    clearTimeout(saveTimer);
+  /* Saving. org.saveMode is what the server does with a save: 'auto' works, 'saving' never answers, 'failed' refuses.
+     org.save is what the page shows: saved, saving, stuck or failed. org.saveBy is the button that asked, if one did. */
+  let saveRun = 0;
+  PH.saveNow = function (by, okText, badText) {
+    const org = PH.store.org, run = ++saveRun;
     org.save = 'saving';
-    if (org.saveMode === 'saving') return;
-    saveTimer = setTimeout(() => {
-      if (org.saveMode === 'failed') org.save = 'failed';
-      else { org.save = 'saved'; org.savedAt = hhmm(); }
-    }, PH.delay(800));
+    org.saveBy = by || '';
+    PH.later(org.saveMode === 'saving' ? 2500 : PH.delay(800), () => {
+      if (run !== saveRun) return;
+      if (org.saveMode === 'saving') { org.save = 'stuck'; return; }
+      org.saveBy = '';
+      if (org.saveMode === 'failed') { org.save = 'failed'; if (badText) PH.toast(badText, 'error'); return; }
+      org.save = 'saved';
+      org.savedAt = hhmm();
+      if (okText) PH.toast(okText, 'success');
+    });
+  };
+  PH.autosave = () => { if (!PH.store.org.state.ro) PH.saveNow(); };
+  /* The prototype control: show the problem at once, and recover when saving works again */
+  PH.setSaveMode = function (mode) {
+    const org = PH.store.org, was = org.save;
+    org.saveMode = mode;
+    if (mode === 'auto') { if (was !== 'saved') PH.saveNow('retry', 'All changes saved.'); return; }
+    saveRun++;
+    org.saveBy = '';
+    org.save = mode === 'failed' ? 'failed' : 'stuck';
   };
 
   /* Open one section (closing the others) and bring it into view once the accordion settles */
@@ -254,12 +276,10 @@
     const show = (k) => !!(st.tried && st.tried[k]) || !!conf[k];
 
     /* Plain field handlers */
-    const UP = { arn: 1 };
     const h = {};
     Object.keys(D).forEach((k) => {
       h[k] = (e) => {
-        let val = e.target.value;
-        if (UP[k]) val = val.toUpperCase().replace(/\s/g, '');
+        const val = e.target.value;
         const next = Object.assign({}, v, { [k]: val });
         let pinNote = st.pinNote || 'filled';
         if (k === 'pin') {
@@ -523,6 +543,15 @@
       Vue.nextTick(() => focusEl('f-gstChk', true));
     };
 
+    /* GST application number, for a provider still waiting for its GSTIN. It can stay empty, but not half filled. */
+    const arnVals = v.arn, arn = arnVals.join('');
+    const arnGaps = ARN_PARTS.filter((x, i) => arnVals[i].length < x.max);
+    const arnOk = !arnGaps.length, arnBad = gst === 'pending' && !!arn && !arnOk;
+    const putArn = (a) => set({ v: Object.assign({}, v, { arn: a }) });
+    const arnSegs = splitField('arn', ARN_PARTS, arnVals, putArn);
+    const arnPaste = splitPaste('arn', ARN_PARTS, /[A-Z]{2}[0-9]{12}[0-9A-Z]/, putArn);
+    const andList = (parts) => { const n = parts.map((x) => x.name); return n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n[0]; };
+
     const sL = show('legal');
     e.legalName = sL && !trim(v.legalName) ? 'Enter the registered legal name.' : '';
     e.addr1 = sL && !trim(v.addr1) ? 'Enter the building, street and area.' : '';
@@ -534,9 +563,10 @@
     e.gstState = gst !== 'reg' ? '' : gMismatch ? 'This code is for ' + gStateName + ', but the registered address is in ' + v.state + '. Use the GSTIN registered in ' + v.state + '.' : (sL && !gCode ? 'Choose the state on the GST certificate.' : '');
     e.gstEnt = gst === 'reg' && sL && !gEntOk ? 'Enter the entity number. It’s usually 1.' : '';
     e.gstChk = gst === 'reg' && sL && !gChkOk ? 'Enter the last character of the GSTIN.' : '';
-    const gapNames = idGaps.map((x) => x.name);
-    e.idno = !showId || !sL || idOk ? '' : idEmpty ? 'Enter the ' + E[5] + '. ' + E[2] : 'The ' + E[5] + ' isn’t complete. Check ' + (gapNames.length > 1 ? gapNames.slice(0, -1).join(', ') + ' and ' + gapNames[gapNames.length - 1] : gapNames[0]) + '.';
+    e.idno = !showId || !sL || idOk ? '' : idEmpty ? 'Enter the ' + E[5] + '. ' + E[2] : 'The ' + E[5] + ' isn’t complete. Check ' + andList(idGaps) + '.';
+    e.arn = sL && arnBad ? 'The ARN isn’t complete. Check ' + andList(arnGaps) + ', or leave it all empty for now.' : '';
     const idBoxes = idParts.map((x, i) => Object.assign({}, x, { val: idVals[i], bad: sL && idVals[i].length < x.max, on: idSegs[i], num: x.bad === NUM, aria: E[5] + ', ' + x.name }));
+    const arnBoxes = ARN_PARTS.map((x, i) => Object.assign({}, x, { val: arnVals[i], bad: !!e.arn && arnVals[i].length < x.max, on: arnSegs[i], num: x.bad === NUM, aria: 'ARN, ' + x.name }));
 
     /* ---------- Registration and accreditation ---------- */
     const sR = show('registration');
@@ -574,6 +604,7 @@
         Vue.nextTick(() => { const el = document.querySelector('#registration [aria-invalid="true"]'); if (el) el.focus(); });
         return;
       }
+      if (cantSave('registration')) return;
       set({ regForm: false, regQuiet: false, regSnap: null });
       focusIn('#registration [data-edit]');
     };
@@ -620,14 +651,14 @@
     const valid = {
       identity: !!trim(v.orgName) && showAvail,
       people: !peopleErrs,
-      legal: !!trim(v.legalName) && !!trim(v.addr1) && /^[0-9]{6}$/.test(v.pin || '') && !!trim(v.city) && !!trim(v.state) && panOk && (gst !== 'reg' || gstOk) && (!showId || idOk),
+      legal: !!trim(v.legalName) && !!trim(v.addr1) && /^[0-9]{6}$/.test(v.pin || '') && !!trim(v.city) && !!trim(v.state) && panOk && (gst !== 'reg' || gstOk) && !arnBad && (!showId || idOk),
       registration: !regErrs,
       brand: cur.pass
     };
     const errCount = {
       identity: [!trim(v.orgName), !showAvail].filter(Boolean).length,
       people: peopleErrs,
-      legal: [!trim(v.legalName), !trim(v.addr1), !/^[0-9]{6}$/.test(v.pin || ''), !trim(v.city), !trim(v.state), !panOk, gst === 'reg' && (!gCode || gMismatch), gst === 'reg' && !gEntOk, gst === 'reg' && !gChkOk, showId && !idOk].filter(Boolean).length,
+      legal: [!trim(v.legalName), !trim(v.addr1), !/^[0-9]{6}$/.test(v.pin || ''), !trim(v.city), !trim(v.state), !panOk, gst === 'reg' && (!gCode || gMismatch), gst === 'reg' && !gEntOk, gst === 'reg' && !gChkOk, arnBad, showId && !idOk].filter(Boolean).length,
       registration: regErrs,
       brand: cur.pass ? 0 : 1
     };
@@ -652,6 +683,11 @@
       setTimeout(() => { org.ready = false; }, 2600);
       PH.toast('All sections are done. Continue to Facilities when you’re ready.', 'success');
     };
+    const cantSave = (k) => {
+      if (org.saveMode === 'auto') return false;
+      PH.saveNow(k, '', 'Couldn’t save ' + NAMES[k] + '. Your changes are kept on this device.');
+      return true;
+    };
     const saveSection = (k) => () => {
       if (!valid[k]) {
         const tries = Object.assign({}, st.tries);
@@ -666,6 +702,7 @@
         });
         return;
       }
+      if (cantSave(k)) return;
       const d = Object.assign({}, done, { [k]: true });
       set(Object.assign({ confirmed: Object.assign({}, conf, { [k]: true }) },
         k === 'registration' ? { regForm: false, regQuiet: false, regSnap: null } : {}));
@@ -720,6 +757,7 @@
         errText: k === 'brand' ? 'Pick a colour that passes contrast, or skip for now.' : n === 1 ? '1 thing to fix before you continue' : n + ' things to fix before you continue',
         tryN: (st.tries || {})[k] || 0,
         save: editing ? saveReg : saveSection(k),
+        busy: org.saveBy === k,
         skip
       };
     });
@@ -748,6 +786,7 @@
       idEmpty, idOk, idText, idBoxes, idPaste, idOne: idSpec ? '' : idVals[0], onIdOne: (ev) => putId([ev.target.value.toUpperCase()]), idShort: E[5],
       idTip: E[4] + (E[2] ? ' ' + E[2] : '') + (idSpec ? ' Paste the full ' + E[5] + ' into any box to fill them all.' : ''), idPartsTip: idSpec ? idSpec.map((x) => [x.cap, x.d]) : null,
       idFull,
+      arnBoxes, arnPaste, arnOk, arnFull: ARN_PARTS.map((x, i) => arnVals[i].padEnd(x.max, '_')).join(''), arnPartsTip: ARN_PARTS.map((x) => [x.cap, x.d]),
       seg, segBad, segHint: st.segHint || {}, pan, panFull, panOk, panPaste, gstPaste,
       gstReg: gst === 'reg', gstNone: gst === 'none', gstPending: gst === 'pending',
       setGstReg: () => set({ gst: 'reg' }), setGstNone: () => set({ gst: 'none' }), setGstPending: () => set({ gst: 'pending' }),
@@ -773,7 +812,7 @@
       leftText: left === 0 ? 'All required sections complete' : left + (left === 1 ? ' section' : ' sections') + ' left to fill',
       steps,
       readOnly, flash: org.flash, ready: org.ready,
-      save: org.save, savedAt: org.savedAt,
+      save: org.save, savedAt: org.savedAt, draftBusy: org.saveBy === 'draft', retrying: org.saveBy === 'retry',
       canContinue: left === 0 && cur.pass,
       cont: () => {
         const todo = REQUIRED.find((k) => !done[k]);
@@ -788,19 +827,13 @@
           PH.scrollToSection('brand', true);
           return;
         }
+        if (org.save === 'failed') { PH.toast('Your last changes aren’t saved. Try again, then continue.', 'error'); return; }
+        if (org.saveMode === 'saving' && org.save !== 'saved') { PH.toast('Your changes are still being saved. Continue once that’s done.', 'warn'); return; }
         PH.toast(title + ': Organisation is complete. The Facilities step isn’t part of this prototype, so you’re back on the list.', 'success');
         PH.go('#/onboarding');
       },
-      saveDraft: () => {
-        if (org.saveMode === 'failed') { org.save = 'failed'; PH.toast('Couldn’t save the draft. Check your connection.', 'error'); return; }
-        org.save = 'saving';
-        PH.later(PH.delay(600), () => { org.save = 'saved'; org.savedAt = hhmm(); PH.toast('Draft saved.', 'success'); });
-      },
-      retrySave: () => {
-        org.saveMode = 'auto';
-        org.save = 'saving';
-        PH.later(PH.delay(900), () => { org.save = 'saved'; org.savedAt = hhmm(); PH.toast('All changes saved.', 'success'); });
-      },
+      saveDraft: () => PH.saveNow('draft', 'Draft saved.', 'Couldn’t save the draft. Check your connection.'),
+      retrySave: () => PH.saveNow('retry', 'All changes saved.', 'Still couldn’t save. Check your connection.'),
       reopen: () => { set({ ro: false }); PH.toast('Step reopened. Meghna Pillai, the reviewer, has been told.', 'info'); },
       backToList: () => PH.go('#/onboarding'),
       soon: (label) => PH.soon(label)
@@ -835,7 +868,7 @@
 <info-tip v-if="s.hint" about="saving this section" :text="s.hint"></info-tip>
 <button v-if="s.cancel" type="button" class="b2" @click="s.cancel">Cancel</button>
 <button v-if="s.skip" type="button" class="b2" @click="s.skip">Skip for now</button>
-<button type="button" class="b1" :class="{shake: s.tryN && s.errCount}" :key="'b' + s.tryN" @click="s.save">{{ s.cta }}<svg v-if="s.arrow" class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+<button type="button" class="b1" :class="{shake: s.tryN && s.errCount}" :key="'b' + s.tryN" @click="s.save" :disabled="s.busy"><span v-if="s.busy" class="spin"></span>{{ s.busy ? 'Saving…' : s.cta }}<svg v-if="s.arrow && !s.busy" class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
 </div>
 </div>`
   };

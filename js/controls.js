@@ -28,8 +28,8 @@
 
 <section class="pp-sec">
 <div class="pp-f"><label for="pp-screen">Screen</label>
-<select class="sel" id="pp-screen" v-model="screenId"><optgroup v-for="g in screens" :key="g.name" :label="g.name"><option v-for="x in g.items" :key="x.id" :value="x.id">{{ x.label }}</option></optgroup></select></div>
-<div class="pp-f"><label for="pp-scenario">Scenario</label>
+<select class="sel" id="pp-screen" v-model="screenId"><option v-if="menu" value="" disabled>{{ menu.l }}</option><optgroup v-for="g in screens" :key="g.name" :label="g.name"><option v-for="x in g.items" :key="x.id" :value="x.id">{{ x.label }}</option></optgroup></select></div>
+<div v-if="!menu" class="pp-f"><label for="pp-scenario">Scenario</label>
 <div class="pp-pick"><select class="sel" id="pp-scenario" :key="isList ? 'list' : 'org'" v-model="scenarioId"><option v-for="s in scenarios" :key="s.id" :value="s.id">{{ s.label }}</option></select><button type="button" class="pp-re" aria-label="Restart this scenario" title="Restart this scenario" @click="restart"><icon n="refresh"></icon></button></div></div>
 </section>
 
@@ -44,26 +44,10 @@
 </section>
 </template>
 
-<template v-else>
-<section class="pp-sec">
-<h3>Identity</h3>
+<section v-else-if="!menu" class="pp-sec">
 <label class="pp-f">Web address<select class="sel" v-model="web"><option value="available">Available (checked)</option><option value="unchecked">Valid, not checked yet</option><option value="taken">Taken by another provider</option><option value="error">Check fails (server error)</option><option value="reserved">Reserved name</option><option value="invalid">Invalid characters</option><option value="empty">Empty</option></select></label>
+<div v-if="!O.state.ro" class="pp-f">Autosave<seg v-model="saveMode" label="Autosave" :options="[{v: 'auto', l: 'Works'}, {v: 'saving', l: 'Stuck saving'}, {v: 'failed', l: 'Fails'}]"></seg></div>
 </section>
-<section class="pp-sec">
-<h3>People</h3>
-<seg v-model="people" label="People" :options="[{v: true, l: 'Filled in'}, {v: false, l: 'Empty'}]"></seg>
-</section>
-<section class="pp-sec">
-<h3>Accreditation</h3>
-<seg v-model="regs" label="Accreditation" :options="[{v: true, l: 'Filled in'}, {v: false, l: 'Empty'}]"></seg>
-<div v-if="hasJci" class="pp-f">JCI certificate expiry<seg v-model="jci" label="JCI certificate" :options="[{v: 'valid', l: 'Valid'}, {v: 'due', l: 'Renewal due'}, {v: 'expired', l: 'Expired'}]"></seg></div>
-</section>
-<section class="pp-sec">
-<h3>Brand and saving</h3>
-<div class="pp-f">Brand colour<seg v-model="brand" label="Brand colour" :options="[{v: 'pass', l: 'Passes contrast'}, {v: 'fail', l: 'Fails contrast'}]"></seg></div>
-<div class="pp-f">Autosave<seg v-model="saveMode" label="Autosave" :options="[{v: 'auto', l: 'Works'}, {v: 'saving', l: 'Stuck saving'}, {v: 'failed', l: 'Fails'}]"></seg></div>
-</section>
-</template>
 
 <section class="pp-sec">
 <h3>Everywhere</h3>
@@ -79,7 +63,8 @@
 </transition>`,
     setup() {
       const S = PH.store, P = S.proto, L = S.list, O = S.org;
-      const isList = computed(() => S.route.name !== 'org');
+      const isList = computed(() => S.route.name === 'list');
+      const menu = computed(() => (S.route.name === 'menu' ? PH.findMenu(S.route.id) : null));
       const st = () => O.state;
       const web = computed({
         get() {
@@ -99,35 +84,10 @@
           Object.assign(O.state, { checking: false, checkErr: false }, map[val]);
         }
       });
-      const source = () => PH.orgSource(O.provider, true);
-      const people = computed({
-        get: () => !!st().ppl && !!st().ppl.c.length,
-        set(val) { const ppl = PH.orgPeople(source(), val); Object.assign(O.state, { ppl, drawer: null }); }
-      });
-      const regs = computed({
-        get: () => !!st().ce,
-        set(val) { Object.assign(O.state, { regForm: !val, regQuiet: false, regSnap: null }, val ? { ce: source().ce, acc: ['NABH', 'JCI'], certs: PH.orgCerts('due') } : { ce: '', acc: [], certs: {} }); }
-      });
-      const jci = computed({
-        get: () => PH.expiry(((st().certs || {}).JCI || {}).until).k,
-        set(val) { O.state.certs = Object.assign({}, O.state.certs, { JCI: Object.assign({ no: '' }, O.state.certs.JCI, { until: PH.JCI_DATES[val] }) }); }
-      });
-      /* A sample brand colour that is too light for white text */
-      const WEAK = '#E9A23B';
-      const brand = computed({
-        get: () => (PH.contrast(st().brand === 'custom' && st().custom ? st().custom : '#3743B5') >= 4.5 ? 'pass' : 'fail'),
-        set(val) {
-          if (val === brand.value) return;
-          const s = O.state, own = s.custom !== WEAK ? s.custom : s.ownCustom || '';
-          if (val === 'fail') { Object.assign(s, { ownBrand: s.brand, ownCustom: own, brand: 'custom', custom: WEAK, hexDraft: null }); return; }
-          const back = s.ownBrand === 'custom' ? !!own && PH.contrast(own) >= 4.5 : !!s.ownBrand;
-          Object.assign(s, { brand: back ? s.ownBrand : 'blue', custom: own, hexDraft: null });
-        }
-      });
       const allScreens = PH.PROTO_SCREENS.reduce((a, g) => a.concat(g.items), []);
       const screen = computed(() => allScreens.find((x) => x.match(S.route)) || allScreens[0]);
       const screenId = computed({
-        get: () => screen.value.id,
+        get: () => (menu.value ? '' : screen.value.id),
         set: (id) => PH.go(allScreens.find((x) => x.id === id).hash)
       });
       const scenarios = computed(() => (isList.value ? PH.LIST_SCENARIOS : PH.ORG_SCENARIOS));
@@ -135,17 +95,13 @@
         get: () => (isList.value ? L.scenario : O.scenario),
         set: (id) => PH.setScenario(id)
       });
-      const saveMode = computed({
-        get: () => O.saveMode,
-        set(val) { O.saveMode = val; O.save = val === 'auto' ? 'saved' : val; }
-      });
+      const saveMode = computed({ get: () => O.saveMode, set: (val) => PH.setSaveMode(val) });
       return {
-        S, P, L, O, isList,
+        S, P, L, O, isList, menu,
         screens: PH.PROTO_SCREENS, screenId,
         scenarios, scenarioId,
         restart: () => PH.restartScenario(),
         web, saveMode,
-        people, regs, jci, hasJci: computed(() => (st().acc || []).indexOf('JCI') > -1), brand,
         copyLink: () => {
           PH.copyText(location.href).then((ok) => PH.toast(ok ? 'Link copied. It opens this screen and scenario.' : 'Couldn’t copy. The link is in the address bar.', ok ? 'success' : 'error'));
         },

@@ -7,6 +7,7 @@
     funnel: '<path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/>',
     chevR: '<path d="M9 6l6 6-6 6"/>',
     chevD: '<path d="M6 9l6 6 6-6"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     warn: '<path d="M12 4l9 16H3zM12 10v4M12 17h.01"/>',
     checkC: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
     xC: '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',

@@ -5,9 +5,9 @@
   PH.store = Vue.reactive({
     route: { name: null, id: null, s: null },
     proto: { open: false, slow: false, reduce: reduceDefault },
-    ui: { menu: false, toasts: [], modal: null },
+    ui: { menu: false, nav: false, toasts: [], modal: null },
     list: { ready: false, scenario: 'default', role: 'admin', createFails: false, providers: [], status: 'loading', tab: 'all', q: '', lead: 'Anyone', sort: 'golive', filterOpen: false, exiting: null, retrying: false },
-    org: { scenario: 'progress', provider: null, state: {}, save: 'saved', savedAt: '09:12', saveMode: 'auto', checkResult: 'ok', flash: null, ready: false }
+    org: { scenario: 'progress', provider: null, state: {}, save: 'saved', saveBy: '', savedAt: '09:12', saveMode: 'auto', checkResult: 'ok', flash: null, ready: false }
   });
 
   /* Timers belong to the scenario that started them, so switching scenario cancels them. */
@@ -94,7 +94,7 @@
   PH.applyOrgScenario = function (name) {
     const O = PH.store.org;
     PH.bumpGen();
-    Object.assign(O, { scenario: name, save: 'saved', saveMode: 'auto', checkResult: 'ok', flash: null, ready: false, savedAt: '09:12' });
+    Object.assign(O, { scenario: name, save: 'saved', saveBy: '', saveMode: 'auto', checkResult: 'ok', flash: null, ready: false, savedAt: '09:12' });
     O.state = PH.orgPreset(name, O.provider);
   };
 
@@ -127,6 +127,7 @@
     const q = new URLSearchParams(qi > -1 ? raw.slice(qi + 1) : '');
     const parts = path.split('/').filter(Boolean);
     if (parts[0] === 'onboarding' && parts[1] && parts[2] === 'organisation') return { name: 'org', id: decodeURIComponent(parts[1]), s: q.get('s') };
+    if (parts[0] === 'menu' && PH.findMenu(parts[1])) return { name: 'menu', id: parts[1], s: null };
     return { name: 'list', id: null, s: q.get('s') };
   }
   function onRoute() {
@@ -135,11 +136,12 @@
     const prev = S.route;
     const screenChanged = r.name !== prev.name || r.id !== prev.id;
     S.ui.menu = false;
+    S.ui.nav = false;
     if (r.name === 'list') {
       const scen = LIST_IDS.indexOf(r.s) > -1 ? r.s : 'default';
       if (!S.list.ready) PH.applyListScenario(scen, { firstLoad: true });
       else if (scen !== S.list.scenario && (r.s || !screenChanged)) PH.applyListScenario(scen);
-    } else {
+    } else if (r.name === 'org') {
       const p = PH.findProvider(r.id);
       if (!p) { location.replace('#/onboarding'); return; }
       const ids = PH.ORG_SCENARIOS.map((x) => x.id);
