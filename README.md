@@ -12,6 +12,13 @@ A clickable prototype of the Platform Admin screens for onboarding a healthcare 
 
 Every other menu in the sidebar opens a page that says its screen is still to be designed.
 
+### Side menu
+
+- Ten groups and 39 menus. The menu scrolls on its own, and the open one is kept in sight.
+- **Search** filters by menu or group name. Press Ctrl K (⌘K on a Mac) from anywhere, Enter to open the first match, the arrow keys to move through the list, and Esc to clear.
+- **Collapse** leaves a narrow strip of icons. Hover or tab to an icon to see its name. The choice is remembered on this device.
+- On phones the menu opens from the Menu button, with search at the top.
+
 **Open it:** https://designadmin-hub.github.io/positivehealth-onboarding-prototype/
 
 All data is made up. "Today" is Wednesday 2 December 2026.
@@ -119,4 +126,4 @@ Vue 3 and the fonts load from a CDN, so you need an internet connection.
 - `js/facilities.js`, `js/modules.js`, `js/plan.js`, `js/kyc.js`: steps 2 to 5, each with its markup, logic and scenarios.
 - `js/review.js`: step 6, Final review. Each step describes itself to it with `recap`.
 - `js/controls.js`: the prototype controls panel.
-- `js/app.js`: the shell (sidebar, header, modal, toasts).
+- `js/app.js`: the shell (sidebar and its menus, header, modal, toasts).

@@ -2,14 +2,23 @@
 (function () {
   const reduceDefault = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* The side menu stays the way it was left */
+  let navMin = false;
+  try { navMin = localStorage.getItem('ph-nav') === 'min'; } catch (e) { /* storage is off */ }
+
   PH.store = Vue.reactive({
     route: { name: null, id: null, step: null, s: null },
     proto: { open: false, slow: false, reduce: reduceDefault },
-    ui: { menu: false, nav: false, toasts: [], modal: null },
+    ui: { menu: false, nav: false, navMin, toasts: [], modal: null },
     list: { ready: false, scenario: 'default', role: 'admin', createFails: false, gone: [], providers: [], status: 'loading', tab: 'all', q: '', lead: 'Anyone', sort: 'golive', filterOpen: false, exiting: null, retrying: false },
     /* The open onboarding step. state is that step's answers; kept holds the other steps' while you move between them. run goes up each time a scenario starts. */
     org: { step: 'organisation', scenario: 'progress', provider: null, state: {}, kept: {}, run: 0, save: 'saved', saveBy: '', savedAt: '09:12', saveMode: 'auto', checkResult: 'ok', docCheck: 'pass', flash: null, ready: false }
   });
+
+  PH.setNavMin = (v) => {
+    PH.store.ui.navMin = v;
+    try { localStorage.setItem('ph-nav', v ? 'min' : 'full'); } catch (e) { /* storage is off */ }
+  };
 
   /* Timers belong to the scenario that started them, so switching scenario cancels them. */
   let gen = 0;
@@ -184,6 +193,7 @@
     const S = PH.store;
     Object.assign(S.list, { ready: false, role: 'admin', createFails: false, gone: [], sort: 'golive' });
     Object.assign(S.proto, { slow: false });
+    PH.setNavMin(false);
     S.route = { name: null, id: null, step: null, s: null };
     S.ui.modal = null;
     if (location.hash === '#/onboarding') onRoute(); else location.hash = '#/onboarding';
