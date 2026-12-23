@@ -4,8 +4,8 @@
   const { computed } = Vue;
   const F = PH.CFG, D = F.D, cfg = F.cfg, book = F.book, C = PH.CAT.C, can = PH.catCan, focusOn = PH.catFocus, clone = PH.clone;
   const { GROUPS, SECTIONS, SETTINGS, PROFILES, DISC, USE, setOf, profOf, eff, show, facName, diffs, facs, saved, unsaved, changes, checks, nextVer, go } = F;
-  const { SrcTag: Src, EditTag, CfgSetup, CoreList, CfgEntry, CfgSteps, StepForm, CfgFields, FullForm, NewForm, SettingSearch } = PH.CFG_PARTS;
-  const uniq = (l) => l.filter((x, i) => l.indexOf(x) === i), isRo = () => !can.edit() || cfg.lost || cfg.approval === 'wait';
+  const { SrcTag: Src, EditTag, CfgSetup, CoreList, CfgEntry, CfgSteps, StepForm, CfgFields, FullForm, NewForm, SettingSearch, CfgSignoff, CfgForms, CfgNotes, NoteView, CfgOwnership } = PH.CFG_PARTS;
+  const uniq = (l) => l.filter((x, i) => l.indexOf(x) === i), isRo = () => !can.edit() || cfg.lost || F.approval.value === 'wait';
   const TICK = '<svg class="ic ok-c" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>';
   const WARN = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17h.01" /></svg>';
 
@@ -123,26 +123,26 @@
 <section class="blk" aria-labelledby="rv-c"><div class="blk-h"><h3 id="rv-c">{{ b.pub ? 'Changes' : 'What this publishes' }}</h3><span class="fb-n">{{ rows.length }}</span><button v-if="rows.length > 8" type="button" class="lnk end" @click="all = !all">{{ all ? 'Show fewer' : 'Show all' }}</button></div><diff-table :rows="shown" :a="b.pub ? 'Published v' + b.pub.ver : 'Published'" b="Proposed" src></diff-table></section>
 <section class="blk" aria-labelledby="rv-k"><div class="blk-h"><h3 id="rv-k">Checks</h3></div>
 <div v-for="g in found" :key="g.h" class="fnd" :class="g.c"><h4><icon v-if="g.c === 'info'" n="info"></icon><template v-else>${WARN}</template>{{ g.h }}<span class="fb-n">{{ g.items.length }}</span></h4><ul><li v-for="x in g.items" :key="x.t"><span><b>{{ x.t }}</b><span class="sub-t">{{ x.how }}<span v-if="x.smp" class="smp">Sample figures</span></span></span><button v-if="x.act && !ro" type="button" class="lnk" :aria-label="x.act.l + ': ' + x.t" @click="x.act.go">{{ x.act.l }}</button></li></ul>
-<label v-if="g.c === 'warn' && !blocked && (!ro || cfg.approval === 'wait')" class="ck"><input type="checkbox" id="rv-seen" v-model="cfg.seen" :disabled="ro" />I have reviewed {{ g.items.length === 1 ? 'this warning' : 'these warnings' }}</label></div></section>
+<label v-if="g.c === 'warn' && !blocked && (!ro || ap === 'wait')" class="ck"><input type="checkbox" id="rv-seen" v-model="cfg.seen" :disabled="ro" />I have reviewed {{ g.items.length === 1 ? 'this warning' : 'these warnings' }}</label></div></section>
 <section class="blk" aria-labelledby="rv-i"><div class="blk-h"><h3 id="rv-i">Impact</h3><span v-if="smp" class="smp">Sample figures</span></div><dl class="imp"><div v-for="x in impact" :key="x[0]"><dt>{{ x[0] }}</dt><dd :class="{none: x[1] === 'None'}">{{ x[1] }}</dd></div></dl></section>
 <section v-if="!blocked" class="blk pub" aria-labelledby="rv-p"><div class="blk-h"><h3 id="rv-p">Publication</h3></div><div class="gr">
 <div><label class="lb" for="rv-d">Effective date</label><date-field id="rv-d" label="Effective date" v-model="cfg.effective" :bad="badDate" :disabled="ro"></date-field><div v-if="badDate" class="ferr" data-fx>Choose today or a later date.</div></div>
-<div><span class="lb">Approval</span><div class="calc" :class="{ok: cfg.approval === 'ok'}"><span role="status">{{ {none: 'Not needed', ask: 'Needed before publishing', wait: 'Waiting for approval', ok: 'Approved', back: 'Sent back. Change the draft first.'}[cfg.approval] }}</span></div></div>
+<div><span class="lb">Approval</span><div class="calc" :class="{ok: ap === 'ok'}"><span role="status">{{ {none: 'Not needed', ask: 'Needed before publishing', wait: 'Waiting for approval', ok: 'Approved', back: 'Sent back. Change the draft first.'}[ap] }}</span></div><p v-for="x in needs" :key="x.k" class="hn">{{ x.name }}{{ x.who ? ', ' + x.role : '' }}, for {{ x.k }} changes</p></div>
 <div class="s3 nt"><label class="lb" for="rv-n">Publication notes</label><textarea class="f" id="rv-n" rows="2" maxlength="300" :class="{bad: noteBad}" :aria-invalid="noteBad ? 'true' : null" :disabled="ro" v-model="cfg.note"></textarea><div v-if="noteBad" class="ferr" data-fx>Say what is changing.</div></div>
 </div></section></template>`,
     setup() {
       const all = Vue.ref(false), rows = computed(changes), k = computed(checks), b = computed(() => book(cfg.prov)), list = (l) => uniq(l).join(', ') || 'None';
       const off = computed(() => rows.value.filter((d) => b.value.pub && d.from === true && d.to === false && USE[d.id])), sum = (i) => (off.value.length ? String(off.value.reduce((a, d) => a + USE[d.id][i], 0)) : 'None');
       return {
-        cfg, b, go, all, rows, fmtDay: PH.fmtDay, blocked: computed(() => k.value.block.length > 0), ro: computed(isRo),
+        cfg, b, go, all, rows, ap: F.approval, needs: F.needs, fmtDay: PH.fmtDay, blocked: computed(() => k.value.block.length > 0), ro: computed(isRo),
         badDate: computed(() => !cfg.effective || cfg.effective < PH.TODAY), noteBad: computed(() => cfg.noteBad && !cfg.note.trim()), smp: computed(() => off.value.length > 0),
         shown: computed(() => (all.value ? rows.value : rows.value.slice(0, 8))),
         found: computed(() => [{ c: 'block', h: 'Must be fixed', items: k.value.block }, { c: 'warn', h: 'Needs your review', items: k.value.warn }, { c: 'info', h: 'Good to know', items: k.value.info }].filter((g) => g.items.length)),
         impact: computed(() => {
-          const r = rows.value, FLOW = ['setup', 'workflows', 'steps'], caps = r.filter((d) => setOf(d.id) && d.sec !== 'fields' && FLOW.indexOf(d.sec) < 0), flows = r.filter((d) => FLOW.indexOf(d.sec) > -1), few = (l) => { const n = uniq(l.map((d) => d.id)).length; return n > 4 ? n + ' settings' : list(l.map((d) => d.l)); }, discs = off.value.filter((d) => DISC.indexOf(d.id) > -1).map((d) => d.l);
+          const r = rows.value, FLOW = ['setup', 'workflows', 'steps'], PAPER = ['signoff', 'forms'], caps = r.filter((d) => setOf(d.id) && ['fields'].concat(FLOW, PAPER).indexOf(d.sec) < 0), flows = r.filter((d) => FLOW.indexOf(d.sec) > -1), few = (l) => { const n = uniq(l.map((d) => d.id)).length; return n > 4 ? n + ' settings' : list(l.map((d) => d.l)); }, discs = off.value.filter((d) => DISC.indexOf(d.id) > -1).map((d) => d.l);
           return [
             ['Provider', PH.provOf(cfg.prov).name], ['Facilities', r.some((d) => d.at === 'all') ? 'All facilities' : list(r.map((d) => facName(d.at, facs())))],
-            ['Modified capabilities', few(caps)], ['Modified workflow', few(flows)],
+            ['Modified capabilities', few(caps)], ['Modified workflow', few(flows)], ['Forms and approvals', few(r.filter((d) => PAPER.indexOf(d.sec) > -1))],
             ['Modified pages', r.some((d) => d.sec === 'fields') ? 'Registration' : 'None'], ['Affected services', list(caps.map((d) => setOf(d.id).where).filter(Boolean))], ['Missing dependencies', list(PH.depsFor(cfg.prov).filter((x) => !x.ok).map((x) => x.d.name))],
             ['Active treatment episodes', sum(0)], ['Future appointments', sum(1)],
             ['Billing', r.some((d) => d.sec === 'billing' || ['f_pack', 'f_ins', 'q5'].indexOf(d.id) > -1) ? 'New charges only. Issued invoices don’t change.' : 'None'], ['Permissions', discs.length ? 'Staff can’t start new ' + list(discs) + ' work' : 'None']
@@ -197,7 +197,7 @@
   /* ---------- The workspace around the pages ---------- */
   PH.ConfigScreen = {
     name: 'ConfigScreen',
-    components: { Icon: PH.Icon, SideNav: PH.SideNav, Crumbs: PH.Crumbs, SideDrawer: PH.SideDrawer, DepTable: PH.DepTable, SettingsTable, CfgOverview, CfgSetup, CoreList, CfgEntry, CfgSteps, StepForm, CfgFields, FullForm, NewForm, SettingSearch, CfgReview, CfgHistory, CfgPreview, DiffTable, AskDialog },
+    components: { Icon: PH.Icon, SideNav: PH.SideNav, Crumbs: PH.Crumbs, SideDrawer: PH.SideDrawer, DepTable: PH.DepTable, SettingsTable, CfgOverview, CfgSetup, CoreList, CfgEntry, CfgSteps, StepForm, CfgFields, FullForm, NewForm, SettingSearch, CfgSignoff, CfgForms, CfgNotes, NoteView, CfgOwnership, CfgReview, CfgHistory, CfgPreview, DiffTable, AskDialog },
     template: `
 <main class="page cat ws" style="padding:20px 28px 28px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box;width:100%;max-width:1440px">
 <div class="ph"><div style="min-width:0"><h1 class="h1">Configure Rehabilitation</h1><crumbs :items="[['Products'], ['Module catalogue', '#/modules'], ['Rehabilitation', '#/modules/rehabilitation'], ['Configure']]"></crumbs></div><nav class="ph-l" aria-label="Related pages"><a class="lnk" href="#/modules/rehabilitation/how">How configuration works</a><a class="lnk" :href="'#/onboarding/' + cfg.prov + '/modules'">Back to onboarding</a></nav></div>
@@ -223,15 +223,20 @@
 <div v-if="cfg.conflict && !ro" class="note warn" role="status" data-fx><icon n="alert"></icon><span><b>{{ cfg.conflict.by }} saved a different draft at {{ cfg.conflict.at }}.</b> Compare the two before you save.</span><button type="button" class="lnk" id="b-conf" @click="cfg.drawer = {k: 'conflict'}">Compare drafts</button></div>
 <section class="card split-c" aria-label="Configuration"><div class="split">
 <side-nav label="Configuration pages" :groups="nav" :at="cfg.sec" :back="{l: 'Module overview', href: '#/modules/rehabilitation'}" @go="go"><setting-search></setting-search></side-nav>
-<div class="split-m pad" :key="cfg.sec">
-<div v-if="!cfg.done" class="sec-top"><h2 id="sec-h" tabindex="-1">{{ secName }}</h2>
-<template v-if="cfg.sec !== 'history' && cfg.sec !== 'review'"><ol class="lvl" aria-label="Where values come from"><li>Platform template</li><li :class="{on: cfg.fac === 'all'}" :aria-current="cfg.fac === 'all' ? 'true' : null">Organisation defaults</li><li :class="{on: cfg.fac !== 'all'}" :aria-current="cfg.fac !== 'all' ? 'true' : null">Facility overrides</li></ol>
+<div class="split-m pad" :key="cfg.sec + (note ? note.id : '')">
+<div v-if="!cfg.done" class="sec-top"><a v-if="note" class="lnk sec-b" :href="cfgHash(cfg.prov, 'notes')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>All note templates</a><h2 id="sec-h" tabindex="-1">{{ secName }}</h2>
+<p v-if="about" class="scope full">{{ about }}</p>
+<template v-else-if="cfg.sec !== 'history' && cfg.sec !== 'review'"><ol class="lvl" aria-label="Where values come from"><li>Platform template</li><li :class="{on: cfg.fac === 'all'}" :aria-current="cfg.fac === 'all' ? 'true' : null">Organisation defaults</li><li :class="{on: cfg.fac !== 'all'}" :aria-current="cfg.fac !== 'all' ? 'true' : null">Facility overrides</li></ol>
 <p class="scope" role="status">{{ cfg.fac === 'all' ? 'Changes set the defaults for every ' + prov.name + ' facility.' + ownText : 'Changes apply to ' + facLabel + ' only.' }}</p><button type="button" class="lnk vs" id="b-vs" @click="cfg.drawer = {k: 'vs'}">Compare with template</button></template></div>
 <cfg-overview v-if="cfg.sec === 'overview'" :ro="ro"></cfg-overview>
 <cfg-setup v-else-if="cfg.sec === 'setup'" :ro="ro"></cfg-setup>
 <cfg-entry v-else-if="cfg.sec === 'workflows'" :ro="ro"></cfg-entry>
 <cfg-steps v-else-if="cfg.sec === 'steps'" :ro="ro"></cfg-steps>
 <cfg-fields v-else-if="cfg.sec === 'fields'" :ro="ro"></cfg-fields>
+<cfg-signoff v-else-if="cfg.sec === 'signoff'" :ro="ro"></cfg-signoff>
+<cfg-notes v-else-if="cfg.sec === 'notes'"></cfg-notes>
+<cfg-forms v-else-if="cfg.sec === 'forms'" :ro="ro"></cfg-forms>
+<cfg-ownership v-else-if="cfg.sec === 'ownership'"></cfg-ownership>
 <cfg-review v-else-if="cfg.sec === 'review'"></cfg-review>
 <cfg-history v-else-if="cfg.sec === 'history'"></cfg-history>
 <template v-else><settings-table :sec="cfg.sec" :ro="ro"></settings-table><core-list v-if="cfg.sec === 'features'"></core-list></template>
@@ -240,7 +245,7 @@
 <div v-if="bar" class="card sbar">
 <div v-if="cfg.saveErr" class="sv bad" role="alert" data-fx><icon n="alert"></icon><span>The draft couldn’t be saved. Your changes are still on this page.</span><button type="button" :disabled="cfg.saving" @click="save()">{{ cfg.saving ? 'Trying again…' : 'Try again' }}</button></div>
 <div class="sbar-l"><span class="save" aria-live="polite"><span v-if="unsavedN" class="dot" style="background:#C27803"></span><b style="color:#1B1F3B">{{ unsavedN ? unsavedN + (unsavedN === 1 ? ' unsaved change' : ' unsaved changes') : b.draft ? 'Draft saved at ' + b.draft.at : 'No unsaved changes' }}</b></span><span class="safe">Draft changes do not affect the live hospital environment until published.</span></div>
-<div class="sbar-a"><template v-if="cfg.sec === 'review'"><span v-if="why" class="why" role="status">{{ why }}</span><button v-if="b.draft && !unsavedN && cfg.approval !== 'wait'" type="button" class="b2" @click="cfg.dialog = {k: 'drop'}">Discard draft</button><button type="button" class="b2" @click="go('preview')">Preview</button><button v-if="unsavedN" type="button" class="b1" :disabled="cfg.saving" @click="save()"><span v-if="cfg.saving" class="spin"></span>{{ cfg.saving ? 'Saving…' : 'Save draft' }}</button><button v-else-if="cfg.approval === 'ask' || cfg.approval === 'back'" type="button" class="b1" :disabled="!!stop" @click="send">Send for approval</button><button v-else-if="cfg.approval === 'wait'" type="button" class="b1" @click="cfg.approval = 'ask'">Withdraw request</button><button v-else type="button" class="b1" id="b-pub" :disabled="!!stop" @click="askPublish">{{ pubL }}</button></template>
+<div class="sbar-a"><template v-if="cfg.sec === 'review'"><span v-if="why" class="why" role="status">{{ why }}</span><button v-if="b.draft && !unsavedN && ap !== 'wait'" type="button" class="b2" @click="cfg.dialog = {k: 'drop'}">Discard draft</button><button type="button" class="b2" @click="go('preview')">Preview</button><button v-if="unsavedN" type="button" class="b1" :disabled="cfg.saving" @click="save()"><span v-if="cfg.saving" class="spin"></span>{{ cfg.saving ? 'Saving…' : 'Save draft' }}</button><button v-else-if="ap === 'ask' || ap === 'back'" type="button" class="b1" id="b-send" :disabled="!!stop" @click="send">Send for approval</button><button v-else-if="ap === 'wait'" type="button" class="b1" @click="cfg.approval = 'none'">Withdraw request</button><button v-else type="button" class="b1" id="b-pub" :disabled="!!stop" @click="askPublish">{{ pubL }}</button></template>
 <template v-else><button type="button" class="b2" :disabled="!unsavedN || cfg.saving" @click="discard">Discard changes</button><button type="button" class="b2" :disabled="!unsavedN || cfg.saving" @click="save()"><span v-if="cfg.saving" class="spin spin-d"></span>{{ cfg.saving ? 'Saving…' : 'Save draft' }}</button><button type="button" class="b1" :disabled="!changedN || cfg.saving" @click="review">Review changes</button></template></div>
 </div>
 </template>
@@ -259,11 +264,11 @@
 <template v-else><button type="button" class="lnk" @click="close">Cancel</button><span class="pd-acts"><button type="submit" class="b1" :disabled="!small && !cmp.length">{{ /^new/.test(cfg.drawer.k) ? 'Add to draft' : 'Apply to draft' }}</button></span></template></template>
 </side-drawer></transition>
 
-<transition name="modal"><ask-dialog v-if="cfg.dialog" :big="cfg.dialog.k === 'form'" :title="ask.t" :close="shut" :busy="!!cfg.dialog.busy || cfg.saving">
-<p v-for="t in ask.p" :key="t">{{ t }}</p><full-form v-if="cfg.dialog.k === 'form'"></full-form>
-<dl v-if="cfg.dialog.k === 'publish'" class="kv bx"><div><dt>Provider</dt><dd>{{ prov.name }}</dd></div><div><dt>Facilities</dt><dd>{{ scopeText }}</dd></div><div><dt>Changes</dt><dd>{{ changedN }}</dd></div><div><dt>Effective</dt><dd>{{ fmtDay(cfg.effective) }}</dd></div><div v-if="nWarn"><dt>Warnings</dt><dd>{{ nWarn }} reviewed</dd></div></dl>
+<transition name="modal"><ask-dialog v-if="cfg.dialog" :big="/^(form|note)$/.test(cfg.dialog.k)" :title="ask.t" :close="shut" :busy="!!cfg.dialog.busy || cfg.saving">
+<p v-for="t in ask.p" :key="t">{{ t }}</p><full-form v-if="cfg.dialog.k === 'form'"></full-form><note-view v-else-if="cfg.dialog.k === 'note'" big></note-view>
+<dl v-if="cfg.dialog.k === 'publish'" class="kv bx"><div><dt>Provider</dt><dd>{{ prov.name }}</dd></div><div><dt>Facilities</dt><dd>{{ scopeText }}</dd></div><div><dt>Changes</dt><dd>{{ changedN }}</dd></div><div><dt>Effective</dt><dd>{{ fmtDay(cfg.effective) }}</dd></div><div v-if="approvers"><dt>Approved by</dt><dd>{{ approvers }}</dd></div><div v-if="nWarn"><dt>Warnings</dt><dd>{{ nWarn }} reviewed</dd></div></dl>
 <div v-if="cfg.dialog.err" class="m-err" role="alert" data-fx><icon n="xC"></icon><span>{{ cfg.dialog.err }}</span></div>
-<template #foot><button type="button" class="b2" :disabled="!!cfg.dialog.busy" @click="shut">{{ cfg.dialog.k === 'form' ? 'Close' : 'Cancel' }}</button>
+<template #foot><button type="button" class="b2" :disabled="!!cfg.dialog.busy" @click="shut">{{ /^(form|note)$/.test(cfg.dialog.k) ? 'Close' : 'Cancel' }}</button>
 <button v-if="cfg.dialog.k === 'leave'" type="button" class="b2" :disabled="cfg.saving" @click="leave(false)">Discard changes and continue</button>
 <button v-if="cfg.dialog.k === 'leave'" type="button" class="b1" :disabled="cfg.saving" @click="leave(true)"><span v-if="cfg.saving" class="spin"></span>Save draft and continue</button>
 <button v-else-if="cfg.dialog.k === 'publish'" type="button" class="b1" :disabled="cfg.dialog.busy" @click="publish"><span v-if="cfg.dialog.busy" class="spin"></span>{{ cfg.dialog.busy ? 'Publishing…' : cfg.dialog.err ? 'Try again' : pubL }}</button>
@@ -283,8 +288,9 @@
         if (d.k === 'conflict') return cfg.conflict ? diffs(cfg.conflict.data, cfg.work, fs.value) : [];
         return diffs(cfg.work, F.proposed(d), fs.value);
       });
-      const asking = computed(() => cfg.approval === 'ask' || cfg.approval === 'back');
-      const stop = computed(() => (k.value.block.length ? k.value.block.length + ' to fix first' : cfg.approval === 'back' ? 'Change the draft first' : !cfg.effective || cfg.effective < PH.TODAY ? 'Check the effective date' : !asking.value && !can.publish() ? 'You don’t have permission to publish' : ''));
+      const ap = F.approval, asking = computed(() => ap.value === 'ask' || ap.value === 'back');
+      const stop = computed(() => (k.value.block.length ? k.value.block.length + ' to fix first' : ap.value === 'back' ? 'Change the draft first' : !cfg.effective || cfg.effective < PH.TODAY ? 'Check the effective date' : !asking.value && !can.publish() ? 'You don’t have permission to publish' : ''));
+      const note = computed(() => (cfg.sec === 'notes' && D.NOTES.find((x) => x.id === cfg.nt.open)) || null);
       const close = () => { const d = cfg.drawer || {}; cfg.drawer = null; focusOn({ template: '#b-tpl', conflict: '#b-conf', compare: '#h-' + d.b, profile: '#b-prof', vs: '#b-vs', step: '#set-' + d.id, newstep: '#b-step', newfield: '#b-field' }[d.k] || '#sec-h'); };
       const mayGo = () => {
         if (k.value.warn.length && !cfg.seen) { PH.toast('Review the warnings first.', 'warn'); focusOn('#rv-seen'); return false; }
@@ -296,7 +302,9 @@
         ok: computed(() => cfg.status === 'ready' && PH.hasRehab(cfg.prov) && !cfg.denied),
         given: computed(() => PH.PROVIDERS.filter((p) => PH.hasRehab(p.id))), others: computed(() => PH.PROVIDERS.filter((p) => !PH.hasRehab(p.id))),
         unsavedN: computed(() => un.value.length), changedN: computed(() => ch.value.length), nWarn: computed(() => k.value.warn.length),
-        secName: computed(() => SECTIONS.find((s) => s.id === cfg.sec).l), facLabel: computed(() => facName(cfg.fac, fs.value)),
+        secName: computed(() => (note.value ? note.value.l + ' v' + note.value.v : SECTIONS.find((s) => s.id === cfg.sec).l)), note, ap, cfgHash: PH.cfgHash, approvers: computed(F.approverNames),
+        /* The two pages that aren't part of the provider's draft say so */
+        about: computed(() => (cfg.sec === 'ownership' ? 'Who can change each setting, and who approves the change. This page is for reference.' : cfg.sec !== 'notes' ? '' : !note.value ? 'Platform templates for every hospital with Rehabilitation. They are saved and approved on their own, not with this draft.' : note.value.id === D.NOTES[0].id && cfg.nt.st === 'draft' ? 'Changes are saved to this version only, as you make them.' : 'A platform template for every hospital with Rehabilitation.')), facLabel: computed(() => facName(cfg.fac, fs.value)),
         ownText: computed(() => { const l = fs.value.filter((f) => cfg.work.fac[f.id]).map((f) => f.name); return l.length ? ' ' + l.join(' and ') + (l.length > 1 ? ' keep their own values.' : ' keeps its own values.') : ''; }),
         scopeText: computed(() => (ch.value.some((d) => d.at === 'all') ? 'All facilities' : uniq(ch.value.map((d) => facName(d.at, fs.value))).join(', '))),
         pubL: computed(() => (cfg.effective > PH.TODAY ? 'Schedule v' : 'Publish v') + nextVer()),
@@ -304,8 +312,8 @@
           const l = b.value.pub ? ch.value : [], n = (id) => l.filter((d) => d.sec === id).length || null;
           return GROUPS.map((g) => ({ h: g.h, items: g.items.map((s) => ({ id: s[0], l: s[1], n: n(s[0]), nl: 'changed', hot: true })) }));
         }),
-        bar: computed(() => !cfg.done && (cfg.sec === 'review' ? ch.value.length > 0 && can.edit() && !cfg.lost : cfg.sec !== 'history' && !ro.value)),
-        why: computed(() => stop.value || (cfg.approval !== 'wait' && k.value.warn.length && !cfg.seen ? word(k.value.warn.length, 'warning') + ' to review' : '')),
+        bar: computed(() => !cfg.done && (cfg.sec === 'review' ? ch.value.length > 0 && can.edit() && !cfg.lost : ['history', 'notes', 'ownership'].indexOf(cfg.sec) < 0 && !ro.value)),
+        why: computed(() => stop.value || (ap.value !== 'wait' && k.value.warn.length && !cfg.seen ? word(k.value.warn.length, 'warning') + ' to review' : '')),
         /* Moving to another provider or facility waits for an answer when there are unsaved edits */
         setProv: (e) => { const to = e.target.value; e.target.value = cfg.prov; PH.go(PH.cfgHash(to)); },
         setFac: (e) => { const to = e.target.value, next = () => { cfg.fac = to; }; if (!un.value.length) { next(); return; } e.target.value = cfg.fac; cfg.dialog = { k: 'leave', to: facName(to, fs.value), go: next }; },
@@ -317,11 +325,12 @@
         profL: computed(() => (cfg.work.profile ? profOf(cfg.work.profile).l : '')),
         submit: () => { const d = cfg.drawer; if (small.value) { if (ro.value) close(); else if (d.k === 'step') F.applyStep(); else F.saveNew(); } else if (d.k === 'conflict') { cfg.conflict = null; cfg.drawer = null; F.save(); focusOn('#sec-h'); } else if (d.k === 'profile' || d.k === 'template') F.applyDrawer(); else close(); },
         useTheirs: () => { const c = cfg.conflict; Object.assign(cfg, { drawer: null, conflict: null, work: clone(c.data) }); b.value.draft = { data: clone(c.data), at: c.at, by: c.by, from: b.value.pub.ver }; PH.toast(c.by + '’s draft is loaded.', 'success'); focusOn('#sec-h'); },
-        shut: () => { const k = cfg.dialog.k; cfg.dialog = null; if (k === 'form') focusOn('#b-full'); },
+        shut: () => { const k = cfg.dialog.k; cfg.dialog = null; if (k === 'form' || k === 'note') focusOn('#b-full'); },
         ask: computed(() => {
           const d = cfg.dialog;
           if (!d) return { t: '', p: [] };
           if (d.k === 'form') return { t: (cfg.form === 'pub' && b.value.pub ? 'Published v' + b.value.pub.ver : 'Draft') + ' preview', p: [] };
+          if (d.k === 'note') return { t: { desktop: 'On a desktop', tablet: 'On a tablet', signed: 'Signed output' }[cfg.nt.view], p: [] };
           if (d.k === 'leave') { const n = un.value.length; return { t: 'You have unsaved changes', p: [word(n, 'change') + ' for ' + prov.value.name + ', ' + facName(cfg.fac, fs.value) + ', ' + (n === 1 ? 'isn’t' : 'aren’t') + ' saved. Choose what to do before ' + (d.to ? 'switching to ' + d.to : 'leaving') + '.'] }; }
           if (d.k === 'publish') return { t: (cfg.effective > PH.TODAY ? 'Schedule' : 'Publish') + ' configuration v' + nextVer() + '?', p: ['New work only. Started episodes keep their version.'] };
           if (d.k === 'drop') return { t: 'Discard this draft?', p: ['The draft goes back to ' + (b.value.pub ? 'v' + b.value.pub.ver : 'the start') + '. The live environment doesn’t change.'] };
@@ -329,7 +338,7 @@
         }),
         leave: (keep) => { const d = cfg.dialog, next = () => { cfg.dialog = null; d.go(); }; d.err = ''; if (keep) F.save(next); else { cfg.work = clone(saved()); cfg.saveErr = false; next(); } },
         askPublish: () => { if (mayGo()) cfg.dialog = { k: 'publish', busy: false, err: '' }; },
-        send: () => { if (mayGo()) { cfg.approval = 'wait'; PH.toast('Sent for approval.', 'success'); } },
+        send: () => { if (mayGo()) F.sendForApproval(); },
         drop: () => { const x = b.value, was = x.draft; x.draft = null; cfg.work = clone(saved()); cfg.dialog = null; PH.toast('Draft discarded.', 'info', { label: 'Undo', run: () => { x.draft = was; cfg.work = clone(was.data); } }); },
         restore: () => { const v = cfg.dialog.ver, h = b.value.hist.find((x) => x.ver === v); b.value.draft = { data: clone(h.data), at: F.now(), by: 'You', from: v }; cfg.work = clone(h.data); cfg.dialog = null; go('review'); PH.toast('v' + v + ' restored as a draft.', 'success'); }
       };

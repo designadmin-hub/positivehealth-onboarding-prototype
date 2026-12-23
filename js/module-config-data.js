@@ -57,7 +57,8 @@
     ask('q3', 'Who checks in and hands over', 'Who checks the patient in and hands them over?', DESKS),
     ask('q4', 'Worklist', 'Which worklist receives the patient?', ['Assigned therapist, My day', 'Shared rehab queue']),
     ask('q5', 'Who collects package payment', 'Who collects package payment?', [DESK, 'Billing desk', 'Central billing'], 'Billing desk'),
-    ask('q6', 'Care plan approval', 'Does a physician approve the care plan before sessions start?', ['Yes, approval first', 'No, therapist plan is enough']),
+    /* Not a choice: a physician always approves, so this one only says so */
+    { id: 'q6', q: 'Does a physician approve the care plan before sessions start?', fixed: 'Yes, always' },
     ask('q7', 'Inpatients', 'Are inpatients seen at the bedside?', ['Yes, same team', 'Yes, separate IPD team', 'No, OPD only']),
     ask('q8', 'Missed session follow-up', 'Who follows up missed sessions?', ['Front desk', COORD, 'Assigned therapist'])
   ];
@@ -66,7 +67,7 @@
   const JOURNEY = [['Find or verify patient', 'q2'], ['Register new patient', 'q2'], ['Patient arrives', 'q2'], ['Book rehab visit', 'q2'], ['Check in', 'q3'], ['Hand over to therapist queue', 'q3']];
   const ALSO = [
     ['Package payment', (v) => v('q5')],
-    ['Care plan', (v) => (/^Yes/.test(v('q6')) ? 'Physician approves before sessions' : 'Therapist plan is enough')],
+    ['Care plan', () => 'Physician approves before sessions'],
     ['Inpatients', (v) => ({ 'Yes, same team': 'Bedside, same team', 'Yes, separate IPD team': 'Bedside, separate IPD team' }[v('q7')] || 'OPD only')],
     ['Missed sessions', (v) => v('q8') + ' calls within 2 h']
   ];
@@ -129,6 +130,6 @@
   PH.CFG_DATA = {
     DESK, CENTRAL, COORD, SERVICES, CAPS, PLANNED, CORE, QUESTIONS, STARTS, JOURNEY, ALSO, FIRST, ENTRY, JOURNEYS, FLOWS, STEPS, ROLES, EFFECTS, NEEDS, DONE, PAGES, PAGE_COUNT: 42, FIELDS, OWNED,
     /* Added steps and fields are kept as text, one a line, so two drafts compare like any other value */
-    SETTINGS: [].concat(QUESTIONS, FEATURES, CAPS, [pick('first', 'How new patients start', FIRST, FIRST[0], { sec: 'workflows' })], STEP_SETS, [{ id: 'newsteps', l: 'Added steps', k: 'list', tpl: '', sec: 'steps' }], FIELD_SETS, [{ id: 'newfields', l: 'Added fields on Registration', k: 'list', tpl: '', sec: 'fields' }], REST)
+    SETTINGS: [].concat(QUESTIONS.filter((q) => !q.fixed), FEATURES, CAPS, [pick('first', 'How new patients start', FIRST, FIRST[0], { sec: 'workflows' })], STEP_SETS, [{ id: 'newsteps', l: 'Added steps', k: 'list', tpl: '', sec: 'steps' }], FIELD_SETS, [{ id: 'newfields', l: 'Added fields on Registration', k: 'list', tpl: '', sec: 'fields' }], REST)
   };
 })();

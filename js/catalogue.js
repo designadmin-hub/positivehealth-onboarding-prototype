@@ -71,6 +71,10 @@
   PH.SideNav = {
     props: { groups: Array, at: String, label: String, back: Object },
     emits: ['go'],
+    mounted() { this.see(); },
+    watch: { at() { this.$nextTick(this.see); } },
+    /* A long menu scrolls on its own, so the page that is open is brought into sight */
+    methods: { see() { const l = this.$el.querySelector('.sn-l'), b = l.querySelector('.on'); if (b && (b.offsetTop < l.scrollTop || b.offsetTop + b.offsetHeight > l.scrollTop + l.clientHeight * .8)) l.scrollTop = b.offsetTop - l.clientHeight / 2; } },
     template: `<div class="sn"><a v-if="back" class="sn-back" :href="back.href"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>{{ back.l }}</a><slot></slot>
 <nav class="sn-l" :aria-label="label"><div v-for="g in groups" :key="g.h || 'all'" role="group" :aria-label="g.h || null"><div v-if="g.h" class="sn-h" aria-hidden="true">{{ g.h }}</div>
 <button v-for="x in g.items" :key="x.id" type="button" class="sn-i" :class="{on: x.id === at}" :aria-current="x.id === at ? 'true' : null" @click="$emit('go', x.id)"><span>{{ x.l }}</span><span v-if="x.n != null && x.n !== ''" class="sn-n" :class="{hot: x.hot}">{{ x.n }}<span v-if="x.nl" class="sr"> {{ x.nl }}</span></span></button></div></nav>
@@ -321,7 +325,7 @@
     template: `<section class="pp-sec">
 <label class="pp-f">Signed in as<select class="sel" v-model="C.role"><option value="admin">Super admin</option><option value="editor">Admin who can’t publish</option><option value="viewer">Read-only viewer</option></select></label>
 <template v-if="cfg">
-<label v-if="C.cfg.sec === 'review'" class="pp-f">Approval<select class="sel" v-model="C.cfg.approval"><option value="none">Not needed</option><option value="ask">Needed</option><option value="wait">Waiting</option><option value="ok">Approved</option><option value="back">Sent back</option></select></label>
+<label v-if="C.cfg.sec === 'review'" class="pp-f">Approval<select class="sel" v-model="C.cfg.approval"><option value="none">Not asked yet</option><option value="wait">Waiting</option><option value="ok">Approved</option><option value="back">Sent back</option></select></label>
 <div class="pp-f">Saving a draft<seg v-model="C.cfg.saveFails" label="Saving a draft" :options="[{v: false, l: 'Works'}, {v: true, l: 'Fails'}]"></seg></div>
 <div class="pp-f">Publishing<seg v-model="C.cfg.pubFails" label="Publishing" :options="[{v: false, l: 'Works'}, {v: true, l: 'Fails'}]"></seg></div>
 </template>
@@ -337,7 +341,7 @@
     get screens() { return { CatalogueScreen, ModuleScreen, ConfigScreen: PH.ConfigScreen }; },
     title: (r) => (r.step === 'list' ? 'Module catalogue' : r.step === 'configure' ? 'Configure Rehabilitation' : 'Rehabilitation'),
     parse(p) {
-      if (p[1] === 'rehabilitation' && p[2] === 'configure' && PH.provOf(p[3])) return { id: p[1], step: 'configure', prov: p[3], sec: PH.CFG.SECTIONS.some((x) => x.id === p[4]) ? p[4] : 'overview' };
+      if (p[1] === 'rehabilitation' && p[2] === 'configure' && PH.provOf(p[3])) return { id: p[1], step: 'configure', prov: p[3], sec: PH.CFG.SECTIONS.some((x) => x.id === p[4]) ? p[4] : 'overview', sub: p[4] === 'notes' && PH.CFG.D.NOTES.some((x) => x.id === p[5]) ? p[5] : '' };
       if (p[1] === 'rehabilitation') return { id: p[1], step: 'module', page: PAGE_IDS.indexOf(p[2]) > -1 ? p[2] : 'overview' };
       return { step: 'list' };
     },
@@ -349,7 +353,7 @@
       if (r.step === 'list') { if (!C.list.ready || ok) applyList(ok ? r.s : 'default', true); else C.list.drawer = null; }
       else if (r.step === 'module') { if (ok) applyMod(r.s); else if (changed) Object.assign(C.mod, { drawer: null, status: 'ready' }); C.mod.page = r.page; }
       else PH.CFG.enter(r, ok ? r.s : null, was);
-      if (was.sec !== r.sec || was.page !== r.page) window.scrollTo(0, 0);
+      if (was.sec !== r.sec || was.page !== r.page || (was.sub || '') !== (r.sub || '')) window.scrollTo(0, 0);
     },
     scenarios: (r) => (r.step === 'list' ? LIST_SCENARIOS : r.step === 'module' ? MOD_SCENARIOS : PH.CFG.scenarios(r.sec)),
     scenario: (r) => (r.step === 'list' ? C.list.scenario : r.step === 'module' ? C.mod.scenario : C.cfg.scenario),
@@ -364,10 +368,15 @@
       items: [
         { id: 'cat-list', label: 'Module catalogue', hash: () => '#/modules', match: (r) => r.step === 'list' && r.name === 'catalogue' },
         { id: 'cat-mod', label: 'Module overview', hash: () => '#/modules/rehabilitation', match: (r) => r.step === 'module' },
-        { id: 'cat-cfg', label: 'Module configuration', hash: () => cfgHash(KD), match: (r) => r.step === 'configure' && ['setup', 'steps', 'fields', 'preview', 'review', 'history'].indexOf(r.sec) < 0 },
+        { id: 'cat-cfg', label: 'Module configuration', hash: () => cfgHash(KD), match: (r) => r.step === 'configure' && ['setup', 'steps', 'fields', 'signoff', 'notes', 'forms', 'ownership', 'preview', 'review', 'history'].indexOf(r.sec) < 0 },
         { id: 'cat-set', label: 'Guided setup', hash: () => cfgHash(KD, 'setup'), match: (r) => r.step === 'configure' && r.sec === 'setup' },
         { id: 'cat-stp', label: 'Steps and owners', hash: () => cfgHash(KD, 'steps'), match: (r) => r.step === 'configure' && r.sec === 'steps' },
         { id: 'cat-fld', label: 'Pages and fields', hash: () => cfgHash(KD, 'fields'), match: (r) => r.step === 'configure' && r.sec === 'fields' },
+        { id: 'cat-sgn', label: 'Sign-off and approvals', hash: () => cfgHash(KD, 'signoff'), match: (r) => r.step === 'configure' && r.sec === 'signoff' },
+        { id: 'cat-nts', label: 'Note templates', hash: () => cfgHash(KD, 'notes'), match: (r) => r.step === 'configure' && r.sec === 'notes' && !r.sub },
+        { id: 'cat-nt', label: 'One note template', hash: () => cfgHash(KD, 'notes/soap-2-1'), match: (r) => r.step === 'configure' && r.sec === 'notes' && !!r.sub },
+        { id: 'cat-frm', label: 'Forms and messages', hash: () => cfgHash(KD, 'forms'), match: (r) => r.step === 'configure' && r.sec === 'forms' },
+        { id: 'cat-own', label: 'Ownership', hash: () => cfgHash(KD, 'ownership'), match: (r) => r.step === 'configure' && r.sec === 'ownership' },
         { id: 'cat-pre', label: 'Preview', hash: () => cfgHash(KD, 'preview'), match: (r) => r.step === 'configure' && r.sec === 'preview' },
         { id: 'cat-rev', label: 'Review changes', hash: () => cfgHash(KD, 'review'), match: (r) => r.step === 'configure' && r.sec === 'review' },
         { id: 'cat-his', label: 'Publish history', hash: () => cfgHash(KD, 'history'), match: (r) => r.step === 'configure' && r.sec === 'history' }

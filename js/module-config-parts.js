@@ -25,8 +25,9 @@
 <div v-if="cfg.start !== D.STARTS[0]" class="blk">${LATER('{{ cfg.start }}', 'This way of starting isn’t part of the redesign yet. Guided setup is.')}</div>
 <div v-else class="blk su">
 <ol class="qs"><li v-for="(x, i) in qs" :key="x.id" :class="{mod: x.changed}"><fieldset class="cks" :id="'set-' + x.id"><legend><span class="q-n" aria-hidden="true">{{ i + 1 }}</span><span>{{ x.q.replace('{name}', name) }}<edit-tag :t="x.tag"></edit-tag></span></legend>
-<div class="q-o"><label v-for="o in x.opts" :key="o" class="ob" :class="{no: gone(x, o)}"><input type="radio" :name="x.id" :checked="x.v === o" :disabled="ro || gone(x, o)" @change="answer(x.id, o)" /><span>{{ o }}</span></label></div>
-<trail :x="x" :ro="ro"></trail></fieldset></li></ol>
+<div v-if="x.fixed" class="q-k">${LOCK}<b>{{ x.fixed }}</b><button type="button" class="lnk" @click="go('signoff')">Choose who signs</button></div>
+<div v-else class="q-o"><label v-for="o in x.opts" :key="o" class="ob" :class="{no: gone(x, o)}"><input type="radio" :name="x.id" :checked="x.v === o" :disabled="ro || gone(x, o)" @change="answer(x.id, o)" /><span>{{ o }}</span></label></div>
+<trail v-if="!x.fixed" :x="x" :ro="ro"></trail></fieldset></li></ol>
 <aside class="jr" aria-labelledby="jr-h"><h3 id="jr-h">An OPD patient’s journey</h3>
 <ol><li v-for="s in steps" :key="s.l" :class="{hand: s.hand}"><span>{{ s.l }}</span><span class="jr-w" :key="s.w" data-fx>{{ s.w }}</span></li></ol>
 <h4>Also set by your answers</h4><dl><div v-for="x in also" :key="x[0]"><dt>{{ x[0] }}</dt><dd :key="x[1]" data-fx>{{ x[1] }}</dd></div></dl>
@@ -34,7 +35,7 @@
     setup(p) {
       const v = (id) => F.val(id);
       return {
-        D, cfg, answer: F.answer, name: computed(() => (PH.provOf(cfg.prov) || {}).name), qs: computed(() => D.QUESTIONS.map(F.rowOf)), odd: computed(() => F.checks().warn.filter((x) => x.setup)),
+        D, cfg, answer: F.answer, name: computed(() => (PH.provOf(cfg.prov) || {}).name), qs: computed(() => D.QUESTIONS.map((q) => (q.fixed ? q : F.rowOf(q)))), go: F.go, odd: computed(() => F.checks().warn.filter((x) => x.setup)),
         /* Nobody works at a desk the provider doesn't have */
         gone: (x, o) => x.id !== 'q1' && o === D.DESK && /^No/.test(v('q1')),
         steps: computed(() => D.JOURNEY.map((x) => ({ l: x[0], w: v(x[1]) })).concat([{ l: /^Shared/.test(v('q4')) ? 'Patient appears in the shared rehab queue' : 'Patient appears in the assigned therapist’s My day', w: 'Therapist', hand: true }])),
@@ -176,7 +177,7 @@
       hits() {
         const q = cfg.find.trim().toLowerCase(), secs = F.SECTIONS;
         if (!q) return [];
-        return D.SETTINGS.map((s) => { const l = s.l.toLowerCase(), i = l.indexOf(q), sec = secs.find((x) => x.id === s.sec).l; return { id: s.id, l: s.l, sec, r: i === 0 ? 0 : i > 0 ? 1 : ((s.q || '') + ' ' + (s.about || '') + ' ' + sec).toLowerCase().indexOf(q) > -1 ? 2 : -1 }; }).filter((x) => x.r > -1).sort((a, b) => a.r - b.r);
+        return D.SETTINGS.concat(D.EXTRA).map((s) => { const l = s.l.toLowerCase(), i = l.indexOf(q), sec = secs.find((x) => x.id === s.sec).l; return { id: s.id, l: s.l, sec, r: i === 0 || l.indexOf(': ' + q) > -1 ? 0 : i > 0 ? 1 : ((s.q || '') + ' ' + (s.about || '') + ' ' + sec).toLowerCase().indexOf(q) > -1 ? 2 : -1 }; }).filter((x) => x.r > -1).sort((a, b) => a.r - b.r);
       }
     },
     watch: { hits() { this.at = 0; this.open = true; } },
@@ -189,5 +190,5 @@
 <div v-if="open && cfg.find.trim()" class="fs-p" data-fx><ul v-if="hits.length" id="fs-l" role="listbox" aria-label="Settings"><li v-for="(x, i) in hits.slice(0, 8)" :key="x.id" :id="'fs-' + i" role="option" :aria-selected="i === at ? 'true' : 'false'" :class="{on: i === at}" @mousedown.prevent @mouseenter="at = i" @click="go(x)"><b>{{ x.l }}</b><small>{{ x.sec }}</small></li></ul><p role="status" :class="{sr: hits.length && hits.length <= 8}">{{ !hits.length ? 'No setting matches.' : hits.length > 8 ? '8 of ' + hits.length + ' shown. Keep typing to narrow it down.' : hits.length + ' found' }}</p></div></div>`
   };
 
-  PH.CFG_PARTS = { SrcTag, EditTag, Trail, CfgSetup, CoreList, CfgEntry, CfgSteps, StepForm, CfgFields, FullForm, NewForm, SettingSearch };
+  PH.CFG_PARTS = { LOCK, LATER, SrcTag, EditTag, Trail, CfgSetup, CoreList, CfgEntry, CfgSteps, StepForm, CfgFields, FullForm, NewForm, SettingSearch };
 })();
