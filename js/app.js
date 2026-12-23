@@ -66,8 +66,8 @@
     ] }
   ];
 
-  /* Every menu opens something: Provider Onboarding is the built screen, the rest open a page that says it's still to come */
-  NAV.forEach((g) => g.items.forEach((it) => { it.group = g.h; it.slug = it.l.toLowerCase().replace(/[^a-z0-9]+/g, '-'); it.href = it.home ? '#/onboarding' : '#/menu/' + it.slug; }));
+  /* Every menu opens something: Provider Onboarding and the flows in PH.FLOWS are built, the rest open a page that says it's still to come */
+  NAV.forEach((g) => g.items.forEach((it) => { it.group = g.h; it.slug = it.l.toLowerCase().replace(/[^a-z0-9]+/g, '-'); it.flow = PH.FLOWS.find((f) => f.menu === it.slug); it.href = it.home ? '#/onboarding' : it.flow ? '#/' + it.flow.path : '#/menu/' + it.slug; }));
   const MENUS = NAV.reduce((a, g) => a.concat(g.items), []).filter((it) => !it.home);
   PH.findMenu = (slug) => MENUS.find((it) => it.slug === slug) || null;
 
@@ -93,7 +93,7 @@
   };
 
   const App = {
-    components: Object.assign({ ListScreen: PH.ListScreen, MenuScreen, ProtoPanel: PH.ProtoPanel, Icon: PH.Icon }, PH.STEPS.reduce((a, s) => Object.assign(a, { [s.screen]: PH[s.screen] }), {})),
+    components: Object.assign({ ListScreen: PH.ListScreen, MenuScreen, ProtoPanel: PH.ProtoPanel, Icon: PH.Icon }, PH.FLOWS.reduce((a, f) => Object.assign(a, f.screens), {}), PH.STEPS.reduce((a, s) => Object.assign(a, { [s.screen]: PH[s.screen] }), {})),
     template: `
 <div class="app" :class="{rm: P.reduce, 'pp-open': P.open}">
 <a class="skip" href="#main-content" @click.prevent="focusMain">Skip to content</a>
@@ -186,12 +186,13 @@
       };
       const release = () => { hold = 0; };
       onMounted(() => { window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('wheel', release, { passive: true }); window.addEventListener('touchmove', release, { passive: true }); });
-      const screen = computed(() => (S.route.name === 'org' ? PH.stepOf(S.route.step).screen : S.route.name === 'list' ? 'ListScreen' : S.route.name === 'menu' ? 'MenuScreen' : null));
+      const flow = computed(() => PH.flowOf(S.route.name));
+      const screen = computed(() => (flow.value ? flow.value.screen(S.route) : S.route.name === 'org' ? PH.stepOf(S.route.step).screen : S.route.name === 'list' ? 'ListScreen' : S.route.name === 'menu' ? 'MenuScreen' : null));
       /* A new scenario gets a fresh page: reusing the old one could leave a section's fields without a layout in Chrome */
-      const screenKey = computed(() => S.route.name + ':' + (S.route.id || '') + (S.route.name === 'org' ? ':' + S.route.step + ':' + S.org.run : ''));
+      const screenKey = computed(() => (flow.value ? flow.value.key(S.route) : S.route.name + ':' + (S.route.id || '') + (S.route.name === 'org' ? ':' + S.route.step + ':' + S.org.run : '')));
       const M = computed(() => S.ui.modal);
       /* Final review can also be seen as the reviewer sees it */
-      const who = computed(() => { const O = S.org, rev = S.route.name === 'org' && O.step === 'review' && O.state.as === 'rev', name = rev ? O.state.rev : PH.ME; return { name, i: PH.initials(name), role: rev ? 'Reviewer' : 'Platform Super Admin' }; });
+      const who = computed(() => { const O = S.org, rev = S.route.name === 'org' && O.step === 'review' && O.state.as === 'rev', name = rev ? O.state.rev : PH.ME; return { name, i: PH.initials(name), role: rev ? 'Reviewer' : (flow.value && flow.value.roleName && flow.value.roleName()) || 'Platform Super Admin' }; });
       const count = computed(() => S.list.providers.length || PH.PROVIDERS.length);
       const closeModal = () => { if (S.ui.modal && !S.ui.modal.busy) S.ui.modal = null; };
       watch(M, (m) => { if (m) nextTick(() => okBtn.value && okBtn.value.focus()); });
@@ -237,7 +238,7 @@
       };
       watch(() => [S.route.name, S.route.id], () => showActive());
       onMounted(() => showActive());
-      const isActive = (it) => (S.route.name === 'menu' ? it.slug === S.route.id : !!it.home);
+      const isActive = (it) => (flow.value ? it.flow === flow.value : S.route.name === 'menu' ? it.slug === S.route.id : !!it.home);
       const menuSoon = (l) => { S.ui.menu = false; PH.soon(l); };
       const focusMain = () => { const el = document.getElementById('main-content'); if (el) el.focus(); };
       return {
@@ -259,6 +260,9 @@
     if (e.key === 'Escape') {
       if (e.target.tagName === 'OPTION' || e.target.closest('[popover]') || document.querySelector('[popover]:popover-open')) return;
       if (S.ui.modal && !S.ui.modal.busy) { S.ui.modal = null; return; }
+      /* In the other flows, Esc presses the close button of whatever is on top */
+      const shut = PH.flowOf(S.route.name) && (document.querySelector('.mback [data-esc]') || document.querySelector('.pd-h .pp-x'));
+      if (shut) { shut.click(); return; }
       if (S.route.name === 'org' && S.org.state.view) { S.org.state.view = null; return; }
       if (S.route.name === 'org' && S.org.state.drawer) { const x = document.querySelector('.pd-h .pp-x'); if (x) x.click(); return; }
       if (S.ui.menu || S.list.filterOpen) { S.ui.menu = false; S.list.filterOpen = false; return; }
@@ -271,7 +275,7 @@
       S.proto.open = !S.proto.open;
     }
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'k' || e.key === 'K') && !S.ui.modal) { e.preventDefault(); PH.findInMenu(); return; }
-    if (!typing && e.key === '/' && S.route.name === 'list') {
+    if (!typing && e.key === '/' && (S.route.name === 'list' || PH.flowOf(S.route.name))) {
       const box = document.querySelector('.search input');
       if (box) { e.preventDefault(); box.focus(); }
     }

@@ -12,7 +12,7 @@
         { id: 'new', label: 'New provider', hash: () => PH.stepHash('new', 'organisation'), match: (r) => r.name === 'org' && r.id === 'new' && r.step === 'organisation' }
       ])
     }
-  ];
+  ].concat(PH.FLOWS.map((f) => f.proto));
 
   PH.ProtoPanel = {
     name: 'ProtoPanel',
@@ -30,10 +30,12 @@
 <div class="pp-f"><label for="pp-screen">Screen</label>
 <select class="sel" id="pp-screen" v-model="screenId"><option v-if="menu" value="" disabled>{{ menu.l }}</option><optgroup v-for="g in screens" :key="g.name" :label="g.name"><option v-for="x in g.items" :key="x.id" :value="x.id">{{ x.label }}</option></optgroup></select></div>
 <div v-if="!menu && scenarios.length > 1" class="pp-f"><label for="pp-scenario">Scenario</label>
-<div class="pp-pick"><select class="sel" id="pp-scenario" :key="isList ? 'list' : O.step" v-model="scenarioId"><option v-for="s in scenarios" :key="s.id" :value="s.id">{{ s.label }}</option></select><button type="button" class="pp-re" aria-label="Restart this scenario" title="Restart this scenario" @click="restart"><icon n="refresh"></icon></button></div></div>
+<div class="pp-pick"><select class="sel" id="pp-scenario" :key="flow ? flow.id + R.step + (R.sec || '') : isList ? 'list' : O.step" v-model="scenarioId"><option v-for="s in scenarios" :key="s.id" :value="s.id">{{ s.label }}</option></select><button type="button" class="pp-re" aria-label="Restart this scenario" title="Restart this scenario" @click="restart"><icon n="refresh"></icon></button></div></div>
 </section>
 
-<template v-if="isList">
+<component v-if="flow" :is="flow.Controls"></component>
+
+<template v-else-if="isList">
 <section class="pp-sec">
 <h3>Who is signed in</h3>
 <seg v-model="L.role" label="Role" :options="[{v: 'admin', l: 'Super admin'}, {v: 'viewer', l: 'Read-only viewer'}]"></seg>
@@ -72,6 +74,7 @@
     setup() {
       const S = PH.store, P = S.proto, L = S.list, O = S.org;
       const isList = computed(() => S.route.name === 'list');
+      const flow = computed(() => PH.flowOf(S.route.name)), R = computed(() => S.route);
       const menu = computed(() => (S.route.name === 'menu' ? PH.findMenu(S.route.id) : null));
       const st = () => O.state;
       const web = computed({
@@ -98,14 +101,14 @@
         get: () => (menu.value ? '' : screen.value.id),
         set: (id) => PH.go(allScreens.find((x) => x.id === id).hash(S.route))
       });
-      const scenarios = computed(() => (isList.value ? PH.LIST_SCENARIOS : PH.stepOf(O.step).scenarios));
+      const scenarios = computed(() => (flow.value ? flow.value.scenarios(S.route) : isList.value ? PH.LIST_SCENARIOS : PH.stepOf(O.step).scenarios));
       const scenarioId = computed({
-        get: () => (isList.value ? L.scenario : O.scenario),
+        get: () => (flow.value ? flow.value.scenario(S.route) : isList.value ? L.scenario : O.scenario),
         set: (id) => PH.setScenario(id)
       });
       const saveMode = computed({ get: () => O.saveMode, set: (val) => PH.setSaveMode(val) });
       return {
-        S, P, L, O, isList, menu,
+        S, P, L, O, R, flow, isList, menu,
         screens: PH.PROTO_SCREENS, screenId,
         scenarios, scenarioId,
         restart: () => PH.restartScenario(),

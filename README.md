@@ -10,6 +10,8 @@ A clickable prototype of the Platform Admin screens for onboarding a healthcare 
 6. **KYC**, step 5: the documents, then the agreement and its e-signatures.
 7. **Final review**, step 6: everything entered so far, the approval, and creating the provider.
 
+It also has the **Module Catalogue** flow, under Products in the side menu: the catalogue, the Rehabilitation module and the workspace that configures it for a provider. See [Module catalogue](#module-catalogue).
+
 Every other menu in the sidebar opens a page that says its screen is still to be designed.
 
 ### Side menu
@@ -77,6 +79,40 @@ All data is made up. "Today" is Wednesday 2 December 2026.
 - Creating the provider can't be undone. It takes the provider off the onboarding list.
 - The page reads the other steps as they are now. One that was never opened counts as it would open for that provider.
 
+## Module catalogue
+
+A module is a product area. A capability is something it does.
+
+| Address | Screen |
+| --- | --- |
+| `#/modules` | Module catalogue |
+| `#/modules/rehabilitation` | Module overview |
+| `#/modules/rehabilitation/configure/PRV-10048/overview` | Configuration workspace. The last part is the page: `overview`, `capabilities`, `workflows`, `forms`, `scheduling`, `billing`, `experience`, `reports`, `preview`, `review` or `history`. |
+
+### Catalogue
+
+- Search looks at names, descriptions, provider types and capabilities. It works together with the status, provider type and category filters.
+- The totals (96 modules, and the count for each status, provider type and category) come from the earlier design. Only the nine modules it named are listed, so the page says how many of the total it shows.
+- A planned module has a details page only. It can't be assigned.
+
+### Module overview
+
+- Assigned, configured and published are separate. A plan that allows the module doesn't mean it is set up.
+- Rehabilitation is the only module with an overview. The other entries in its menu keep their place and say they're still to be designed.
+- What each dependency is for, and which are required, are sample rules.
+
+### Configuration workspace
+
+- Values come down three levels: platform template, organisation defaults, facility overrides. Each row says which level its value comes from. **Reset to inherited** removes the override.
+- Three states are kept apart: what is published, the saved draft, and what changed since the last save.
+- Changing provider or facility, or leaving, with unsaved changes asks whether to save, discard or cancel.
+- A provider profile fills the draft after a comparison. Overrides stay unless you untick them. The provider's name and type never change.
+- Publishing happens only on Review changes. It is blocked until there is a profile, at least one discipline, at least one care setting and every required dependency. Warnings have to be ticked as reviewed.
+- Publishing affects new work only. Started episodes keep their version.
+- Restoring a version makes a new draft. It never changes the live version.
+- Preview uses sample patients and saves nothing.
+- Treatment plan and appointment figures are samples and are marked as samples.
+
 ## Prototype controls
 
 Click **Prototype controls** in the header, or press **P**, to open the panel. Pick a **Screen** and a **Scenario** from the two dropdowns; the screen changes live. The button beside Scenario restarts it.
@@ -90,6 +126,12 @@ Click **Prototype controls** in the header, or press **P**, to open the panel. P
 | Plan and billing step | In progress · Just started · More than the plan includes · Enterprise, custom contract · All fields correct · All sections complete · Validation errors · Submitted (read-only) |
 | KYC step | In progress · Just started · Document sent back · Documents verified · Waiting for signature · Ready to countersign · Signing declined · Signing link expired · Plan not finished · All complete · Submitted (read-only) |
 | Final review | Steps still to finish · Ready to submit · Waiting for the reviewer · What the reviewer sees · Changes requested · Approved · Provider created |
+| Module catalogue | Specialities · All modules · Filters combined · A module in beta · Search finds nothing · Loading · Couldn’t load |
+| Module overview | No provider chosen · KD Hospitals chosen · A dependency is missing · Provider without the module · Module in beta · Loading · Couldn’t load |
+| Module configuration | Draft in progress · Nothing changed · Unsaved changes · Changing scope with unsaved changes · Facility with its own values · Profile that changes overrides · Platform template updated · Two people editing · Draft couldn’t be saved · Validation errors · A dependency is missing · Never published · Module not assigned · Module taken away · Module in beta · Read-only · Loading · Couldn’t load |
+| Preview | Preview the draft · Nothing changed |
+| Review changes | Ready, with a warning · Ready, nothing to check · Blocked · Blocked by a dependency · Nothing to review · Needs approval · Waiting for approval · Approved · Can’t publish · Confirm publishing · Publishing failed · Published · Scheduled |
+| Publish history | Four versions · Comparing two versions · Restoring a version · Never published |
 
 Finer controls:
 
@@ -98,6 +140,7 @@ Finer controls:
 - **KYC step:** what happens to an uploaded document (verified, doesn’t match, fails), and where the agreement is.
 - **Final review:** who is signed in (onboarding or the reviewer), and whether "Create provider" succeeds or fails.
 - **Every step:** autosave that works, gets stuck or fails. Switching back to **Works** saves the waiting changes. A submitted step has nothing to save, so the control is hidden there.
+- **Module catalogue screens:** who is signed in, whether saving and publishing work, and on Review changes where the approval is.
 - **Everywhere:** slow network and reduce motion.
 
 **Copy link to this state** copies a URL that opens the same screen and scenario, for example `#/onboarding/PRV-10048/organisation?s=errors`.
@@ -115,7 +158,7 @@ Vue 3 and the fonts load from a CDN, so you need an internet connection.
 ## Files
 
 - `index.html`: entry point.
-- `css/app.css`: all styles and animations.
+- `css/app.css`: the shared styles and animations, and the onboarding screens.
 - `js/data.js`: sample providers and cities.
 - `js/store.js`: state, routing and scenarios.
 - `js/steps.js`: what every step shares (title, stepper, sections, bottom bar, drawers and fields).
@@ -125,5 +168,11 @@ Vue 3 and the fonts load from a CDN, so you need an internet connection.
 - `js/org.js`: the Organisation step logic.
 - `js/facilities.js`, `js/modules.js`, `js/plan.js`, `js/kyc.js`: steps 2 to 5, each with its markup, logic and scenarios.
 - `js/review.js`: step 6, Final review. Each step describes itself to it with `recap`.
+- `js/catalogue.js`: the Module Catalogue flow: its data, the catalogue and the module overview.
+- `js/module-config.js`: the configuration workspace: values, drafts, checks and scenarios.
+- `js/module-config-pages.js`: the pages of that workspace.
+- `css/catalogue.css`: styles for the Module Catalogue flow.
 - `js/controls.js`: the prototype controls panel.
 - `js/app.js`: the shell (sidebar and its menus, header, modal, toasts).
+
+A new flow registers itself with `PH.defineFlow` (see the end of `js/catalogue.js`): its menu, address, screens, scenarios and controls. The shell, routing and controls panel pick it up from there.

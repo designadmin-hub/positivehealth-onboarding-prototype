@@ -12,13 +12,15 @@
 <script>
 /* GitHub Pages lets browsers keep files for 10 minutes. Ask for fresh copies on every load, so updates show at once. */
 window.PH_V = Date.now();
-window.PH_CSS = new Promise(function (done) {
-  var l = document.createElement('link');
-  l.rel = 'stylesheet';
-  l.href = 'css/app.css?v=' + window.PH_V;
-  l.onload = l.onerror = done;
-  document.head.appendChild(l);
-});
+window.PH_CSS = Promise.all(['app', 'catalogue'].map(function (f) {
+  return new Promise(function (done) {
+    var l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = 'css/' + f + '.css?v=' + window.PH_V;
+    l.onload = l.onerror = done;
+    document.head.appendChild(l);
+  });
+}));
 </script>
 </head>
 <body>
@@ -28,7 +30,7 @@ window.PH_CSS = new Promise(function (done) {
 <script>
 /* Load the app's scripts in order, once the styles are in, so the page never shows unstyled. */
 window.PH_CSS.then(function () {
-  ['data', 'store', 'components', 'steps', 'org-template', 'org', 'facilities', 'modules', 'plan', 'kyc', 'review', 'list', 'controls', 'app'].forEach(function (f) {
+  ['data', 'store', 'components', 'steps', 'org-template', 'org', 'facilities', 'modules', 'plan', 'kyc', 'review', 'list', 'catalogue', 'module-config', 'module-config-pages', 'controls', 'app'].forEach(function (f) {
     var s = document.createElement('script');
     s.src = 'js/' + f + '.js?v=' + window.PH_V;
     s.async = false;

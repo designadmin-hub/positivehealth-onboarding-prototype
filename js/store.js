@@ -15,6 +15,15 @@
     org: { step: 'organisation', scenario: 'progress', provider: null, state: {}, kept: {}, run: 0, save: 'saved', saveBy: '', savedAt: '09:12', saveMode: 'auto', checkResult: 'ok', docCheck: 'pass', flash: null, ready: false }
   });
 
+  /* Flows outside onboarding add themselves here with their routes, screens and scenarios. js/catalogue.js is the first.
+     id, menu (its slug in the side menu), path (first part of the address), title(r), parse(parts, q), screen(r), key(r),
+     enter(r, entered), scenarios(r), scenario(r), setScenario(s, r), restart(r), reset(), proto (its rows in the Screen dropdown) and Controls. */
+  PH.FLOWS = [];
+  PH.defineFlow = (f) => { PH.FLOWS.push(f); };
+  PH.flowOf = (name) => PH.FLOWS.find((f) => f.id === name) || null;
+  /* A page with unsaved edits sets this. It gets the new address, and returns true to stay. */
+  PH.guard = null;
+
   PH.setNavMin = (v) => {
     PH.store.ui.navMin = v;
     try { localStorage.setItem('ph-nav', v ? 'min' : 'full'); } catch (e) { /* storage is off */ }
@@ -128,12 +137,15 @@
   /* ---------- Scenario in the URL, so a link opens the same state ---------- */
   PH.setUrlScenario = function (s) {
     const r = PH.store.route;
+    if (PH.flowOf(r.name)) return;
     const path = r.name === 'org' ? PH.stepHash(r.id, r.step) : '#/onboarding';
     const isDefault = r.name === 'org' ? s === PH.stepOf(r.step).def(PH.store.org.provider) : s === 'default';
     history.replaceState(null, '', path + (isDefault ? '' : '?s=' + s));
     r.s = isDefault ? null : s;
   };
   PH.setScenario = function (s) {
+    const flow = PH.flowOf(PH.store.route.name);
+    if (flow) { flow.setScenario(s, PH.store.route); return; }
     if (PH.store.route.name === 'org') PH.applyOrgScenario(s);
     else PH.applyListScenario(s);
     PH.setUrlScenario(s);
@@ -141,6 +153,8 @@
 
   /* Put the current scenario back to its starting point. On the list this also replays the page load. */
   PH.restartScenario = function () {
+    const flow = PH.flowOf(PH.store.route.name);
+    if (flow) { flow.restart(PH.store.route); return; }
     if (PH.store.route.name === 'org') PH.applyOrgScenario(PH.store.org.scenario);
     else PH.applyListScenario(PH.store.list.scenario, { firstLoad: true });
   };
@@ -154,18 +168,22 @@
     const q = new URLSearchParams(qi > -1 ? raw.slice(qi + 1) : '');
     const parts = path.split('/').filter(Boolean);
     if (parts[0] === 'onboarding' && parts[1] && PH.STEPS.some((x) => x.id === parts[2])) return { name: 'org', id: decodeURIComponent(parts[1]), step: parts[2], s: q.get('s') };
+    const flow = PH.FLOWS.find((f) => f.path === parts[0] || (parts[0] === 'menu' && f.menu === parts[1]));
+    if (flow) return Object.assign({ name: flow.id, id: null, step: null, s: q.get('s') }, flow.parse(parts[0] === 'menu' ? [flow.path] : parts, q));
     if (parts[0] === 'menu' && PH.findMenu(parts[1])) return { name: 'menu', id: parts[1], step: null, s: null };
     return { name: 'list', id: null, step: null, s: q.get('s') };
   }
   function onRoute() {
     const S = PH.store;
-    const r = parseHash();
+    const r = parseHash(), flow = PH.flowOf(r.name);
+    if (PH.guard && PH.guard(r, location.hash)) return;
     const prev = S.route;
     const entered = r.name !== prev.name || r.id !== prev.id, screenChanged = entered || r.step !== prev.step;
     let resumed = false;
     S.ui.menu = false;
     S.ui.nav = false;
-    if (r.name === 'list') {
+    if (flow) flow.enter(r, entered, screenChanged);
+    else if (r.name === 'list') {
       const scen = LIST_IDS.indexOf(r.s) > -1 ? r.s : 'default';
       if (!S.list.ready) PH.applyListScenario(scen, { firstLoad: true, entering: true });
       else if (scen !== S.list.scenario && (r.s || !screenChanged)) PH.applyListScenario(scen);
@@ -181,6 +199,7 @@
       else if (screenChanged || scen !== O.scenario) PH.applyOrgScenario(scen, !asked);
     }
     S.route = r;
+    document.title = (flow ? flow.title(r) : 'Provider onboarding') + ' · PositiveHealth prototype';
     if (resumed) PH.setUrlScenario(S.org.scenario);
     if (screenChanged) window.scrollTo(0, 0);
   }
@@ -193,6 +212,7 @@
     const S = PH.store;
     Object.assign(S.list, { ready: false, role: 'admin', createFails: false, gone: [], sort: 'golive' });
     Object.assign(S.proto, { slow: false });
+    PH.FLOWS.forEach((f) => f.reset());
     PH.setNavMin(false);
     S.route = { name: null, id: null, step: null, s: null };
     S.ui.modal = null;
