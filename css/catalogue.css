@@ -193,8 +193,8 @@
 @container main (max-width:640px){.ovb{grid-template-columns:minmax(0,1fr)}}
 
 /* ---------- Guided setup: questions on the left, the journey they give on the right ---------- */
-.su{display:grid;grid-template-columns:minmax(0,1fr) 264px;align-items:start;gap:20px}
-.qs{list-style:none;margin:0;padding:0;border:1px solid #E2E5EF;border-radius:12px;overflow:hidden}.qs>li{padding:16px 18px}.qs>li+li{border-top:1px solid #EEF0F6}.qs>li.mod{background:linear-gradient(#4650C6,#4650C6) 0 0/3px 100% no-repeat #F9FAFF}
+.su{display:grid;grid-template-columns:minmax(0,1fr) 252px;align-items:start;gap:20px}
+.qs{list-style:none;margin:0;padding:0;border:1px solid #E2E5EF;border-radius:12px;overflow:hidden}.qs>li{padding:16px 14px 16px 16px}.qs>li+li{border-top:1px solid #EEF0F6}.qs>li.mod{background:linear-gradient(#4650C6,#4650C6) 0 0/3px 100% no-repeat #F9FAFF}
 .qs legend{display:flex;gap:10px;padding:0;font-size:14px;line-height:21px;font-weight:700}.q-n{flex:none;min-width:14px;color:#5A6080;font-variant-numeric:tabular-nums}
 .q-o{display:flex;flex-wrap:wrap;gap:8px 6px;margin:10px 0 0 24px}.q-o .ob{min-height:36px;padding:4px 10px 4px 8px;gap:6px}.q-o .ob input{width:16px;height:16px}.q-o .ob input::after{inset:3.5px}.qs .trail{margin-left:24px}
 .jr{position:sticky;top:92px;box-sizing:border-box;border:1px solid #E2E5EF;border-radius:12px;padding:16px 18px 0;font-size:13px;line-height:19px;transition:top .3s var(--ease)}.hdr:not(.away)~#main-content .jr{top:148px}

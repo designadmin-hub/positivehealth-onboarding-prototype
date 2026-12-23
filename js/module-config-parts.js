@@ -27,7 +27,7 @@
 <ol class="qs"><li v-for="(x, i) in qs" :key="x.id" :class="{mod: x.changed}"><fieldset class="cks" :id="'set-' + x.id"><legend><span class="q-n" aria-hidden="true">{{ i + 1 }}</span><span>{{ x.q.replace('{name}', name) }}<edit-tag :t="x.tag"></edit-tag></span></legend>
 <div class="q-o"><label v-for="o in x.opts" :key="o" class="ob" :class="{no: gone(x, o)}"><input type="radio" :name="x.id" :checked="x.v === o" :disabled="ro || gone(x, o)" @change="answer(x.id, o)" /><span>{{ o }}</span></label></div>
 <trail :x="x" :ro="ro"></trail></fieldset></li></ol>
-<aside class="jr" aria-labelledby="jr-h"><h3 id="jr-h">What happens to an OPD patient</h3>
+<aside class="jr" aria-labelledby="jr-h"><h3 id="jr-h">An OPD patient’s journey</h3>
 <ol><li v-for="s in steps" :key="s.l" :class="{hand: s.hand}"><span>{{ s.l }}</span><span class="jr-w" :key="s.w" data-fx>{{ s.w }}</span></li></ol>
 <h4>Also set by your answers</h4><dl><div v-for="x in also" :key="x[0]"><dt>{{ x[0] }}</dt><dd :key="x[1]" data-fx>{{ x[1] }}</dd></div></dl>
 <p class="jr-f" :class="{warn: odd.length}" role="status"><icon :n="odd.length ? 'warn' : 'checkC'"></icon><span v-if="!odd.length">8 of 8 ready. You can review and publish.</span><span v-else>{{ odd[0].t }}</span></p></aside></div>`,
