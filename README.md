@@ -81,51 +81,40 @@ All data is made up. "Today" is Wednesday 2 December 2026.
 
 ## Module catalogue
 
-A module is a product area. A capability is something it does.
+These screens carry the content of the old app’s screens and nothing else. What the old screens don’t show says it isn’t part of the redesign yet.
 
 | Address | Screen |
 | --- | --- |
-| `#/modules` | Module catalogue |
+| `#/modules` | Module Catalogue |
 | `#/modules/rehabilitation` | Module overview |
-| `#/modules/rehabilitation/configure/PRV-10048/overview` | Configuration workspace. The last part is the page: `overview`, `setup`, `features`, `capabilities`, `workflows`, `steps`, `fields`, `signoff`, `notes`, `forms`, `ownership`, `scheduling`, `billing`, `experience`, `reports`, `preview`, `review` or `history`. A note template adds its own name, for example `notes/soap-2-1`. |
+| `#/modules/rehabilitation/configure/PRV-10048/overview` | Module configuration for KD Hospitals. The last part is the page: `overview`, `setup`, `features`, `capabilities`, `settings`, `workflows`, `steps`, `fields`, `signoff`, `notes`, `forms`, `ownership`, `scheduling`, `billing`, `experience`, `reports`, `preview`, `history` or `review`. A note template adds its own name, for example `notes/soap-2-1`. |
 
 ### Catalogue
 
 - All 96 modules are in `js/catalogue-modules.js`, one line each: name, what it covers, who it is built for, and its release. Every count on the page is worked out from that list.
 - All modules come grouped by category, in the list's own order. A search or a sort turns them into one list, best match first. Pressing a column heading a third time brings the groups back.
 - Search looks at names, descriptions, provider types, categories and capabilities. It works together with the status, provider type and category filters, and each filter shows how many modules it would leave.
-- Rehabilitation is the only module with its own page. The others open a drawer with what the list says about them. A beta module opens its provider access.
-- A planned module can't be assigned.
+- **Open module** opens Rehabilitation’s own page. For the other modules it opens a drawer with what the list says about them.
 
 ### Module overview
 
-- Assigned, configured and published are separate. A plan that allows the module doesn't mean it is set up.
-- Rehabilitation is the only module with an overview. The other entries in its menu keep their place and say they're still to be designed.
-- What each dependency is for, and which are required, are sample rules.
+- Rehabilitation is the only module with an overview. The other entries in its menu keep their place and say they aren’t part of the redesign yet.
 
-### Configuration workspace
+### Module configuration
 
-- The settings, their first values and their wording come from the old app’s Rehabilitation configuration. What its screens don’t show says it isn’t part of the redesign yet: the other ways to start, the IPD steps, the admin pages, and the fields of every page except Registration.
-- Values come down three levels: platform template, organisation defaults, facility overrides. Each row says which level its value comes from. **Reset to inherited** removes the override.
-- Three states are kept apart: what is published, the saved draft, and what changed since the last save.
-- Changing provider or facility, or leaving, with unsaved changes asks whether to save, discard or cancel.
-- A provider profile fills the draft after a comparison. Overrides stay unless you untick them. The provider's name and type never change.
-- **Guided setup** asks eight questions. Saying there is no rehab front desk moves its work to central reception. The same answers decide who does the first four steps in **Steps and owners**, so a change in one shows in the other.
+- The settings, their first values and their wording come from the old app. These have no old screen to follow yet, and say so: the other ways to start, the IPD steps, the admin pages, the fields of every page except Registration, the signed output, the fields of the other note templates, and Scheduling, Billing, Patient experience, Reports, Preview and Publish history.
+- Each setting says where its value comes from: the template, a preset, or a local change. A facility can have its own value.
+- Three states are kept apart: what is published, the saved draft, and what changed since the last save. Setting something back to what it was takes it off the list of changes. Leaving with unsaved changes asks first.
+- A provider profile fills the draft, and Undo takes it back.
+- **Guided setup** asks eight questions. The same answers decide who does the first four steps in **Steps and owners**, so a change in one shows in the other.
 - A step opens in a drawer, and nothing changes until it is applied to the draft. Discharge and care plan sign-off are protected: only a physician does them.
 - In **Pages and fields**, protected fields can’t change, and some fields can be optional but never hidden. The preview shows the draft or what is published.
-- A physician always approves the care plan before sessions start. Question 6 in Guided setup says so and can’t be changed, the care plan form can’t be turned off, and only physicians can be chosen under **Sign-off and approvals**.
-- **Sign-off and approvals** says who signs care plans and who approves changes. Clinical changes need the clinical approver and commercial changes need the finance head before they can be published. Routine ones don’t need anyone. Review changes works out which apply. A change of approver goes to the approver who is published now.
-- **Note templates** belong to the platform, so they stay out of the provider’s draft and are saved as they change. SOAP progress note v2.1 can be edited, reordered, previewed and sent for review. The old screens don’t show the fields of the other templates, and the page says so.
-- **Forms and messages** holds the letterhead, the language, nine forms and eight messages, each by SMS, WhatsApp or email.
-- **Ownership** lists 68 settings with who can change them and who approves. It is for reference. Four of them are set on another page and follow the draft. The values are KD Hospitals’. Another provider shows the platform’s side.
-- An approval or a template review comes back by itself a few seconds after it is sent, so the whole way can be clicked through. The waiting scenarios stay as they are.
+- A physician always approves the care plan before sessions start. This one rule goes against the old screens, which also offered a therapist: question 6 in Guided setup can’t be changed, the care plan form can’t be turned off, and only physicians can be chosen under **Sign-off and approvals**.
+- **Note templates** belong to the platform, so they stay out of the provider’s draft and are saved as they change.
+- **Ownership** lists 68 settings with who can change them and who approves. It is for reference.
 - **Search any setting** goes to the setting itself, on whichever page it is. It also finds note templates and the settings on the Ownership page.
-- A first publication lists what it turns on or chooses, and leaves out what stays off.
-- Publishing happens only on Review changes. It is blocked until there is a profile, at least one discipline, at least one care setting and every required dependency. Warnings have to be ticked as reviewed.
+- **Review & publish** lists what changed and who has to approve it. Clinical and commercial changes need an approval before they can be published, routine ones don’t. The old screens don’t show how an approval arrives, so it is set in Prototype controls.
 - Publishing affects new work only. Started episodes keep their version.
-- Restoring a version makes a new draft. It never changes the live version.
-- Preview uses sample patients and saves nothing.
-- Treatment plan and appointment figures are samples and are marked as samples.
 
 ## Prototype controls
 
@@ -140,16 +129,12 @@ Click **Prototype controls** in the header, or press **P**, to open the panel. P
 | Plan and billing step | In progress · Just started · More than the plan includes · Enterprise, custom contract · All fields correct · All sections complete · Validation errors · Submitted (read-only) |
 | KYC step | In progress · Just started · Document sent back · Documents verified · Waiting for signature · Ready to countersign · Signing declined · Signing link expired · Plan not finished · All complete · Submitted (read-only) |
 | Final review | Steps still to finish · Ready to submit · Waiting for the reviewer · What the reviewer sees · Changes requested · Approved · Provider created |
-| Module catalogue | All modules · One category · Filters combined · Modules in beta · Search finds nothing · Loading · Couldn’t load |
-| Module overview | No provider chosen · KD Hospitals chosen · A dependency is missing · Provider without the module · Module in beta · Loading · Couldn’t load |
-| Module configuration, Guided setup, Steps and owners, Pages and fields | Draft in progress · Nothing changed · Unsaved changes · Changing scope with unsaved changes · Facility with its own values · Profile that changes overrides · Platform template updated · Two people editing · Draft couldn’t be saved · Validation errors · Central reception instead of a rehab desk · A dependency is missing · Never published · Module not assigned · Module taken away · Module in beta · Read-only · Loading · Couldn’t load |
-| Sign-off and approvals | Draft in progress · Someone else signs the care plan · Facility with its own values · Never published · Read-only |
-| Note templates, One note template | Version 2.1 is a draft · Version 2.1 is in review · Version 2.1 is published · Read-only |
-| Forms and messages | Draft in progress · Forms and messages changed · Facility with its own values · Never published · Read-only |
-| Ownership | Every setting · Only what the hospital changed · Search finds nothing |
-| Preview | Preview the draft · Nothing changed |
-| Review changes | A warning to review · Central reception instead of a rehab desk · Ready, no approval needed · Blocked · Blocked by a dependency · Nothing to review · Ready to send for approval · Waiting for approval · Approved · Can’t publish · Confirm publishing · Publishing failed · Published · Scheduled |
-| Publish history | Four versions · Comparing two versions · Restoring a version · Never published |
+| Module Catalogue | All modules · One category · Filters combined · Modules in beta · Search finds nothing · Loading · Couldn’t load |
+| Module overview | Module overview · Loading · Couldn’t load |
+| Module configuration | No draft · Draft, not published · Unsaved changes · Read-only · Loading · Couldn’t load |
+| Note templates, SOAP progress note v2.1 | Version 2.1 is a draft · Version 2.1 is in review · Read-only |
+| Ownership | Every setting · Overridden · Search finds nothing |
+| Review & publish | No draft · Approval required before publishing · Approved · Publishes directly · Confirm publishing · Published · Read-only |
 
 Finer controls:
 
@@ -158,7 +143,7 @@ Finer controls:
 - **KYC step:** what happens to an uploaded document (verified, doesn’t match, fails), and where the agreement is.
 - **Final review:** who is signed in (onboarding or the reviewer), and whether "Create provider" succeeds or fails.
 - **Every step:** autosave that works, gets stuck or fails. Switching back to **Works** saves the waiting changes. A submitted step has nothing to save, so the control is hidden there.
-- **Module catalogue screens:** who is signed in, whether saving and publishing work, and on Review changes where the approval is.
+- **Module catalogue screens:** who is signed in, and on Review & publish whether the change is approved.
 - **Everywhere:** slow network and reduce motion.
 
 **Copy link to this state** copies a URL that opens the same screen and scenario, for example `#/onboarding/PRV-10048/organisation?s=errors`.
@@ -189,9 +174,9 @@ Vue 3 and the fonts load from a CDN, so you need an internet connection.
 - `js/catalogue.js`: the Module Catalogue flow: its data, the catalogue and the module overview.
 - `js/module-config-data.js`: every setting of the Rehabilitation configuration, with its wording and first value.
 - `js/module-config-forms-data.js`: sign-off, note templates, forms and messages, and who owns each setting.
-- `js/module-config.js`: the configuration workspace: values, drafts, approvals, checks and scenarios.
+- `js/module-config.js`: the configuration workspace: values, the draft, publishing and scenarios.
 - `js/module-config-parts.js`: guided setup, features, patient entry, steps, pages and fields, and the search across settings.
-- `js/module-config-forms.js`: the four pages under Forms and approvals.
+- `js/module-config-forms.js`: the four pages under Forms and approval.
 - `js/module-config-pages.js`: the other pages of that workspace, and the workspace itself.
 - `css/catalogue.css`: styles for the Module Catalogue flow.
 - `js/controls.js`: the prototype controls panel.

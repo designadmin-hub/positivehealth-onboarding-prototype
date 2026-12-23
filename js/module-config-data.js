@@ -1,20 +1,20 @@
-/* Module catalogue: what the Rehabilitation configuration holds. It comes from the screens of the old app, so nothing here is a guess.
-   js/module-config.js works out the values, and the two page files draw them. */
+/* Module catalogue: what the Rehabilitation configuration holds. The wording and the values come from the screens of the old app,
+   so nothing is added here that they don't show. js/module-config.js works out the values, and the two page files draw them. */
 (function () {
   const DESK = 'Rehab front desk', CENTRAL = 'Central reception', COORD = 'Rehab coordinator';
   const sw = (id, l, more) => Object.assign({ id, l, k: 'sw', tpl: true }, more), pick = (id, l, opts, tpl, more) => Object.assign({ id, l, k: 'pick', opts, tpl }, more);
 
-  /* ---------- Clinical capabilities ---------- */
+  /* ---------- Capabilities ---------- */
   const SERVICES = 'Walk-in and referral services, assessment requests, care-plan therapies';
   const NOTE = 'structured session note v3.1';
   const disc = (id, l, short, about, staff, forms, tip) => sw(id, l, { short, about, staff, forms, tip, cat: 'Disciplines', sec: 'capabilities', where: SERVICES });
-  const cap = (cat) => (id, l, about, where) => sw(id, l, { about, where, cat, sec: 'capabilities' });
+  const cap = (cat) => (id, l, about, where) => sw(id, l, { about, where, cat, sec: 'settings' });
   const care = cap('Care settings'), op = cap('Operations');
   const CAPS = [
     disc('physio', 'Physiotherapy', 'Physio', 'Assessment, gait and balance, strengthening, electrotherapy', 'Neha Shah, Ravi Patel, Anil Rao', 'Physio assessment, KD Physio SOAP v1.0'),
     disc('ot', 'Occupational therapy', 'OT', 'ADL assessment, hand therapy, splinting, home adaptation advice', 'Divya Menon', 'OT assessment (Barthel), ' + NOTE),
     disc('speech', 'Speech therapy', 'Speech', 'Aphasia and dysarthria assessment and therapy', 'Sana Khan', 'Speech assessment (BDAE), ' + NOTE, 'Separate from swallowing.'),
-    disc('swallow', 'Swallowing therapy', 'Swallow', 'Bedside swallow screen, FOIS, diet texture advice', 'Ritu Sharma', 'Swallow screen (FOIS), ' + NOTE, 'Separate from speech, with its own assessment, staff and outcome measure.'),
+    disc('swallow', 'Swallowing therapy', 'Swallow', 'Bedside swallow screen, FOIS, diet texture advice', 'Ritu Sharma', 'Swallow screen (FOIS), ' + NOTE, 'Separate from speech. Own assessment, staff and outcome measure.'),
     disc('psych', 'Psychology', 'Psychology', 'Mood screening, adjustment counselling', 'Dr Meenal Rao', 'Psychology intake, ' + NOTE),
     disc('nutrition', 'Nutrition', 'Nutrition', 'Nutrition screening, diet plans', 'Farah Ali', 'Nutrition screen, ' + NOTE),
     care('opd', 'OPD', 'Front desk check-in, gym and room sessions', 'Front desk check-in and OPD booking'),
@@ -41,9 +41,9 @@
   const PLANNED = [{ id: 'f_kiosk', l: 'Self check-in kiosk', about: 'A touch kiosk at the rehab entrance.', k: 'planned', cat: 'Optional features' }];
   const CORE = [
     ['Physician consultation and referral', 'Required', 'Every rehab case starts from a signed physician referral.'],
-    ['Registration and booking', 'Required', 'A patient must be registered and booked before treatment. Question 2 in Guided setup says who does it.'],
+    ['Registration and booking', 'Required', 'A patient must be registered and booked before treatment. Choose who does it in Setup, question 2.'],
     ['Assessment, care plan and therapist worklist', 'Required', 'Core clinical record of the module.'],
-    ['Clinical signing', 'Protected', 'Care plans and discharge summaries must be signed by a physician.'],
+    ['Clinical signing', 'Protected', 'Clinical control. Care plans and discharge summaries must be signed by a physician.'],
     ['Audit trail', 'Protected', 'Required for NABH and medico-legal review.'],
     ['Exceptions and escalations', 'Required', 'Patient safety. Adverse events must always reach a clinician.']
   ];
@@ -52,13 +52,13 @@
   const DESKS = [DESK, CENTRAL, COORD];
   const ask = (id, l, q, opts, tpl) => pick(id, l, opts, tpl || opts[0], { q, sec: 'setup' });
   const QUESTIONS = [
-    ask('q1', 'Rehab front desk', 'Does {name} have a dedicated rehab front desk?', ['Yes, rehab desk', 'No, use central reception']),
+    ask('q1', 'Rehab front desk', 'Does KD Hospitals have a dedicated Rehab front desk?', ['Yes, rehab desk', 'No, use central reception']),
     ask('q2', 'Who registers and books', 'Who verifies, registers and books the patient?', DESKS),
     ask('q3', 'Who checks in and hands over', 'Who checks the patient in and hands them over?', DESKS),
     ask('q4', 'Worklist', 'Which worklist receives the patient?', ['Assigned therapist, My day', 'Shared rehab queue']),
     ask('q5', 'Who collects package payment', 'Who collects package payment?', [DESK, 'Billing desk', 'Central billing'], 'Billing desk'),
-    /* Not a choice: a physician always approves, so this one only says so */
-    { id: 'q6', q: 'Does a physician approve the care plan before sessions start?', fixed: 'Yes, always' },
+    /* The old screen also offered 'No, therapist plan is enough'. A physician always approves, so this one only says so. */
+    { id: 'q6', q: 'Does a physician approve the care plan before sessions start?', fixed: 'Yes, approval first' },
     ask('q7', 'Inpatients', 'Are inpatients seen at the bedside?', ['Yes, same team', 'Yes, separate IPD team', 'No, OPD only']),
     ask('q8', 'Missed session follow-up', 'Who follows up missed sessions?', ['Front desk', COORD, 'Assigned therapist'])
   ];
@@ -74,9 +74,9 @@
 
   /* ---------- Workflow ---------- */
   const FIRST = ['Consultant first', 'Therapist first'];
-  const ENTRY = [[FIRST[0], 'The rehab consultant sees every new patient and requests services.'], [FIRST[1], 'A therapist assesses first, where the provider’s policy and professional scope allow.']];
+  const ENTRY = [[FIRST[0], 'The rehab consultant sees every new patient and requests services.'], [FIRST[1], 'A therapist assesses first where KD policy and professional scope allow.']];
   const JOURNEYS = [['opd', 'OPD rehab'], ['ipd', 'IPD rehab'], ['home', 'Home visit', true], ['tele', 'Tele-rehab', true]];
-  const FLOWS = [['Dedicated front desk', DESK], ['Central reception', CENTRAL], ['Coordinator-led', COORD]];
+  const FLOWS = [['Rehab OPD, dedicated front desk', DESK], ['Rehab OPD, central reception', CENTRAL], ['Rehab OPD, coordinator-led', COORD]];
   /* by: the question that says who does the step. need: how many fields must be filled first. The old screens name them for the first step only. */
   const STEPS = [
     { id: 's1', from: 'Referred', act: 'Register patient', by: 'q2', screen: 'Register and book' },
@@ -105,24 +105,20 @@
     { h: 'Billing', items: [['Sell package', 6], ['Collect payment', 4], ['Instalment plan', 3], ['Refund or credit', 4], ['Insurance pre-auth', 5], ['Day close', 3]] },
     { h: 'Physician', items: [['Consultation and referral', 8], ['Prescription', 6], ['Order', 4], ['Care plan approval', 3], ['Discharge summary', 5]] }
   ];
-  const R = 'Required', O = 'Optional', H = 'Hidden', ID = 'Identity, consent or signature';
+  const R = 'Required', O = 'Optional', H = 'Hidden', ID = 'Identity, consent or signature.', KEEP = 'Can’t be hidden, used for ';
   /* as: how the field looks in the preview */
   const FIELDS = [
     { id: 'name', l: 'Full name', lock: true, why: ID }, { id: 'uhid', l: 'UHID', lock: true, why: ID },
-    { id: 'mobile', l: 'Mobile', opts: [R, O], tpl: R, why: 'Used for OTP sign-in and WhatsApp reminders', as: 'tel' },
-    { id: 'dob', l: 'Date of birth', opts: [R, O], tpl: R, why: 'Used for the duplicate check and age', as: 'date' },
+    { id: 'mobile', l: 'Mobile', opts: [R, O], tpl: R, why: KEEP + 'OTP sign-in and WhatsApp reminders.', as: 'tel' },
+    { id: 'dob', l: 'Date of birth', opts: [R, O], tpl: R, why: KEEP + 'duplicate check and age.', as: 'date' },
     { id: 'gender', l: 'Gender', opts: [R, O, H], tpl: R, as: ['Male', 'Female', 'Other'] },
-    { id: 'lang', l: 'Preferred language', opts: [R, O], tpl: R, why: 'Used for the patient app and printed copies', as: ['English', 'हिंदी', 'ગુજરાતી'] },
+    { id: 'lang', l: 'Preferred language', opts: [R, O], tpl: R, why: KEEP + 'patient app and printed copies.', as: ['English', 'हिंदी', 'ગુજરાતી'] },
     { id: 'address', l: 'Address', opts: [R, O, H], tpl: O }, { id: 'emergency', l: 'Emergency contact', opts: [R, O, H], tpl: O },
     { id: 'abha', l: 'ABHA number', opts: [R, O, H], tpl: O }, { id: 'job', l: 'Occupation', opts: [R, O, H], tpl: H },
-    { id: 'source', l: 'Referral source', opts: [R, O], tpl: R, why: 'Used for referrer letters and reports' },
+    { id: 'source', l: 'Referral source', opts: [R, O], tpl: R, why: KEEP + 'referrer letters and reports.' },
     { id: 'consent', l: 'Consent', lock: true, why: ID, as: 'check' }
   ];
   const FIELD_SETS = FIELDS.filter((f) => !f.lock).map((f) => pick('r_' + f.id, f.l + ' on Registration', f.opts, f.tpl, { sec: 'fields', field: f.id }));
-
-  /* ---------- The other pages, as they were ---------- */
-  const rest = (id, l, sec) => sw(id, l, { sec, cat: '' });
-  const REST = [rest('soap', 'SOAP documentation', 'forms'), rest('sessions', 'Therapy sessions', 'scheduling'), rest('sched', 'Scheduling', 'scheduling'), rest('billint', 'Billing integration', 'billing'), rest('prom', 'PROM', 'experience'), rest('prem', 'PREM', 'experience'), rest('outcomes', 'Clinical outcomes', 'reports')];
 
   /* ---------- Who decides what ---------- */
   const OWNED = ['Patient identity and UHID', 'Signatures and signed records', 'Addenda instead of edits', 'Tenant isolation', 'Audit history', 'Outcome measure scoring', 'One deduction per session'];
@@ -130,6 +126,6 @@
   PH.CFG_DATA = {
     DESK, CENTRAL, COORD, SERVICES, CAPS, PLANNED, CORE, QUESTIONS, STARTS, JOURNEY, ALSO, FIRST, ENTRY, JOURNEYS, FLOWS, STEPS, ROLES, EFFECTS, NEEDS, DONE, PAGES, PAGE_COUNT: 42, FIELDS, OWNED,
     /* Added steps and fields are kept as text, one a line, so two drafts compare like any other value */
-    SETTINGS: [].concat(QUESTIONS.filter((q) => !q.fixed), FEATURES, CAPS, [pick('first', 'How new patients start', FIRST, FIRST[0], { sec: 'workflows' })], STEP_SETS, [{ id: 'newsteps', l: 'Added steps', k: 'list', tpl: '', sec: 'steps' }], FIELD_SETS, [{ id: 'newfields', l: 'Added fields on Registration', k: 'list', tpl: '', sec: 'fields' }], REST)
+    SETTINGS: [].concat(QUESTIONS.filter((q) => !q.fixed), FEATURES, CAPS, [pick('first', 'How new patients start', FIRST, FIRST[0], { sec: 'workflows' })], STEP_SETS, [{ id: 'newsteps', l: 'Added steps', k: 'list', tpl: '', sec: 'steps' }], FIELD_SETS, [{ id: 'newfields', l: 'Added fields on Registration', k: 'list', tpl: '', sec: 'fields' }])
   };
 })();

@@ -23,7 +23,7 @@ Referrals | Internal and external referrals with acceptance | HRC | beta 0.6
 Contact centre and CRM | Enquiries, call-backs, campaigns | HRC
 Online booking and patient portal | Web and app booking, payments and reports for patients | HRCLD
 Teleconsultation | Video consults, e-prescriptions and follow-up calls | HRC
-Queue Management System | Kiosk tokens with name and mobile, counter screens, waiting-area displays and live phone tracking · Essentials, Plus or Pro by package | HRCDL | live 2.0 2026-11`,
+Queue Management System | Kiosk tokens with name and mobile, counter screens, waiting-area displays and live phone tracking, Essentials, Plus or Pro by package | HRCDL | live 2.0 2026-11`,
     'Clinical care': `
 Clinical records | Shared problem list, notes, documents and allergies | HRC | beta 0.6
 OPD | Doctor consultations and prescriptions in outpatient clinics | HRC
@@ -92,7 +92,7 @@ Endoscopy and minor procedures | Procedure rooms, scopes and reports | HC`,
 Patient app | Patient and caregiver app for booking, care, records and payments | * | beta 0.8
 Doctor and clinician app | Mobile and tablet app for doctors, therapists and nurses | HRC | beta 0.6
 Feedback and complaints | Surveys, complaints and escalation | * | beta 0.6
-Patient Engagement · shared capability | Reusable programme builder · reminders, follow-up tasks, optional milestones and benefits · any module can attach a programme | HRC | beta 0.6`,
+Patient Engagement, shared capability | Reusable programme builder, reminders, follow-up tasks, optional milestones and benefits, any module can attach a programme | HRC | beta 0.6`,
     'Quality and governance': `
 Quality and incidents | Incidents, audits and indicators | HRC | beta 0.7
 Consent and privacy | Consent records and data-sharing preferences | *
