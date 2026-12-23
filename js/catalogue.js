@@ -1,27 +1,17 @@
 /* Module catalogue: the list of modules, and the overview page of one module. js/module-config.js has its configuration workspace.
-   Names, descriptions and counts come from the screens this redesign replaces. Anything made up is labelled as a sample on the page. */
+   js/catalogue-modules.js has the 96 modules. Anything made up is labelled as a sample on the page. */
 (function () {
   const { computed } = Vue;
   const arrow = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>';
 
   /* ---------- What is in the catalogue ---------- */
-  const TOTAL = 96;
-  const CATS = [['Core platform', 10], ['Patient access', 7], ['Clinical care', 12], ['Specialities', 20], ['Blood and tissue banks', 3], ['Diagnostics', 6], ['Pharmacy and supply chain', 7], ['Revenue and billing', 6], ['Procedures and theatres', 3], ['Apps and patient experience', 4], ['Quality and governance', 4], ['Reporting and analytics', 3], ['Hospital support services', 6], ['Platform administration', 5]];
-  const STATUS = { live: { l: 'Live', n: 16, dot: '#2E9E6A' }, beta: { l: 'Beta', n: 17, dot: '#4650C6' }, planned: { l: 'Planned', n: 63, dot: '#8C93AE' } };
-  const TYPES = [['Hospitals', 92], ['Clinics', 64], ['Rehabilitation centres', 48], ['Pharmacies', 33], ['Labs', 40], ['Diagnostic centres', 42]];
-  const mod = (id, name, about, types) => ({ id, name, about, types, cat: 'Specialities', status: 'planned', ver: '', date: '', caps: [] });
-  /* Only the modules the old screen showed. The other 87 are counted, not listed. */
-  const MODULES = [
-    Object.assign(mod('rehabilitation', 'Rehabilitation', 'Multidisciplinary rehab from referral to discharge and follow-up', ['Hospitals', 'Rehabilitation centres', 'Clinics']), { status: 'live', ver: '2.4', date: '2026-11-03' }),
-    mod('ophthalmology', 'Ophthalmology', 'Optometry, device readings, cataract and laser pathways, glasses Rx', ['Hospitals', 'Clinics']),
-    mod('opticals', 'Opticals', 'Frames and lenses, orders, lab tracking, delivery', ['Hospitals', 'Clinics']),
-    mod('dentistry', 'Dentistry', 'Charting, phased plans, multi-sitting treatment, lab work, recalls', ['Hospitals', 'Clinics']),
-    mod('cardiology', 'Cardiology', 'ECG, echo, cath lab, cardiac rehab', ['Hospitals']),
-    mod('maternity-and-ivf', 'Maternity and IVF', 'Antenatal visits, cycles, embryology records', ['Hospitals', 'Clinics']),
-    mod('oncology-and-day-care-chemo', 'Oncology and day-care chemo', 'Regimens, cycles, dose checks, tumour board', ['Hospitals']),
-    mod('dialysis', 'Dialysis', 'Sessions, machines, vascular access, consumables', ['Hospitals', 'Clinics']),
-    mod('mental-health', 'Mental health', 'Assessments, therapy notes, Mental Healthcare Act forms', ['Hospitals', 'Clinics'])
-  ];
+  const MODULES = PH.CAT_MODULES, CATS = PH.CAT_CATS, TYPES = PH.CAT_TYPES;
+  const STATUS = { live: { l: 'Live', dot: '#2E9E6A' }, beta: { l: 'Beta', dot: '#4650C6' }, planned: { l: 'Planned', dot: '#8C93AE' } };
+  /* Rehabilitation is the only module with pages of its own. The others show what the list says about them. */
+  const hasPage = (m) => m.id === 'rehabilitation';
+  const builtFor = (m) => (m.types.length === TYPES.length ? 'All provider types' : m.types.join(', '));
+  /* Most releases are known by their month only */
+  const released = (d) => (d.length > 7 ? PH.fmtDay(d) : PH.fmtDay(d + '-01').replace(/^1 /, ''));
   /* What Rehabilitation can do, in four groups. The configuration workspace switches the same twenty on and off. */
   PH.REHAB_CAPS = [
     { h: 'Clinical disciplines', items: [['physio', 'Physiotherapy'], ['ot', 'Occupational therapy'], ['speech', 'Speech therapy'], ['swallow', 'Swallowing therapy'], ['psych', 'Psychology'], ['nutrition', 'Nutrition']] },
@@ -29,7 +19,7 @@
     { h: 'Clinical management', items: [['consult', 'Consultant review'], ['plan', 'Shared care plan'], ['soap', 'SOAP documentation'], ['outcomes', 'Clinical outcomes'], ['prom', 'PROM'], ['prem', 'PREM']] },
     { h: 'Operations', items: [['sessions', 'Therapy sessions'], ['sched', 'Scheduling'], ['packages', 'Packages'], ['billint', 'Billing integration', 'Works with the Billing module']] }
   ];
-  MODULES[0].caps = PH.REHAB_CAPS.reduce((a, g) => a.concat(g.items.map((x) => x[1])), []);
+  MODULES.find(hasPage).caps = PH.REHAB_CAPS.reduce((a, g) => a.concat(g.items.map((x) => x[1])), []);
   /* The five it depends on come from the old screen. What each is for, and which are required, are sample rules. */
   const DEPS = [
     { id: 'registration', name: 'Registration', why: 'Patient details for each episode', req: true, gap: 'Rehabilitation can’t be published without it.' },
@@ -51,11 +41,11 @@
 
   /* ---------- State ---------- */
   const KD = 'PRV-10048';
-  const listStart = () => ({ ready: false, scenario: 'default', status: 'ready', retrying: false, q: '', tab: 'all', cat: 'Specialities', type: 'all', sort: 'status', dir: 1, drawer: null });
+  const listStart = () => ({ ready: false, scenario: 'default', status: 'ready', retrying: false, q: '', tab: 'all', cat: 'all', type: 'all', sort: '', dir: 1, drawer: null });
   const modStart = () => ({ run: 0, id: 'rehabilitation', page: 'overview', scenario: 'default', status: 'ready', retrying: false, prov: '', drawer: null });
-  const C = PH.store.cat = Vue.reactive({ role: 'admin', list: listStart(), mod: modStart(), given: [KD], gaps: {}, beta: false, betaOn: [KD], cfg: {} });
+  const C = PH.store.cat = Vue.reactive({ role: 'admin', list: listStart(), mod: modStart(), given: [KD], gaps: {}, beta: false, betaOn: { rehabilitation: [KD] }, cfg: {} });
   PH.CAT = { MODULES, DEPS, KD, C };
-  PH.modOf = (id) => { const m = MODULES.find((x) => x.id === id); return m && m.id === 'rehabilitation' && C.beta ? Object.assign({}, m, { status: 'beta' }) : m || null; };
+  PH.modOf = (id) => { const m = MODULES.find((x) => x.id === id); return m && hasPage(m) && C.beta ? Object.assign({}, m, { status: 'beta' }) : m || null; };
   PH.provOf = (id) => PH.PROVIDERS.find((p) => p.id === id) || null;
   /* The two scope names the brief gives for KD Hospitals; other providers use the facilities on the onboarding list */
   PH.provFacs = (id) => (id === KD ? [{ id: 'ahmedabad', name: 'KD Hospital, Ahmedabad' }] : ((PH.provOf(id) || { fac: [] }).fac || []).map((f) => ({ id: f.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name: PH.provOf(id).name + ', ' + f })));
@@ -103,15 +93,16 @@
 
   /* ---------- Screen 1: the catalogue ---------- */
   const LIST_SCENARIOS = [
-    { id: 'default', label: 'Specialities' }, { id: 'all', label: 'All modules' }, { id: 'combined', label: 'Filters combined' }, { id: 'beta', label: 'A module in beta' },
+    { id: 'default', label: 'All modules' }, { id: 'category', label: 'One category' }, { id: 'combined', label: 'Filters combined' }, { id: 'beta', label: 'Modules in beta' },
     { id: 'nomatch', label: 'Search finds nothing' }, { id: 'loading', label: 'Loading' }, { id: 'error', label: 'Couldn’t load' }
   ];
   const applyList = (s, first) => {
     PH.bumpGen();
     Object.assign(C.list, listStart(), { ready: true, scenario: s, status: 'loading' });
-    C.beta = s === 'beta';
-    if (s === 'all') C.list.cat = 'all';
-    if (s === 'combined') Object.assign(C.list, { cat: 'all', tab: 'planned', type: 'Clinics', q: 'lab' });
+    C.beta = false;
+    if (s === 'category') C.list.cat = 'Specialities';
+    if (s === 'beta') C.list.tab = 'beta';
+    if (s === 'combined') Object.assign(C.list, { tab: 'planned', type: 'Clinics', q: 'lab' });
     if (s === 'nomatch') C.list.q = 'Veterinary';
     if (s !== 'loading') PH.later(PH.delay(first ? 600 : 320), () => { C.list.status = s === 'error' ? 'error' : 'ready'; });
   };
@@ -131,86 +122,97 @@
 <div class="tabs" role="group" aria-label="Release status"><button v-for="t in tabs" :key="t.id" type="button" class="fb" :aria-pressed="L.tab === t.id ? 'true' : 'false'" @click="L.tab = t.id">{{ t.l }} <span class="fb-n">{{ t.n }}</span></button></div>
 <div class="tools">
 <label class="search"><icon n="search"></icon><span class="sr">Search modules</span><input type="search" v-model="L.q" placeholder="Search modules or capabilities" @keydown.esc="L.q = ''"><button v-if="L.q" type="button" class="clr" aria-label="Clear search" @click="L.q = ''"><icon n="x" :size="14"></icon></button></label>
-<label class="sort"><span class="sr">Provider type</span><select class="sel" v-model="L.type"><option value="all">All provider types</option><option v-for="t in TYPES" :key="t[0]" :value="t[0]">{{ t[0] }} ({{ t[1] }})</option></select></label>
+<label class="sort"><span class="sr">Provider type</span><select class="sel" v-model="L.type"><option value="all">All provider types</option><option v-for="t in types" :key="t.l" :value="t.l">{{ t.l }} ({{ t.n }})</option></select></label>
 </div>
 </div>
 <div class="split">
 <side-nav label="Module categories" :groups="cats" :at="L.cat" @go="L.cat = $event"></side-nav>
 <div class="split-m">
-<div class="res"><span role="status" class="res-n">{{ count }}</span><info-tip v-if="part" about="the number of modules" :text="'The counts cover the full catalogue of ' + TOTAL + '. This prototype lists the ' + MODULES.length + ' modules shared so far.'"></info-tip><button v-if="filtered" type="button" class="lnk" @click="clear">Clear filters</button></div>
+<div class="res"><span role="status" class="res-n" tabindex="-1">{{ count }}</span><button v-if="filtered" type="button" class="lnk" @click="clear">Clear filters</button></div>
 <div v-if="L.status === 'error'" class="state" data-fx><span class="state-ic bad"><icon n="cloudOff" :size="22"></icon></span><h3>We couldn’t load the modules</h3><p>The catalogue didn’t respond. Try again in a moment.</p><button type="button" class="b1" :disabled="L.retrying" @click="retry"><span v-if="L.retrying" class="spin"></span><icon v-else n="refresh"></icon>{{ L.retrying ? 'Trying again…' : 'Try again' }}</button></div>
-<div v-else-if="L.status === 'ready' && !rows.length" class="state" data-fx>
-<template v-if="total"><span class="state-ic"><icon n="list" :size="22"></icon></span><h3>{{ total }} {{ what }}</h3><p>Their details aren’t in this prototype yet.</p><button type="button" class="b2" @click="clear">Show Specialities</button></template>
-<template v-else><span class="state-ic"><icon n="searchX" :size="22"></icon></span><h3>No modules match</h3><p>{{ L.q.trim() ? 'Nothing matches “' + L.q.trim() + '”' + (tight ? ' with these filters' : '') : 'Nothing matches these filters' }}. Try another word or clear the filters.</p><button type="button" class="b2" @click="clear">Clear filters</button></template>
-</div>
+<div v-else-if="L.status === 'ready' && !rows.length" class="state" data-fx><span class="state-ic"><icon n="searchX" :size="22"></icon></span><h3>No modules match</h3><p>{{ none }}</p><button type="button" class="b2" @click="clear(true)">{{ other ? 'Look in all modules' : 'Clear filters' }}</button></div>
 <div v-else class="tw"><table class="t mt">
 <thead><tr><th v-for="h in heads" :key="h.l" scope="col" :style="{width: h.w}" :aria-sort="h.k && L.sort === h.k ? (L.dir > 0 ? 'ascending' : 'descending') : null"><button v-if="h.k" type="button" class="th-b" :class="{on: L.sort === h.k}" @click="sort(h.k)">{{ h.l }}<svg class="ic" :class="{up: L.sort === h.k && L.dir < 0}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg></button><template v-else>{{ h.l }}</template></th></tr></thead>
 <tbody v-if="L.status === 'loading'" aria-busy="true"><tr v-for="n in 7" :key="n" class="skr"><th scope="row"><span class="sk" style="width:45%;height:13px"></span><span class="sk" style="width:80%;margin-top:7px"></span></th><td v-for="k in 5" :key="k"><span class="sk" :style="{width: 40 + k * 8 + '%'}"></span></td></tr></tbody>
-<transition-group v-else tag="tbody" name="row" @leave="(el, done) => done()">
-<tr v-for="(m, i) in rows" :key="m.id" :style="{'--i': i}" @click="openRow($event, m)">
-<th scope="row"><a v-if="m.status !== 'planned'" class="pn" :href="'#/modules/' + m.id">{{ m.name }}</a><span v-else class="pn">{{ m.name }}</span><span class="sub-t">{{ m.about }}</span><span v-if="m.hit" class="sub-t hit">Includes {{ m.hit }}</span></th>
-<td data-l="Provider types">{{ m.types.join(', ') }}</td>
+<template v-else><transition-group v-for="g in groups" :key="g.id" tag="tbody" name="row" @leave="(el, done) => done()">
+<tr v-if="g.h" key="h" class="gh"><th scope="rowgroup" colspan="6">{{ g.h }} <span class="fb-n">{{ g.items.length }}</span></th></tr>
+<tr v-for="(m, i) in g.items" :key="m.id" :style="{'--i': Math.min(i, 8)}" @click="openRow($event, m)">
+<th scope="row"><a v-if="hasPage(m)" class="pn" :href="'#/modules/' + m.id">{{ m.name }}</a><span v-else class="pn">{{ m.name }}</span><span class="sub-t">{{ m.about }}</span><span v-if="m.hit" class="sub-t hit">{{ m.hit }}</span></th>
+<td data-l="Provider types">{{ builtFor(m) }}</td>
 <td data-l="Release status"><rel-status :s="m.status"></rel-status></td>
 <td data-l="Version"><template v-if="m.ver">{{ m.ver }}</template><span v-else class="z"><span aria-hidden="true">–</span><span class="sr">None</span></span></td>
-<td data-l="Release date"><template v-if="m.date">{{ fmtDay(m.date) }}</template><span v-else class="z">Not released</span></td>
+<td data-l="Release date"><template v-if="m.date">{{ released(m.date) }}</template><span v-else-if="m.status === 'planned'" class="z">Not released</span><span v-else class="z"><span aria-hidden="true">–</span><span class="sr">None</span></span></td>
 <td><button type="button" class="lnk" :id="'act-' + m.id" :aria-label="act(m) + ': ' + m.name" @click.stop="open(m, true)">{{ act(m) }}</button></td>
 </tr>
-</transition-group>
+</transition-group></template>
 </table></div>
 </div>
 </div>
 </section>
 <transition name="pd"><side-drawer v-if="L.drawer" :title="D.name" :close="close" :submit="saveBeta">
-<template v-if="L.drawer.k === 'planned'">
-<dl class="kv bx"><div><dt>Status</dt><dd><rel-status s="planned"></rel-status></dd></div><div><dt>Category</dt><dd>{{ D.cat }}</dd></div><div><dt>Covers</dt><dd>{{ D.about }}</dd></div><div><dt>Built for</dt><dd>{{ D.types.join(', ') }}</dd></div><div><dt>Release</dt><dd>Not released</dd></div></dl>
-<div class="note"><icon n="info"></icon><span>A planned module can’t be assigned or configured until it is released.</span></div>
+<template v-if="L.drawer.k === 'details'">
+<dl class="kv bx"><div><dt>Status</dt><dd><rel-status :s="D.status"></rel-status></dd></div><div><dt>Category</dt><dd>{{ D.cat }}</dd></div><div><dt>Covers</dt><dd>{{ D.about }}</dd></div><div><dt>Built for</dt><dd>{{ builtFor(D) }}</dd></div><div v-if="D.ver"><dt>Version</dt><dd>{{ D.ver }}</dd></div><div v-if="D.date || D.status === 'planned'"><dt>Release</dt><dd>{{ D.date ? released(D.date) : 'Not released' }}</dd></div></dl>
+<div class="note"><icon n="info"></icon><span>{{ D.status === 'planned' ? 'A planned module can’t be assigned or configured until it is released.' : 'This module’s own page isn’t designed yet. Only Rehabilitation has one.' }}</span></div>
 </template>
 <fieldset v-else class="cks"><legend class="lb">Providers with beta access</legend><div class="opts one"><label v-for="p in provs" :key="p.id"><input type="checkbox" :value="p.id" v-model="L.drawer.on" /><span>{{ p.name }}</span></label></div></fieldset>
-<template #foot><button v-if="L.drawer.k === 'planned'" type="button" class="b2" style="margin-left:auto" @click="close">Close</button><template v-else><button type="button" class="lnk" @click="close">Cancel</button><span class="pd-acts"><button type="submit" class="b1">Save access</button></span></template></template>
+<template #foot><button v-if="L.drawer.k === 'details'" type="button" class="b2" style="margin-left:auto" @click="close">Close</button><template v-else><button type="button" class="lnk" @click="close">Cancel</button><span class="pd-acts"><button type="submit" class="b1">Save access</button></span></template></template>
 </side-drawer></transition>
 </main>`,
     setup() {
       const L = C.list, rank = { live: 0, beta: 1, planned: 2 };
       const all = computed(() => MODULES.map((m) => PH.modOf(m.id)));
       const has = (x, q) => x.toLowerCase().indexOf(q) > -1;
+      /* Every module the search finds, with where it was found. The name counts most, then the description, a capability, the category and who it is built for. */
+      const found = computed(() => {
+        const q = L.q.trim().replace(/\s+/g, ' ').toLowerCase();
+        return all.value.map((m, i) => {
+          const caps = q ? m.caps.filter((c) => has(c, q)) : [], who = builtFor(m);
+          const at = !q || m.name.toLowerCase().indexOf(q) === 0 ? 0 : has(m.name, q) ? 1 : has(m.about, q) ? 2 : caps.length ? 3 : has(m.cat, q) ? 4 : has(who, q) || has(who.replace('Rehab ', 'Rehabilitation '), q) ? 5 : -1;
+          return at < 0 ? null : Object.assign({ i, at, hit: at === 3 ? 'Includes ' + caps.slice(0, 3).join(', ') : at === 4 ? 'In ' + m.cat : '' }, m);
+        }).filter(Boolean);
+      });
+      const pass = (m, skip) => (skip === 'cat' || L.cat === 'all' || m.cat === L.cat) && (skip === 'tab' || L.tab === 'all' || m.status === L.tab) && (skip === 'type' || L.type === 'all' || m.types.indexOf(L.type) > -1);
       const rows = computed(() => {
-        const q = L.q.trim().toLowerCase();
-        const r = all.value.map((m, i) => {
-          const own = !q || has(m.name, q) || has(m.about, q) || m.types.some((t) => has(t, q)), hit = own ? '' : m.caps.filter((c) => has(c, q)).slice(0, 3).join(', ');
-          return own || hit ? Object.assign({ i, hit }, m) : null;
-        }).filter((m) => m && (L.cat === 'all' || m.cat === L.cat) && (L.tab === 'all' || m.status === L.tab) && (L.type === 'all' || m.types.indexOf(L.type) > -1));
-        const by = { name: (a, b) => a.name.localeCompare(b.name), status: (a, b) => rank[a.status] - rank[b.status], date: (a, b) => (b.date || '').localeCompare(a.date || '') }[L.sort];
-        /* Unreleased modules stay at the end, whichever way the dates run */
-        return r.sort((a, b) => (L.sort === 'date' && !a.date !== !b.date ? (a.date ? -1 : 1) : by(a, b) * L.dir) || a.i - b.i);
+        const by = { name: (a, b) => a.name.localeCompare(b.name), status: (a, b) => rank[a.status] - rank[b.status], date: (a, b) => b.date.localeCompare(a.date) }[L.sort];
+        /* Modules without a release date stay at the end, whichever way the dates run */
+        return found.value.filter((m) => pass(m)).sort((a, b) => (by ? (L.sort === 'date' && !a.date !== !b.date ? (a.date ? -1 : 1) : by(a, b) * L.dir) : a.at - b.at) || a.i - b.i);
       });
-      /* The catalogue's own count is known for one filter at a time. For several at once only the listed modules can be counted. */
-      const on = computed(() => [L.cat !== 'all', L.tab !== 'all', L.type !== 'all'].filter(Boolean).length);
-      const total = computed(() => {
-        if (L.q.trim() || on.value > 1) return null;
-        return L.cat !== 'all' ? CATS.find((c) => c[0] === L.cat)[1] : L.tab !== 'all' ? STATUS[L.tab].n : L.type !== 'all' ? TYPES.find((t) => t[0] === L.type)[1] : TOTAL;
+      /* All modules come under their category. A search or a sort makes one list of them, best match or first in order at the top. */
+      const groups = computed(() => {
+        if (L.cat !== 'all' || L.sort || L.q.trim()) return [{ id: L.cat, items: rows.value }];
+        return CATS.map((c) => ({ id: c, h: c, items: rows.value.filter((m) => m.cat === c) })).filter((g) => g.items.length);
       });
-      const part = computed(() => L.status === 'ready' && !!total.value && rows.value.length > 0 && rows.value.length < total.value);
+      /* How many modules each choice would show, given the search and the other filters */
+      const tally = (skip, test) => found.value.filter((m) => pass(m, skip) && (!test || test(m))).length;
+      const other = computed(() => (L.cat === 'all' ? 0 : tally('cat')));
       const word = (n) => n + (n === 1 ? ' module' : ' modules');
-      const clear = () => Object.assign(L, { q: '', tab: 'all', type: 'all', cat: 'Specialities' });
-      const act = (m) => (m.status === 'live' ? 'Open module' : m.status === 'planned' ? 'View details' : can.assign() ? 'Manage beta access' : 'View module');
+      const clear = (empty) => { if (empty === true && other.value) L.cat = 'all'; else Object.assign(L, { q: '', tab: 'all', type: 'all' }); focusOn('.cat .res-n'); };
+      /* A shorter list would leave the page scrolled past its end, so a new category starts at the top */
+      Vue.watch(() => L.cat, () => Vue.nextTick(() => { const el = document.querySelector('.cat .split'), y = el ? el.getBoundingClientRect().top : 0; if (y < 0) window.scrollTo(0, window.scrollY + y - 57); }));
+      const act = (m) => (m.status === 'live' ? 'Open module' : m.status === 'planned' ? 'View details' : can.assign() ? 'Manage access' : 'View module');
       const open = (m, fromAct) => {
-        if (m.status === 'planned') L.drawer = { k: 'planned', id: m.id };
-        else if (fromAct && m.status === 'beta' && can.assign()) L.drawer = { k: 'beta', id: m.id, on: C.betaOn.slice() };
-        else PH.go('#/modules/' + m.id);
+        if (fromAct && m.status === 'beta' && can.assign()) L.drawer = { k: 'beta', id: m.id, on: (C.betaOn[m.id] || []).slice() };
+        else if (hasPage(m)) PH.go('#/modules/' + m.id);
+        else L.drawer = { k: 'details', id: m.id };
       };
       const close = () => { const id = L.drawer && L.drawer.id; L.drawer = null; focusOn('#act-' + id); };
       const D = computed(() => (L.drawer ? PH.modOf(L.drawer.id) : null) || {});
       return {
-        L, C, D, TYPES, TOTAL, MODULES, rows, total, part, clear, act, open, close, fmtDay: PH.fmtDay, provs: PH.PROVIDERS,
-        tabs: [{ id: 'all', l: 'All', n: TOTAL }].concat(Object.keys(STATUS).map((k) => ({ id: k, l: STATUS[k].l, n: STATUS[k].n }))),
-        cats: [{ items: [{ id: 'all', l: 'All modules', n: TOTAL }].concat(CATS.map((c) => ({ id: c[0], l: c[0], n: c[1] }))) }],
-        heads: [{ l: 'Module', k: 'name', w: '32%' }, { l: 'Provider types', w: '17%' }, { l: 'Status', k: 'status', w: '11.5%' }, { l: 'Version', w: '8.5%' }, { l: 'Release date', k: 'date', w: '15%' }, { l: 'Action', w: '16%' }],
-        sort: (k) => { if (L.sort === k) L.dir = -L.dir; else Object.assign(L, { sort: k, dir: 1 }); },
-        tight: computed(() => on.value > 0), filtered: computed(() => !!L.q.trim() || L.tab !== 'all' || L.type !== 'all'),
-        count: computed(() => (L.status === 'loading' ? 'Loading modules…' : L.status === 'error' ? '' : part.value ? 'Showing ' + rows.value.length + ' of ' + total.value + ' modules' : word(total.value && !rows.value.length ? total.value : rows.value.length))),
-        what: computed(() => (L.cat !== 'all' ? 'modules in ' + L.cat : L.tab !== 'all' ? STATUS[L.tab].l.toLowerCase() + ' modules' : 'modules')),
+        L, C, D, rows, groups, other, clear, act, open, close, hasPage, builtFor, released, provs: PH.PROVIDERS,
+        tabs: computed(() => [{ id: 'all', l: 'All', n: tally('tab') }].concat(Object.keys(STATUS).map((k) => ({ id: k, l: STATUS[k].l, n: tally('tab', (m) => m.status === k) })))),
+        types: computed(() => TYPES.map((t) => ({ l: t, n: tally('type', (m) => m.types.indexOf(t) > -1) }))),
+        cats: computed(() => [{ items: [{ id: 'all', l: 'All modules', n: tally('cat') }].concat(CATS.map((c) => ({ id: c, l: c, n: tally('cat', (m) => m.cat === c) }))) }]),
+        heads: [{ l: 'Module', k: 'name', w: '30%' }, { l: 'Provider types', w: '20.5%' }, { l: 'Status', k: 'status', w: '10.5%' }, { l: 'Version', w: '9.5%' }, { l: 'Release date', k: 'date', w: '13.5%' }, { l: 'Action', w: '16%' }],
+        /* A third press goes back to the catalogue's own order */
+        sort: (k) => { if (L.sort !== k) Object.assign(L, { sort: k, dir: 1 }); else if (L.dir > 0) L.dir = -1; else Object.assign(L, { sort: '', dir: 1 }); },
+        filtered: computed(() => !!L.q.trim() || L.tab !== 'all' || L.type !== 'all'),
+        count: computed(() => (L.status === 'loading' ? 'Loading modules…' : L.status === 'error' ? '' : word(rows.value.length))),
+        none: computed(() => {
+          const q = L.q.trim(), what = (q ? '“' + q + '”' : '') + (L.tab !== 'all' || L.type !== 'all' ? (q ? ' with these filters' : 'these filters') : ''), n = other.value;
+          return n ? 'Nothing in ' + L.cat + ' matches ' + what + '. ' + word(n) + (n === 1 ? ' in another category does.' : ' in other categories do.') : 'Nothing matches ' + what + '. Try another word or clear the filters.';
+        }),
         openRow: (e, m) => { if (!e.target.closest('a,button')) open(m); },
-        saveBeta: () => { if (L.drawer.k !== 'beta') return; C.betaOn = L.drawer.on.slice(); const n = C.betaOn.length; close(); PH.toast('Beta access saved for ' + n + (n === 1 ? ' provider.' : ' providers.'), 'success'); },
+        saveBeta: () => { if (L.drawer.k !== 'beta') return; C.betaOn[L.drawer.id] = L.drawer.on.slice(); const n = L.drawer.on.length; close(); PH.toast('Beta access saved for ' + n + (n === 1 ? ' provider.' : ' providers.'), 'success'); },
         retry: () => { L.retrying = true; PH.later(PH.delay(900), () => { Object.assign(L, { retrying: false, status: 'ready', scenario: 'default' }); setUrl(''); PH.toast('Modules loaded.', 'success'); }); }
       };
     }
@@ -356,7 +358,7 @@
       setUrl(s === this.scenarios(R())[0].id ? '' : s);
     },
     restart(r) { this.setScenario(this.scenario(r), r); },
-    reset() { Object.assign(C, { role: 'admin', given: [KD], gaps: {}, beta: false, betaOn: [KD] }); Object.assign(C.list, listStart()); Object.assign(C.mod, modStart()); PH.CFG.reset(); },
+    reset() { Object.assign(C, { role: 'admin', given: [KD], gaps: {}, beta: false, betaOn: { rehabilitation: [KD] } }); Object.assign(C.list, listStart()); Object.assign(C.mod, modStart()); PH.CFG.reset(); },
     proto: {
       name: 'Module catalogue',
       items: [

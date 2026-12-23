@@ -91,9 +91,11 @@ A module is a product area. A capability is something it does.
 
 ### Catalogue
 
-- Search looks at names, descriptions, provider types and capabilities. It works together with the status, provider type and category filters.
-- The totals (96 modules, and the count for each status, provider type and category) come from the earlier design. Only the nine modules it named are listed, so the page says how many of the total it shows.
-- A planned module has a details page only. It can't be assigned.
+- All 96 modules are in `js/catalogue-modules.js`, one line each: name, what it covers, who it is built for, and its release. Every count on the page is worked out from that list.
+- All modules come grouped by category, in the list's own order. A search or a sort turns them into one list, best match first. Pressing a column heading a third time brings the groups back.
+- Search looks at names, descriptions, provider types, categories and capabilities. It works together with the status, provider type and category filters, and each filter shows how many modules it would leave.
+- Rehabilitation is the only module with its own page. The others open a drawer with what the list says about them. A beta module opens its provider access.
+- A planned module can't be assigned.
 
 ### Module overview
 
@@ -126,7 +128,7 @@ Click **Prototype controls** in the header, or press **P**, to open the panel. P
 | Plan and billing step | In progress · Just started · More than the plan includes · Enterprise, custom contract · All fields correct · All sections complete · Validation errors · Submitted (read-only) |
 | KYC step | In progress · Just started · Document sent back · Documents verified · Waiting for signature · Ready to countersign · Signing declined · Signing link expired · Plan not finished · All complete · Submitted (read-only) |
 | Final review | Steps still to finish · Ready to submit · Waiting for the reviewer · What the reviewer sees · Changes requested · Approved · Provider created |
-| Module catalogue | Specialities · All modules · Filters combined · A module in beta · Search finds nothing · Loading · Couldn’t load |
+| Module catalogue | All modules · One category · Filters combined · Modules in beta · Search finds nothing · Loading · Couldn’t load |
 | Module overview | No provider chosen · KD Hospitals chosen · A dependency is missing · Provider without the module · Module in beta · Loading · Couldn’t load |
 | Module configuration | Draft in progress · Nothing changed · Unsaved changes · Changing scope with unsaved changes · Facility with its own values · Profile that changes overrides · Platform template updated · Two people editing · Draft couldn’t be saved · Validation errors · A dependency is missing · Never published · Module not assigned · Module taken away · Module in beta · Read-only · Loading · Couldn’t load |
 | Preview | Preview the draft · Nothing changed |
