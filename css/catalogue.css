@@ -73,7 +73,7 @@
 .cat .st-t .gh,.cat .st-t .gh th{display:block;width:auto!important}.cat .st-t .wh,.cat .st-t .wh-h{display:none!important}
 .st-t td[data-l]::before,.dt:not(.ht) td[data-l]::before{content:attr(data-l);display:block;font-size:12px;line-height:17px;font-weight:500;color:#5A6080}
 .cat .st-t tbody:last-child tr:last-child,.cat .dt:not(.ht) tr:last-child{border-bottom:0}.cat .dt.pt tbody tr{grid-template-columns:repeat(3,minmax(0,1fr))}
-.cat .st-t .mod{background:#F6F7FF;box-shadow:inset 3px 0 0 #4650C6}.cat .st-t .mod>:first-child{box-shadow:none}.cat .st-t .sel{height:44px}
+.cat .st-t tbody:not(:last-child) tr:last-child:not(.gh)>*{border:0}.cat .st-t tr.mod{background:linear-gradient(#4650C6,#4650C6) 0 0/3px 100% no-repeat #F6F7FF}.cat .st-t tr.mod>:first-child{background:none}.cat .st-t .sel{height:44px}
 }
 @container tw (max-width:380px){.cat .dt.pt tbody tr{grid-template-columns:minmax(0,1fr)}.cat .dt:not(.df):not(.ht) td:last-child{grid-column:1/-1}}
 
@@ -113,7 +113,7 @@
 .st-t.nw th:nth-child(1){width:29%}.st-t.nw th:nth-child(2){width:20%}.st-t.nw th:nth-child(3){width:23%}.st-t.nw th:nth-child(4){width:auto}
 .rs{display:block;margin-left:20px;padding:2px 0!important;font-size:12.5px}
 .cat .st-t .gh th{padding:9px 16px;background:#FBFBFE;font-size:12.5px;font-weight:700;color:#5A6080}
-.cat .st-t .mod>*{background:#F6F7FF}.cat .st-t .mod>:first-child{box-shadow:inset 3px 0 0 #4650C6}
+.cat .st-t .mod>*{background:#F6F7FF}.cat .st-t .mod>:first-child{background:linear-gradient(#4650C6,#4650C6) 0 0/3px 100% no-repeat #F6F7FF}
 .tag{display:inline-block;margin-left:8px;padding:0 7px;border-radius:6px;background:#E8EAFC;color:#2F379E;font-size:11px;line-height:18px;font-weight:700;vertical-align:1px}.tag.un{background:#FFF3D6;color:#7A5200}
 .st-t .tog{display:inline-flex;gap:8px}.tog-w{min-width:22px;font-weight:600}.st-t .sel{width:100%;max-width:180px}.st-t .sel:disabled{background-color:#F7F8FC;color:#3A3F5C;cursor:default}
 .src{display:inline-flex;align-items:flex-start;gap:6px;color:#5A6080}.src .ic{width:14px;height:14px;margin-top:3px}.src.own{color:#2F379E;font-weight:700}
