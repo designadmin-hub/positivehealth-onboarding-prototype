@@ -14,7 +14,7 @@ Every other menu in the sidebar opens a page that says its screen is still to be
 
 ### Side menu
 
-- Ten groups and 39 menus. The menu scrolls on its own, and the open one is kept in sight.
+- 11 groups and 39 menus. The menu scrolls on its own, and the open one is kept in sight.
 - **Search** filters by menu or group name. Press Ctrl K (⌘K on a Mac) from anywhere, Enter to open the first match, the arrow keys to move through the list, and Esc to clear.
 - **Collapse** leaves a narrow strip of icons. Hover or tab to an icon to see its name. The choice is remembered on this device.
 - On phones the menu opens from the Menu button, with search at the top.
