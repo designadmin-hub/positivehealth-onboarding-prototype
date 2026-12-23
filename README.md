@@ -87,7 +87,7 @@ A module is a product area. A capability is something it does.
 | --- | --- |
 | `#/modules` | Module catalogue |
 | `#/modules/rehabilitation` | Module overview |
-| `#/modules/rehabilitation/configure/PRV-10048/overview` | Configuration workspace. The last part is the page: `overview`, `capabilities`, `workflows`, `forms`, `scheduling`, `billing`, `experience`, `reports`, `preview`, `review` or `history`. |
+| `#/modules/rehabilitation/configure/PRV-10048/overview` | Configuration workspace. The last part is the page: `overview`, `setup`, `features`, `capabilities`, `workflows`, `steps`, `fields`, `forms`, `scheduling`, `billing`, `experience`, `reports`, `preview`, `review` or `history`. |
 
 ### Catalogue
 
@@ -105,10 +105,16 @@ A module is a product area. A capability is something it does.
 
 ### Configuration workspace
 
+- The settings, their first values and their wording come from the old app’s Rehabilitation configuration. What its screens don’t show says it isn’t part of the redesign yet: the other ways to start, the IPD steps, the admin pages, and the fields of every page except Registration.
 - Values come down three levels: platform template, organisation defaults, facility overrides. Each row says which level its value comes from. **Reset to inherited** removes the override.
 - Three states are kept apart: what is published, the saved draft, and what changed since the last save.
 - Changing provider or facility, or leaving, with unsaved changes asks whether to save, discard or cancel.
 - A provider profile fills the draft after a comparison. Overrides stay unless you untick them. The provider's name and type never change.
+- **Guided setup** asks eight questions. Saying there is no rehab front desk moves its work to central reception. The same answers decide who does the first four steps in **Steps and owners**, so a change in one shows in the other.
+- A step opens in a drawer, and nothing changes until it is applied to the draft. Discharge and care plan sign-off are protected: only a physician does them.
+- In **Pages and fields**, protected fields can’t change, and some fields can be optional but never hidden. The preview shows the draft or what is published.
+- **Search any setting** goes to the setting itself, on whichever page it is.
+- A first publication lists what it turns on or chooses, and leaves out what stays off.
 - Publishing happens only on Review changes. It is blocked until there is a profile, at least one discipline, at least one care setting and every required dependency. Warnings have to be ticked as reviewed.
 - Publishing affects new work only. Started episodes keep their version.
 - Restoring a version makes a new draft. It never changes the live version.
@@ -130,9 +136,9 @@ Click **Prototype controls** in the header, or press **P**, to open the panel. P
 | Final review | Steps still to finish · Ready to submit · Waiting for the reviewer · What the reviewer sees · Changes requested · Approved · Provider created |
 | Module catalogue | All modules · One category · Filters combined · Modules in beta · Search finds nothing · Loading · Couldn’t load |
 | Module overview | No provider chosen · KD Hospitals chosen · A dependency is missing · Provider without the module · Module in beta · Loading · Couldn’t load |
-| Module configuration | Draft in progress · Nothing changed · Unsaved changes · Changing scope with unsaved changes · Facility with its own values · Profile that changes overrides · Platform template updated · Two people editing · Draft couldn’t be saved · Validation errors · A dependency is missing · Never published · Module not assigned · Module taken away · Module in beta · Read-only · Loading · Couldn’t load |
+| Module configuration, Guided setup, Steps and owners, Pages and fields | Draft in progress · Nothing changed · Unsaved changes · Changing scope with unsaved changes · Facility with its own values · Profile that changes overrides · Platform template updated · Two people editing · Draft couldn’t be saved · Validation errors · Central reception instead of a rehab desk · A dependency is missing · Never published · Module not assigned · Module taken away · Module in beta · Read-only · Loading · Couldn’t load |
 | Preview | Preview the draft · Nothing changed |
-| Review changes | Ready, with a warning · Ready, nothing to check · Blocked · Blocked by a dependency · Nothing to review · Needs approval · Waiting for approval · Approved · Can’t publish · Confirm publishing · Publishing failed · Published · Scheduled |
+| Review changes | Ready, with a warning · Central reception instead of a rehab desk · Ready, nothing to check · Blocked · Blocked by a dependency · Nothing to review · Needs approval · Waiting for approval · Approved · Can’t publish · Confirm publishing · Publishing failed · Published · Scheduled |
 | Publish history | Four versions · Comparing two versions · Restoring a version · Never published |
 
 Finer controls:
@@ -171,8 +177,10 @@ Vue 3 and the fonts load from a CDN, so you need an internet connection.
 - `js/facilities.js`, `js/modules.js`, `js/plan.js`, `js/kyc.js`: steps 2 to 5, each with its markup, logic and scenarios.
 - `js/review.js`: step 6, Final review. Each step describes itself to it with `recap`.
 - `js/catalogue.js`: the Module Catalogue flow: its data, the catalogue and the module overview.
+- `js/module-config-data.js`: every setting of the Rehabilitation configuration, with its wording and first value.
 - `js/module-config.js`: the configuration workspace: values, drafts, checks and scenarios.
-- `js/module-config-pages.js`: the pages of that workspace.
+- `js/module-config-parts.js`: guided setup, features, patient entry, steps, pages and fields, and the search across settings.
+- `js/module-config-pages.js`: the other pages of that workspace, and the workspace itself.
 - `css/catalogue.css`: styles for the Module Catalogue flow.
 - `js/controls.js`: the prototype controls panel.
 - `js/app.js`: the shell (sidebar and its menus, header, modal, toasts).

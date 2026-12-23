@@ -30,7 +30,7 @@ window.PH_CSS = Promise.all(['app', 'catalogue'].map(function (f) {
 <script>
 /* Load the app's scripts in order, once the styles are in, so the page never shows unstyled. */
 window.PH_CSS.then(function () {
-  ['data', 'store', 'components', 'steps', 'org-template', 'org', 'facilities', 'modules', 'plan', 'kyc', 'review', 'list', 'catalogue-modules', 'catalogue', 'module-config', 'module-config-pages', 'controls', 'app'].forEach(function (f) {
+  ['data', 'store', 'components', 'steps', 'org-template', 'org', 'facilities', 'modules', 'plan', 'kyc', 'review', 'list', 'catalogue-modules', 'catalogue', 'module-config-data', 'module-config', 'module-config-parts', 'module-config-pages', 'controls', 'app'].forEach(function (f) {
     var s = document.createElement('script');
     s.src = 'js/' + f + '.js?v=' + window.PH_V;
     s.async = false;

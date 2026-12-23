@@ -12,7 +12,7 @@
   const builtFor = (m) => (m.types.length === TYPES.length ? 'All provider types' : m.types.join(', '));
   /* Most releases are known by their month only */
   const released = (d) => (d.length > 7 ? PH.fmtDay(d) : PH.fmtDay(d + '-01').replace(/^1 /, ''));
-  /* What Rehabilitation can do, in four groups. The configuration workspace switches the same twenty on and off. */
+  /* What Rehabilitation can do, in four groups, as the old overview lists it. What a provider can configure is in js/module-config-data.js. */
   PH.REHAB_CAPS = [
     { h: 'Clinical disciplines', items: [['physio', 'Physiotherapy'], ['ot', 'Occupational therapy'], ['speech', 'Speech therapy'], ['swallow', 'Swallowing therapy'], ['psych', 'Psychology'], ['nutrition', 'Nutrition']] },
     { h: 'Care settings', items: [['opd', 'OPD'], ['ipd', 'IPD bedside'], ['home', 'Home visits'], ['day', 'Day care']] },
@@ -71,7 +71,7 @@
   PH.SideNav = {
     props: { groups: Array, at: String, label: String, back: Object },
     emits: ['go'],
-    template: `<div class="sn"><a v-if="back" class="sn-back" :href="back.href"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>{{ back.l }}</a>
+    template: `<div class="sn"><a v-if="back" class="sn-back" :href="back.href"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>{{ back.l }}</a><slot></slot>
 <nav class="sn-l" :aria-label="label"><div v-for="g in groups" :key="g.h || 'all'" role="group" :aria-label="g.h || null"><div v-if="g.h" class="sn-h" aria-hidden="true">{{ g.h }}</div>
 <button v-for="x in g.items" :key="x.id" type="button" class="sn-i" :class="{on: x.id === at}" :aria-current="x.id === at ? 'true' : null" @click="$emit('go', x.id)"><span>{{ x.l }}</span><span v-if="x.n != null && x.n !== ''" class="sn-n" :class="{hot: x.hot}">{{ x.n }}<span v-if="x.nl" class="sr"> {{ x.nl }}</span></span></button></div></nav>
 <label class="sn-s"><span class="sr">{{ label }}</span><select class="sel" :value="at" @change="$emit('go', $event.target.value)"><template v-for="g in groups" :key="g.h || 'all'"><optgroup v-if="g.h" :label="g.h"><option v-for="x in g.items" :key="x.id" :value="x.id">{{ x.l }}</option></optgroup><template v-else><option v-for="x in g.items" :key="x.id" :value="x.id">{{ x.l }}{{ x.n != null ? ' (' + x.n + ')' : '' }}</option></template></template></select></label></div>`
@@ -364,7 +364,10 @@
       items: [
         { id: 'cat-list', label: 'Module catalogue', hash: () => '#/modules', match: (r) => r.step === 'list' && r.name === 'catalogue' },
         { id: 'cat-mod', label: 'Module overview', hash: () => '#/modules/rehabilitation', match: (r) => r.step === 'module' },
-        { id: 'cat-cfg', label: 'Module configuration', hash: () => cfgHash(KD), match: (r) => r.step === 'configure' && ['preview', 'review', 'history'].indexOf(r.sec) < 0 },
+        { id: 'cat-cfg', label: 'Module configuration', hash: () => cfgHash(KD), match: (r) => r.step === 'configure' && ['setup', 'steps', 'fields', 'preview', 'review', 'history'].indexOf(r.sec) < 0 },
+        { id: 'cat-set', label: 'Guided setup', hash: () => cfgHash(KD, 'setup'), match: (r) => r.step === 'configure' && r.sec === 'setup' },
+        { id: 'cat-stp', label: 'Steps and owners', hash: () => cfgHash(KD, 'steps'), match: (r) => r.step === 'configure' && r.sec === 'steps' },
+        { id: 'cat-fld', label: 'Pages and fields', hash: () => cfgHash(KD, 'fields'), match: (r) => r.step === 'configure' && r.sec === 'fields' },
         { id: 'cat-pre', label: 'Preview', hash: () => cfgHash(KD, 'preview'), match: (r) => r.step === 'configure' && r.sec === 'preview' },
         { id: 'cat-rev', label: 'Review changes', hash: () => cfgHash(KD, 'review'), match: (r) => r.step === 'configure' && r.sec === 'review' },
         { id: 'cat-his', label: 'Publish history', hash: () => cfgHash(KD, 'history'), match: (r) => r.step === 'configure' && r.sec === 'history' }

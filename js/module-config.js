@@ -1,46 +1,51 @@
 /* Module catalogue, the configuration workspace: its values, drafts, checks and scenarios. js/module-config-pages.js draws it.
    A configuration is { profile, org, fac }. org and fac hold only values someone set themselves, so where a value comes from is recorded, never guessed. */
 (function () {
-  const C = PH.CAT.C, KD = PH.CAT.KD, focusOn = PH.catFocus, can = PH.catCan, clone = PH.clone;
+  const C = PH.CAT.C, KD = PH.CAT.KD, D = PH.CFG_DATA, focusOn = PH.catFocus, can = PH.catCan, clone = PH.clone;
 
   /* ---------- What can be configured ---------- */
-  const SECTIONS = [
-    { id: 'overview', l: 'Overview' }, { id: 'capabilities', l: 'Clinical capabilities' }, { id: 'workflows', l: 'Workflows' }, { id: 'forms', l: 'Forms and approvals' }, { id: 'scheduling', l: 'Scheduling' }, { id: 'billing', l: 'Billing' }, { id: 'experience', l: 'Patient experience' }, { id: 'reports', l: 'Reports' },
-    { id: 'preview', l: 'Preview' }, { id: 'review', l: 'Review changes' }, { id: 'history', l: 'Publish history' }
+  const GROUPS = [
+    { h: 'Configuration', items: [['overview', 'Overview'], ['setup', 'Guided setup'], ['features', 'Features'], ['capabilities', 'Clinical capabilities']] },
+    { h: 'Workflow', items: [['workflows', 'Patient entry'], ['steps', 'Steps and owners'], ['fields', 'Pages and fields']] },
+    { h: 'More settings', items: [['forms', 'Forms and approvals'], ['scheduling', 'Scheduling'], ['billing', 'Billing'], ['experience', 'Patient experience'], ['reports', 'Reports']] },
+    { h: 'Review and publication', items: [['preview', 'Preview'], ['review', 'Review changes'], ['history', 'Publish history']] }
   ];
-  /* The page each capability is set on. Every one of the twenty has exactly one place. */
-  const AT = { consult: 'workflows', plan: 'workflows', soap: 'forms', sessions: 'scheduling', sched: 'scheduling', packages: 'billing', billint: 'billing', prom: 'experience', prem: 'experience', outcomes: 'reports' };
-  const WHERE = 'Walk-in and referral services, assessment requests, care-plan therapies';
-  const FIRST = ['Consultant-first', 'Therapist-first'];
-  const SETTINGS = [{ id: 'first', l: 'Workflow type', cat: 'Workflow', sec: 'workflows', k: 'pick' }];
-  PH.REHAB_CAPS.forEach((g) => g.items.forEach((x) => SETTINGS.push({ id: x[0], l: x[1], cat: g.h, sec: AT[x[0]] || 'capabilities', k: 'sw', where: g.h === 'Clinical disciplines' ? WHERE : '' })));
-  const setOf = (id) => SETTINGS.find((s) => s.id === id);
-  const DISC = PH.REHAB_CAPS[0].items.map((x) => x[0]), CARE = PH.REHAB_CAPS[1].items.map((x) => x[0]);
+  const SECTIONS = GROUPS.reduce((a, g) => a.concat(g.items.map((x) => ({ id: x[0], l: x[1] }))), []);
+  const { SETTINGS, CAPS, FIRST, DESK, CENTRAL, COORD, STEPS } = D, byId = new Map(SETTINGS.map((s) => [s.id, s])), setOf = (id) => byId.get(id);
+  const inCat = (c) => CAPS.filter((x) => x.cat === c).map((x) => x.id), DISC = inCat('Disciplines'), CARE = inCat('Care settings'), OPS = inCat('Operations'), NO_IPD = 'No, OPD only';
 
   /* ---------- Provider profiles ---------- */
-  const profile = (id, l, disc, care, first) => ({ id, l, disc, care, first, v: Object.assign({ first }, DISC.reduce((a, k) => Object.assign(a, { [k]: disc.indexOf(k) > -1 }), {}), CARE.reduce((a, k) => Object.assign(a, { [k]: care.indexOf(k) > -1 }), {})) });
+  /* care includes Day Care, which the old cards list with the care settings */
+  const profile = (id, kind, l, disc, care, first, more) => {
+    const v = { first }, on = (ids, has) => ids.forEach((k) => { v[k] = has.indexOf(k) > -1; });
+    on(DISC, disc); on(CARE, care); v.day = care.indexOf('day') > -1;
+    if (!v.ipd) v.q7 = NO_IPD;
+    return { id, kind, l, disc, care, first, v: Object.assign(v, more) };
+  };
   const PROFILES = [
-    profile('hospital', 'Hospital Rehab Department', DISC, CARE, FIRST[0]),
-    profile('centre', 'Multidisciplinary Rehab Centre', ['physio', 'ot', 'speech', 'psych'], ['opd', 'home', 'day'], FIRST[0]),
-    profile('physio', 'Physiotherapy Clinic', ['physio'], ['opd'], FIRST[1]),
-    profile('ot', 'Occupational Therapy Clinic', ['ot'], ['opd'], FIRST[1]),
-    profile('swallow', 'Physio and Swallowing Service', ['physio', 'swallow'], ['opd', 'ipd'], FIRST[0])
+    profile('hospital', 'Hospital rehab', 'Hospital Rehab Department', DISC, CARE.concat(['day']), FIRST[0], OPS.reduce((a, k) => Object.assign(a, { [k]: true }), {})),
+    profile('centre', 'Rehab centre', 'Multidisciplinary Rehab Centre', ['physio', 'ot', 'speech', 'psych'], ['opd', 'home', 'day'], FIRST[0]),
+    profile('physio', 'Physio clinic', 'Physiotherapy Clinic', ['physio'], ['opd'], FIRST[1]),
+    profile('ot', 'Variant', 'Occupational Therapy Clinic', ['ot'], ['opd'], FIRST[1]),
+    profile('swallow', 'Variant', 'Physio and Swallowing Service', ['physio', 'swallow'], ['opd', 'ipd'], FIRST[0])
   ];
   const profOf = (id) => PROFILES.find((p) => p.id === id) || null;
 
   /* ---------- Working out a value ---------- */
-  const base = (d, id) => { const p = profOf(d.profile); if (p && id in p.v) return p.v[id]; return id === 'first' ? FIRST[0] : !(d.old && id === 'prem'); };
+  const base = (d, id) => { const p = profOf(d.profile), s = setOf(id); if (p && id in p.v) return { v: p.v[id], src: 'prof' }; return { v: d.old && id === 'prem' ? false : s.tpl, src: 'tpl' }; };
   /* The value at a scope ('all' or a facility), where it comes from, and whether this scope set it itself */
   const eff = (d, id, at) => {
     if (!d) return { v: null, src: '', own: false };
     if (at !== 'all' && d.fac[at] && id in d.fac[at]) return { v: d.fac[at][id], src: 'fac', own: true };
     if (id in d.org) return { v: d.org[id], src: 'org', own: at === 'all' };
-    return { v: base(d, id), src: 'tpl', own: false };
+    return Object.assign(base(d, id), { own: false });
   };
-  const srcText = (e, at) => ({ fac: 'Facility override', org: at === 'all' ? 'Organisation override' : 'Inherited from organisation', tpl: 'Inherited from platform', '': '' }[e.src]);
-  const show = (v) => (v === true ? 'On' : v === false ? 'Off' : v === null || v === undefined ? 'Not published' : v);
+  const srcText = (e, at) => ({ fac: 'Facility override', org: at === 'all' ? 'Organisation override' : 'Inherited from organisation', prof: 'From profile', tpl: 'Inherited from platform', '': '' }[e.src]);
+  /* A list is one added step or field a line, its parts split by a bar and its name first */
+  const rowsIn = (v) => (v ? v.split('\n').map((x) => x.split('|')) : []);
+  const show = (v, id) => (v === true ? 'On' : v === false ? 'Off' : v === null || v === undefined ? 'Not published' : id && setOf(id).k === 'list' ? rowsIn(v).map((x) => x[0]).join(', ') || 'None' : v);
   const facName = (at, facs) => (at === 'all' ? 'All facilities' : (facs.find((f) => f.id === at) || { name: at }).name);
-  /* Every setting that differs between two configurations, at each scope that sets it */
+  /* Every setting that differs between two configurations, at each scope that sets it. With nothing published to compare with, what is off or empty isn’t news. */
   const diffs = (a, b, facs) => {
     const out = [];
     if (((a && a.profile) || null) !== b.profile) out.push({ key: 'profile', id: 'profile', l: 'Provider profile', at: 'all', a: a && a.profile ? profOf(a.profile).l : 'Not chosen', b: b.profile ? profOf(b.profile).l : 'Not chosen', src: '', sec: 'overview' });
@@ -48,7 +53,8 @@
       ['all'].concat(facs.map((f) => f.id)).forEach((at) => {
         const x = eff(a, s.id, at), y = eff(b, s.id, at);
         if (at !== 'all' && !x.own && !y.own) return;
-        if (x.v !== y.v || x.own !== y.own) out.push({ key: s.id + '@' + at, id: s.id, l: s.l, at, a: show(x.v), b: show(y.v), from: x.v, to: y.v, src: srcText(y, at), sec: s.sec });
+        if (!a && !y.v && !y.own) return;
+        if (x.v !== y.v || x.own !== y.own) out.push({ key: s.id + '@' + at, id: s.id, l: s.l, at, a: show(x.v, s.id), b: show(y.v, s.id), from: x.v, to: y.v, src: srcText(y, at), sec: s.sec });
       });
     });
     return out;
@@ -82,14 +88,14 @@
   /* ---------- Scenarios ---------- */
   const S = (id, label) => ({ id, label });
   const SCEN = {
-    edit: [S('progress', 'Draft in progress'), S('clean', 'Nothing changed'), S('unsaved', 'Unsaved changes'), S('scope', 'Changing scope with unsaved changes'), S('facility', 'Facility with its own values'), S('profile', 'Profile that changes overrides'), S('template', 'Platform template updated'), S('conflict', 'Two people editing'), S('savefail', 'Draft couldn’t be saved'), S('invalid', 'Validation errors'), S('missing', 'A dependency is missing'), S('first', 'Never published'), S('notentitled', 'Module not assigned'), S('lost', 'Module taken away'), S('beta', 'Module in beta'), S('readonly', 'Read-only'), S('loading', 'Loading'), S('error', 'Couldn’t load')],
+    edit: [S('progress', 'Draft in progress'), S('clean', 'Nothing changed'), S('unsaved', 'Unsaved changes'), S('scope', 'Changing scope with unsaved changes'), S('facility', 'Facility with its own values'), S('profile', 'Profile that changes overrides'), S('template', 'Platform template updated'), S('conflict', 'Two people editing'), S('savefail', 'Draft couldn’t be saved'), S('invalid', 'Validation errors'), S('answers', 'Central reception instead of a rehab desk'), S('missing', 'A dependency is missing'), S('first', 'Never published'), S('notentitled', 'Module not assigned'), S('lost', 'Module taken away'), S('beta', 'Module in beta'), S('readonly', 'Read-only'), S('loading', 'Loading'), S('error', 'Couldn’t load')],
     preview: [S('progress', 'Preview the draft'), S('clean', 'Nothing changed')],
-    review: [S('progress', 'Ready, with a warning'), S('info', 'Ready, nothing to check'), S('invalid', 'Blocked'), S('missing', 'Blocked by a dependency'), S('clean', 'Nothing to review'), S('approval', 'Needs approval'), S('waiting', 'Waiting for approval'), S('approved', 'Approved'), S('noperm', 'Can’t publish'), S('confirm', 'Confirm publishing'), S('pubfail', 'Publishing failed'), S('published', 'Published'), S('scheduled', 'Scheduled')],
+    review: [S('progress', 'Ready, with a warning'), S('answers', 'Central reception instead of a rehab desk'), S('info', 'Ready, nothing to check'), S('invalid', 'Blocked'), S('missing', 'Blocked by a dependency'), S('clean', 'Nothing to review'), S('approval', 'Needs approval'), S('waiting', 'Waiting for approval'), S('approved', 'Approved'), S('noperm', 'Can’t publish'), S('confirm', 'Confirm publishing'), S('pubfail', 'Publishing failed'), S('published', 'Published'), S('scheduled', 'Scheduled')],
     history: [S('progress', 'Four versions'), S('compare', 'Comparing two versions'), S('restored', 'Restoring a version'), S('first', 'Never published')]
   };
   const kindOf = (sec) => (SCEN[sec] ? sec : 'edit');
   /* The workspace itself. work is what is on the page now; the saved draft and the published version live in the provider's book. */
-  const blank = () => ({ scenario: 'progress', prov: null, fac: 'all', sec: 'overview', status: 'ready', retrying: false, work: fresh(), q: '', cat: 'all', only: false, pick: null, drawer: null, dialog: null, saving: false, saveErr: false, saveFails: false, pubFails: false, approval: 'none', effective: PH.TODAY, note: '', autoNote: '', noteBad: false, seen: false, done: null, conflict: null, tplNew: false, lost: false, denied: false, as: 'therapist', of: 'draft', from: 'overview' });
+  const blank = () => ({ scenario: 'progress', prov: null, fac: 'all', sec: 'overview', status: 'ready', retrying: false, work: fresh(), q: '', cat: 'all', only: false, find: '', goal: '', start: D.STARTS[0], journey: 'opd', app: 'rehab', pg: 'Registration', form: 'draft', pick: null, drawer: null, dialog: null, saving: false, saveErr: false, saveFails: false, pubFails: false, approval: 'none', effective: PH.TODAY, note: '', autoNote: '', noteBad: false, seen: false, done: null, conflict: null, tplNew: false, lost: false, denied: false, as: 'therapist', of: 'draft', from: 'overview' });
   const cfg = Object.assign(C.cfg, blank(), { run: 0, roleSet: false });
   const facs = () => PH.provFacs(cfg.prov);
   const saved = () => { const b = book(cfg.prov); return b.draft ? b.draft.data : b.pub ? b.pub.data : fresh(); };
@@ -122,6 +128,7 @@
       if (s === 'facility') { b.pub.data.fac = { ahmedabad: { swallow: false } }; draft({ profile: 'hospital', org: {}, fac: { ahmedabad: { swallow: false, nutrition: false } } }); }
       if (s === 'profile') { b.pub.data.fac = { ahmedabad: { nutrition: true } }; draft({ profile: 'hospital', org: { psych: false }, fac: { ahmedabad: { nutrition: true } } }); }
       if (s === 'info') { b.pub.data.org = { nutrition: false }; draft({ profile: 'hospital', org: {}, fac: {} }); }
+      if (s === 'answers') draft({ profile: 'hospital', org: { q1: 'No, use central reception', q2: CENTRAL, q3: CENTRAL, s1_dob: true, s2_e2: true, r_emergency: 'Required' }, fac: {} });
       if (s === 'invalid') draft({ profile: 'hospital', org: { opd: false, ipd: false, home: false, day: false }, fac: {} });
     }
     open(prov, r.sec);
@@ -147,7 +154,7 @@
     if (s === 'restored') cfg.dialog = { k: 'restore', ver: 3 };
   }
   /* The publication notes start with the changes in words, and stay as typed once someone edits them */
-  const line = (d) => (d.id === 'profile' ? 'Profile changed to ' + d.b : d.id === 'first' ? 'Workflow changed to ' + d.b : d.l + (d.from === d.to ? ' set separately' : d.to ? ' turned on' : ' turned off')) + (d.at === 'all' ? '' : ' at ' + facName(d.at, facs()));
+  const line = (d) => (d.id === 'profile' ? 'Profile changed to ' + d.b : d.l + (d.from === d.to ? ' set separately' : typeof d.to === 'boolean' ? (d.to ? ' turned on' : ' turned off') : ' changed to ' + d.b)) + (d.at === 'all' ? '' : ' at ' + facName(d.at, facs()));
   const setNote = () => {
     const l = changes(), n = !book(cfg.prov).pub ? 'First publication' : l.slice(0, 3).map(line).join(', ') + (l.length > 3 ? ' and ' + (l.length - 3) + ' more' : '');
     if (cfg.note === cfg.autoNote) cfg.note = n;
@@ -170,7 +177,80 @@
   const edit = (fn) => { const w = clone(cfg.work); fn(w); Object.assign(cfg, { work: w, seen: false, approval: cfg.approval === 'none' ? 'none' : 'ask' }); };
   const dropFac = (w, at, id) => { delete w.fac[at][id]; if (!Object.keys(w.fac[at]).length) delete w.fac[at]; };
   const setVal = (id, v) => edit((w) => { if (cfg.fac === 'all') w.org[id] = v; else (w.fac[cfg.fac] = w.fac[cfg.fac] || {})[id] = v; });
-  const resetVal = (s) => { edit((w) => { if (cfg.fac === 'all') delete w.org[s.id]; else dropFac(w, cfg.fac, s.id); }); focusOn('#set-' + s.id); };
+  /* Sets several values at once. One that matches what it would inherit goes back to inheriting. */
+  const putAll = (map) => edit((w) => Object.keys(map).forEach((id) => {
+    const at = cfg.fac, box = at === 'all' ? w.org : (w.fac[at] = w.fac[at] || {});
+    delete box[id];
+    if (eff(w, id, at).v !== map[id]) box[id] = map[id];
+    if (at !== 'all' && !Object.keys(box).length) delete w.fac[at];
+  }));
+  const val = (id) => eff(cfg.work, id, cfg.fac).v;
+  const resetVal = (s) => { edit((w) => { if (cfg.fac === 'all') delete w.org[s.id]; else dropFac(w, cfg.fac, s.id); }); focusSet(s.id); };
+  /* A setting may be a switch, a dropdown or a group of choices. The one in use gets the focus. */
+  function focusSet(id) {
+    Vue.nextTick(() => requestAnimationFrame(() => {
+      const box = document.getElementById('set-' + id), el = box && (box.matches('input,select,button') ? box : box.querySelector('input:checked,[aria-checked="true"],input,button'));
+      if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'center' }); }
+    }));
+  }
+
+  /* ---------- Guided setup and the workflow ---------- */
+  /* Question 1 takes 2 and 3 with it: without a rehab desk, central reception does the work */
+  const answer = (id, v) => {
+    if (id !== 'q1') { setVal(id, v); return; }
+    const no = v[0] === 'N', map = { q1: v }, was = no ? DESK : CENTRAL, to = no ? CENTRAL : DESK, moved = ['q2', 'q3'].filter((k) => val(k) === was);
+    moved.forEach((k) => { map[k] = to; });
+    if (no && val('q5') === DESK) map.q5 = setOf('q5').tpl;
+    putAll(map);
+    if (moved.length) PH.toast(to + ' now ' + (moved.length > 1 ? 'registers, books, checks in and hands over' : moved[0] === 'q2' ? 'registers and books' : 'checks in and hands over') + '.', 'info');
+  };
+  /* The template a workflow follows is the one whose desk does both halves of the front office work */
+  const flowOf = () => { const f = D.FLOWS.find((x) => x[1] === val('q2') && x[1] === val('q3')); return f ? f[0] : ''; };
+  const setFlow = (l) => { const who = D.FLOWS.find((x) => x[0] === l)[1], map = { q2: who, q3: who }; if (who !== COORD) map.q1 = setOf('q1').opts[who === DESK ? 0 : 1]; if (who === CENTRAL && val('q5') === DESK) map.q5 = setOf('q5').tpl; putAll(map); };
+  /* The steps in order, with any added ones where they belong */
+  const flow = (d) => {
+    const v = (id) => eff(d, id, cfg.fac).v, extra = rowsIn(v('newsteps')), out = [];
+    STEPS.forEach((s) => {
+      out.push(Object.assign({}, s, { who: s.by ? v(s.by) : s.who, need: s.id === 's1' ? D.NEEDS.filter((n) => v('s1_' + n[0])).length : s.need, todo: s.act ? D.EFFECTS.filter((e, i) => v(s.id + '_e' + i)).length : 0 }));
+      extra.forEach((x, i) => { if (x[3] === s.id) out.push({ id: 'n' + i, n: i, from: x[0], act: x[1], who: x[2], added: true }); });
+    });
+    return out;
+  };
+  const openStep = (id) => { const v = {}, s = STEPS.find((x) => x.id === id); SETTINGS.filter((x) => x.step === id).concat(s.by ? [setOf(s.by)] : []).forEach((x) => { v[x.id] = val(x.id); }); cfg.drawer = { k: 'step', id, v }; };
+  const said = (text, before) => PH.toast(text, 'success', { label: 'Undo', run: () => { cfg.work = before; } });
+  const applyStep = () => {
+    const d = cfg.drawer, map = {}, before = clone(cfg.work);
+    Object.keys(d.v).forEach((k) => { if (d.v[k] !== val(k)) map[k] = d.v[k]; });
+    cfg.drawer = null;
+    if (Object.keys(map).length) { putAll(map); said('“' + STEPS.find((x) => x.id === d.id).act + '” updated in the draft.', before); }
+    focusOn('#set-' + d.id);
+  };
+  /* Adding or removing one line of a list */
+  const addLine = (id, parts, text) => { const before = clone(cfg.work); putAll({ [id]: rowsIn(val(id)).map((x) => x.join('|')).concat([parts.map((x) => String(x).replace(/[|\n]/g, ' ').trim()).join('|')]).join('\n') }); said(text, before); };
+  const dropLine = (id, i) => { const before = clone(cfg.work), l = rowsIn(val(id)), gone = l.splice(i, 1)[0]; putAll({ [id]: l.map((x) => x.join('|')).join('\n') }); said('“' + gone[0] + '” removed from the draft.', before); focusOn('#sec-h'); };
+  const saveNew = () => {
+    const d = cfg.drawer, step = d.k === 'newstep', name = d.name.trim();
+    const taken = step ? flow(cfg.work).some((x) => x.from.toLowerCase() === name.toLowerCase()) : D.FIELDS.map((f) => f.l).concat(rowsIn(val('newfields')).map((x) => x[0])).some((x) => x.toLowerCase() === name.toLowerCase());
+    d.err = { name: !name ? 'Enter a name.' : taken ? 'This name is already used.' : '', act: step && !d.act.trim() ? 'Say what moves the patient on.' : '' };
+    if (d.err.name || d.err.act) { focusOn('.pd [aria-invalid="true"]'); return; }
+    cfg.drawer = null;
+    addLine(step ? 'newsteps' : 'newfields', step ? [name, d.act, d.who, d.after] : [name, d.need], '“' + name + '” added to the draft.');
+    focusOn(step ? '#b-step' : '#b-field');
+  };
+
+  /* ---------- One setting, as every page shows it ---------- */
+  const rowOf = (s) => {
+    const b = book(cfg.prov), pub = b.pub && b.pub.data, at = cfg.fac, o = eff(pub, s.id, at), n = eff(cfg.work, s.id, at), m = eff(saved(), s.id, at), un = m.v !== n.v || m.own !== n.own, changed = un || (!!pub && (o.v !== n.v || o.own !== n.own));
+    return Object.assign({}, s, { pub: show(o.v, s.id), v: n.v, own: n.own, src: srcText(n, at), changed, un, tag: un ? 'Unsaved' : changed ? 'Draft' : '' });
+  };
+  /* Goes to the page a setting is on, and to the setting itself */
+  const reveal = () => {
+    const s = setOf(cfg.goal);
+    Object.assign(cfg, { goal: '', q: '', cat: 'all', only: false, start: D.STARTS[0], journey: 'opd', app: 'rehab', pg: 'Registration' });
+    if (s.step) openStep(s.step);
+    focusSet(s.id);
+  };
+  const find = (id) => { Object.assign(cfg, { goal: id, find: '' }); if (cfg.sec === setOf(id).sec) reveal(); else go(setOf(id).sec); };
   const save = (then, quiet) => {
     if (cfg.conflict) { cfg.dialog = null; cfg.drawer = { k: 'conflict' }; return; }
     cfg.saving = true;
@@ -238,13 +318,21 @@
       if (at !== 'all' && !w.fac[at]) return;
       if (!DISC.some((k) => eff(w, k, at).v)) out.block.push({ cap: true, t: 'No clinical discipline is on ' + name(at) + '.', how: 'Turn on at least one.', act: link('capabilities') });
       if (!CARE.some((k) => eff(w, k, at).v)) out.block.push({ cap: true, t: 'No care setting is on ' + name(at) + '.', how: 'Turn on at least one.', act: link('capabilities') });
+      /* Answers in Guided setup that don't fit the rest of the draft */
+      const bed = eff(w, 'q7', at).v !== NO_IPD, ipd = eff(w, 'ipd', at).v;
+      if (bed !== ipd) out.warn.push({ setup: true, t: ipd ? 'IPD is on ' + name(at) + ', but Guided setup says OPD only.' : 'IPD is off ' + name(at) + ', but Guided setup says inpatients are seen at the bedside.', how: 'Change question 7, or turn IPD ' + (ipd ? 'off.' : 'on.'), act: link('setup') });
+      if (/^No/.test(eff(w, 'q6', at).v)) out.warn.push({ setup: true, t: 'Care plans still need a physician’s signature ' + name(at) + '.', how: 'Guided setup says the therapist’s plan is enough, but clinical signing is protected.', act: link('setup') });
+      ['q2', 'q3'].filter((k) => /^No/.test(eff(w, 'q1', at).v) && eff(w, k, at).v === DESK).slice(0, 1).forEach(() => out.warn.push({ setup: true, t: 'There is no rehab front desk ' + name(at) + ', but it still has work to do.', how: 'Choose who does it in questions 2 and 3.', act: link('setup') }));
     });
     PH.depsFor(cfg.prov).filter((x) => !x.ok).forEach((x) => out[x.d.req ? 'block' : 'warn'].push({ t: x.d.name + ' isn’t set up for this provider.', how: x.d.gap, act: can.assign() ? { l: 'Set up', go: () => PH.fixDep(cfg.prov, x.d.id) } : null }));
     if (b.pub) {
       l.filter((d) => d.from === true && d.to === false && USE[d.id]).forEach((d) => { const u = USE[d.id]; out.warn.push({ t: d.l + ' is turned off ' + name(d.at) + '.', how: u[0] + ' active treatment plans and ' + u[1] + ' future appointments use it. Started plans stay on v' + b.pub.ver + '. Move or cancel the appointments, or turn it back on.', smp: true, act: link(d.sec) }); });
       if (l.some((d) => d.id === 'profile')) out.warn.push({ t: 'The provider profile changes to ' + profOf(w.profile).l + '.', how: 'The provider’s name, type and clinical records stay the same.', act: link('overview') });
-      l.filter((d) => d.id === 'first').forEach((d) => out.warn.push({ t: 'New episodes ' + name(d.at) + ' become ' + d.b.toLowerCase() + '.', how: 'Tell the team before it starts.', act: link('workflows') }));
-      l.filter((d) => d.from === false && d.to === true).forEach((d) => out.info.push({ t: d.l + ' is turned on ' + name(d.at) + '.', how: 'It’s available for new work from the effective date.' }));
+      l.filter((d) => d.id === 'first').forEach((d) => out.warn.push({ t: 'New patients ' + name(d.at) + ' start ' + d.b.toLowerCase() + '.', how: 'Tell the team before it starts.', act: link('workflows') }));
+      const plain = l.filter((d) => ['capabilities', 'features', 'forms', 'scheduling', 'billing', 'experience', 'reports'].indexOf(d.sec) > -1);
+      plain.filter((d) => d.from === false && d.to === true).forEach((d) => out.info.push({ t: d.l + ' is turned on ' + name(d.at) + '.', how: 'It’s available for new work from the effective date.' }));
+      plain.filter((d) => d.from === true && d.to === false && !USE[d.id]).forEach((d) => out.info.push({ t: d.l + ' is turned off ' + name(d.at) + '.', how: 'New work stops. Nothing already started is removed.' }));
+      if (l.some((d) => d.sec === 'fields')) out.info.push({ t: 'The Registration page changes.', how: 'Records already saved keep their fields.' });
     }
     out.info.push({ t: 'New work only.', how: 'Started episodes keep their version. Clinical records and issued invoices don’t change.' });
     fs.filter((f) => w.fac[f.id]).forEach((f) => { const n = Object.keys(w.fac[f.id]).length; out.info.push({ t: f.name + ' keeps ' + n + (n === 1 ? ' value' : ' values') + ' of its own.', how: 'Organisation changes don’t replace them.' }); });
@@ -252,7 +340,8 @@
   };
 
   PH.CFG = {
-    SECTIONS, SETTINGS, PROFILES, FIRST, DISC, WHERE, USE, cfg, book, setOf, profOf, eff, srcText, show, facName, diffs, facs, saved, unsaved, changes, checks, nextVer, now,
+    D, GROUPS, SECTIONS, SETTINGS, PROFILES, DISC, USE, cfg, book, setOf, profOf, eff, srcText, show, facName, diffs, facs, saved, unsaved, changes, checks, nextVer, now,
+    val, rowOf, rowsIn, flow, flowOf, setFlow, answer, openStep, applyStep, addLine, dropLine, saveNew, find,
     go, setVal, resetVal, save, discard, review, publish, openProfile, proposed, applyDrawer, apply,
     scenarios: (sec) => SCEN[kindOf(sec)],
     reset() { C.books = {}; Object.assign(cfg, blank(), { roleSet: false }); },
@@ -268,6 +357,7 @@
       if (cfg.done && (r.sec !== 'review' || was.step !== 'configure')) cfg.done = null;
       if (!SCEN[kindOf(r.sec)].some((x) => x.id === cfg.scenario)) cfg.scenario = 'progress';
       if (r.sec === 'review' && !cfg.done) setNote();
+      if (cfg.goal) reveal();
     }
   };
 })();
