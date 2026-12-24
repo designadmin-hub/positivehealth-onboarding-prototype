@@ -1,31 +1,27 @@
 /* Hospital Admin: what its own pages add to the shell */
-.nav-p{flex:none;padding:12px 27px 14px;border-top:1px solid rgba(255,255,255,.09);font-size:12px;color:#97A3B3;white-space:nowrap;overflow:hidden}
+.nav-p{flex:none;padding:12px 27px 14px;border-top:1px solid rgba(255,255,255,.09);font-size:12px;color:#93BDBB;white-space:nowrap;overflow:hidden}
 .min .nav-p{visibility:hidden}
 .hdr-r{display:flex;align-items:center;gap:14px}
-.hdr-d{display:flex;flex-direction:column;align-items:flex-end;padding-right:14px;border-right:1px solid rgba(255,255,255,.28);font-size:12px;line-height:16px;color:#F6E0D0;white-space:nowrap}.hdr-d b{font-size:13px;color:#fff}
+.hdr-d{display:flex;flex-direction:column;align-items:flex-end;padding-right:14px;border-right:1px solid rgba(255,255,255,.28);font-size:12px;line-height:16px;color:#D9EFEC;white-space:nowrap}.hdr-d b{font-size:13px;color:#fff}
 .pg-main{padding:20px 28px 40px;display:flex;flex-direction:column;gap:20px;box-sizing:border-box;width:100%;max-width:1440px}
 a.kpi{text-decoration:none}a.kpi:hover{color:#1B1F3B;text-decoration:none}
 div.kpi{cursor:default}div.kpi:hover{transform:none;box-shadow:none;border-color:#E2E5EF}
 
-/* KD Hospitals' colours: slate menu and header under a red-to-orange line, deep orange actions */
+/* KD Hospitals logo */
 .brand{padding-left:18px}.brand-mark{width:36px;height:36px;overflow:hidden}.brand-mark svg{width:100%;height:100%}
-.nav .ni.act{background:rgba(255,255,255,.14)}.ni.act::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:#E9A26B}
-.nb,.ni.act .nb,.min .ni.act .nb{background:#B9500D;color:#fff}
-.hdr{background:linear-gradient(90deg,#DB1D23,#E34B20 45%,#F1991A) top/100% 3px no-repeat,#1B2430}
-.t thead th{background:#F7F8FA}
 
 /* Overview */
 .ov{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
 .stack{display:flex;flex-direction:column;gap:20px;min-width:0}
 .c-h{display:flex;align-items:center;gap:8px;min-height:56px;box-sizing:border-box;padding:10px 20px;border-bottom:1px solid #EDEFF4}
 .c-h h2{margin:0;font-size:16px;font-weight:800}.c-h>.z{margin-left:auto;font-size:13px;font-weight:600}
-.c-bar{height:4px;background:#E8ECF1;overflow:hidden}.c-bar i{display:block;height:100%;background:#B9500D;transition:width .5s var(--ease)}
+.c-bar{height:4px;background:#E8EEEE;overflow:hidden}.c-bar i{display:block;height:100%;background:#0F766E;transition:width .5s var(--ease)}
 .steps{list-style:none;margin:0;padding:0}
 .steps li{display:flex;align-items:center;gap:14px;min-height:72px;box-sizing:border-box;padding:12px 20px}
 .steps li+li,.adm+.adm{border-top:1px solid #EDEFF4}
-.steps li.next{background:#FFF4EC}.steps li:last-child{border-radius:0 0 14px 14px}
+.steps li.next{background:#F0FAF8}.steps li:last-child{border-radius:0 0 14px 14px}
 .s-n{width:30px;height:30px;box-sizing:border-box;border-radius:50%;border:1.5px solid #C9CDE0;color:#5A6080;font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:none}
-.done .s-n{background:#E3F5EC;border-color:#E3F5EC;color:#12704B}.next .s-n{background:#B9500D;border-color:#B9500D;color:#fff}
+.done .s-n{background:#E3F5EC;border-color:#E3F5EC;color:#12704B}.next .s-n{background:#0F766E;border-color:#0F766E;color:#fff}
 .two{flex:1;min-width:0;line-height:1.4}.two b{display:block;font-size:14px;font-weight:700;overflow-wrap:anywhere}.two span{display:block;font-size:12.5px;color:#5A6080;overflow-wrap:anywhere}
 .adm{display:flex;align-items:center;gap:12px;padding:14px 20px}
 .c-f{display:flex;flex-wrap:wrap;gap:10px;padding:14px 20px;border-top:1px solid #EDEFF4}
