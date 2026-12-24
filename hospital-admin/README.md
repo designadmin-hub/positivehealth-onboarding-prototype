@@ -1,6 +1,6 @@
 # PositiveHealth · Hospital Admin prototype
 
-The hospital's own administration app. It has the same layout as Platform Admin, in KD Hospitals' colours (slate, blue and orange) instead of indigo.
+The hospital's own administration app. It has the same layout as Platform Admin, in KD Hospitals' colours (slate and orange) instead of indigo.
 
 - Served with the Platform Admin prototype, at `/hospital-admin/`. No build step.
 - The side menu follows the KD Hospitals screens; the page content follows the KN Hospitals screens, shown under the KD Hospitals name.
