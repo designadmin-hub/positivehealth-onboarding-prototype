@@ -1,7 +1,7 @@
 /* Sample data, the side menu, state and routing. Values come from the old app's screens; the people are made up. */
 (function () {
-  PH.HOSPITAL = 'KN Hospitals';
-  PH.FACILITY = { name: 'KN Hospital', code: 'GJ/AMC/CE/2026/0005', type: 'Main hospital', location: 'Ahmedabad, Gujarat' };
+  PH.HOSPITAL = 'KD Hospitals';
+  PH.FACILITY = { name: 'KD Hospital', code: 'CE GJ/AMC/CE/2019/0457 · NABH', type: 'Main hospital', location: 'Ahmedabad, Gujarat' };
   PH.ME = { f: 'Kavya', l: 'Nair', role: 'Managing Director · Hospital Administrator' };
   PH.TODAY = '18 Dec 2026';
   PH.SERVICES = ['Physiotherapy', 'Occupational therapy', 'Speech therapy', 'Swallowing therapy', 'Psychology', 'Nutrition'];
