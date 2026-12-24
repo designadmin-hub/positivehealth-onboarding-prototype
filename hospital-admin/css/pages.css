@@ -1,0 +1,46 @@
+/* Hospital Admin: what its own pages add to the shell */
+.nav-p{flex:none;padding:12px 27px 14px;border-top:1px solid rgba(255,255,255,.09);font-size:12px;color:#93BDBB;white-space:nowrap;overflow:hidden}
+.min .nav-p{visibility:hidden}
+.hdr-r{display:flex;align-items:center;gap:14px}
+.hdr-d{display:flex;flex-direction:column;align-items:flex-end;padding-right:14px;border-right:1px solid rgba(255,255,255,.28);font-size:12px;line-height:16px;color:#D9EFEC;white-space:nowrap}.hdr-d b{font-size:13px;color:#fff}
+.pg-main{padding:20px 28px 40px;display:flex;flex-direction:column;gap:20px;box-sizing:border-box;width:100%;max-width:1440px}
+a.kpi{text-decoration:none}a.kpi:hover{color:#1B1F3B;text-decoration:none}
+div.kpi{cursor:default}div.kpi:hover{transform:none;box-shadow:none;border-color:#E2E5EF}
+
+/* Overview */
+.ov{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:20px;min-width:0}
+.c-h{display:flex;align-items:center;gap:8px;min-height:56px;box-sizing:border-box;padding:10px 20px;border-bottom:1px solid #EDEFF4}
+.c-h h2{margin:0;font-size:16px;font-weight:800}.c-h>.z{margin-left:auto;font-size:13px;font-weight:600}
+.c-bar{height:4px;background:#E8EEEE;overflow:hidden}.c-bar i{display:block;height:100%;background:#0F766E;transition:width .5s var(--ease)}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:flex;align-items:center;gap:14px;min-height:72px;box-sizing:border-box;padding:12px 20px}
+.steps li+li,.adm+.adm{border-top:1px solid #EDEFF4}
+.steps li.next{background:#F0FAF8}.steps li:last-child{border-radius:0 0 14px 14px}
+.s-n{width:30px;height:30px;box-sizing:border-box;border-radius:50%;border:1.5px solid #C9CDE0;color:#5A6080;font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.done .s-n{background:#E3F5EC;border-color:#E3F5EC;color:#12704B}.next .s-n{background:#0F766E;border-color:#0F766E;color:#fff}
+.two{flex:1;min-width:0;line-height:1.4}.two b{display:block;font-size:14px;font-weight:700;overflow-wrap:anywhere}.two span{display:block;font-size:12.5px;color:#5A6080;overflow-wrap:anywhere}
+.adm{display:flex;align-items:center;gap:12px;padding:14px 20px}
+.c-f{display:flex;flex-wrap:wrap;gap:10px;padding:14px 20px;border-top:1px solid #EDEFF4}
+@media (max-width:1100px){.ov{grid-template-columns:minmax(0,1fr)}}
+
+/* Tables */
+.t.plain tbody tr{cursor:default}.t.plain{min-width:720px}.t.people{min-width:1040px}
+.t .acts{text-align:right;white-space:nowrap}.t .acts>div{display:inline-flex;align-items:center;gap:4px}
+.who{display:flex;align-items:center;gap:12px;min-width:0}.who .two span{white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{padding:3px 9px;border-radius:7px;background:#F1F2F8;color:#3A3F5C;font-size:12px;font-weight:600;white-space:nowrap}
+.pl-inv{background:#E5EEFB;color:#1D4E89}
+.when{margin-top:4px;font-size:12px;color:#5A6080;white-space:nowrap}
+.t tr.off .two b,.t tr.off td{color:#5A6080}
+.pib[data-t]{position:relative}
+.pib[data-t]:hover::after,.pib[data-t]:focus-visible::after{content:attr(data-t);position:absolute;right:calc(100% + 4px);top:50%;transform:translateY(-50%);background:#1B1F3B;color:#fff;font-size:12px;font-weight:600;padding:5px 9px;border-radius:7px;white-space:nowrap;pointer-events:none;z-index:5}
+
+/* Drawer forms */
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
+.fs{border:0;margin:0;padding:0;min-width:0}.fs legend{padding:0;margin-bottom:8px;font-size:13px;font-weight:700;line-height:20px}.fs legend small{font-size:12px;font-weight:500;color:#5A6080}
+.opts label{font-size:13.5px}
+.lk{position:relative}.lk .f{padding-right:38px;text-overflow:ellipsis}.lk .ic{position:absolute;right:13px;top:14px;color:#6B7192}
+@media (max-width:640px){.hdr{padding-left:16px;padding-right:12px}.hdr-d,.um>span:nth-child(2),.proto-btn kbd{display:none}.pg-main{padding:18px 16px 32px}.steps li{flex-wrap:wrap}.steps li .b1{margin-left:44px}.ph .b1{width:100%}}
+@media (max-width:420px){.opts,.g2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:819px){.nav:not(.open) .nav-p{display:none}}
+@media (max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kpi{padding:12px 14px}}

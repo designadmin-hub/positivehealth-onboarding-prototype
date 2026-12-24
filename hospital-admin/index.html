@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hospital Admin · PositiveHealth prototype</title>
+<meta name="description" content="Clickable prototype of the PositiveHealth hospital administration app.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F766E'/%3E%3Cpath d='M16 9v14M9 16h14' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<script>
+/* Ask for fresh copies on every load, so updates show at once. */
+window.PH_V = Date.now();
+window.PH_CSS = Promise.all(['shell', 'pages'].map(function (f) {
+  return new Promise(function (done) {
+    var l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = 'css/' + f + '.css?v=' + window.PH_V;
+    l.onload = l.onerror = done;
+    document.head.appendChild(l);
+  });
+}));
+</script>
+</head>
+<body>
+<div id="app"><div class="boot">Loading prototype…</div></div>
+<noscript><p style="padding:24px;font-family:system-ui">This prototype needs JavaScript turned on.</p></noscript>
+<script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+<script>
+window.PH_CSS.then(function () {
+  ['components', 'store', 'pages', 'app'].forEach(function (f) {
+    var s = document.createElement('script');
+    s.src = 'js/' + f + '.js?v=' + window.PH_V;
+    s.async = false;
+    document.body.appendChild(s);
+  });
+});
+</script>
+</body>
+</html>
