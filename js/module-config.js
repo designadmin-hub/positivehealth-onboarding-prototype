@@ -4,14 +4,19 @@
   const C = PH.CAT.C, KD = PH.CAT.KD, FACS = PH.CAT.PROV.facs, D = PH.CFG_DATA, focusOn = PH.catFocus, can = PH.catCan, clone = PH.clone;
 
   /* ---------- What can be configured: the tabs of the old app ---------- */
-  const GROUPS = [
-    { h: 'Provider profiles', items: [['overview', 'Profile and readiness'], ['setup', 'Guided setup'], ['features', 'Features']] },
-    { h: 'Capabilities', items: [['capabilities', 'Disciplines'], ['settings', 'Care settings and operations']] },
-    { h: 'Workflow', items: [['workflows', 'Patient entry'], ['steps', 'Steps and owners'], ['fields', 'Pages and fields']] },
-    { h: 'Forms and approval', items: [['signoff', 'Sign-off and approvals'], ['notes', 'Note templates'], ['forms', 'Forms and messages'], ['ownership', 'Ownership']] },
-    { h: '', items: [['scheduling', 'Scheduling'], ['billing', 'Billing'], ['experience', 'Patient experience'], ['reports', 'Reports'], ['preview', 'Preview'], ['history', 'Publish history'], ['review', 'Review & publish']] }
+  /* The ten main tabs are the main menu, and the tabs under them their sub menus */
+  const main = (l, ...kids) => ({ id: 'm-' + l, l, kids: kids.map((x) => ({ id: x[0], l: x[1] })) }), page = (id, l) => ({ id, l });
+  const MENU = [
+    main('Provider profiles', ['overview', 'Profile and readiness'], ['features', 'Features']),
+    main('Capabilities', ['capabilities', 'Disciplines'], ['settings', 'Care settings and operations']),
+    main('Workflow', ['workflows', 'Patient entry'], ['steps', 'Steps and owners'], ['fields', 'Pages and fields']),
+    main('Forms and approval', ['signoff', 'Sign-off and approvals'], ['notes', 'Note templates'], ['forms', 'Forms and messages'], ['ownership', 'Ownership']),
+    page('scheduling', 'Scheduling'), page('billing', 'Billing'), page('experience', 'Patient experience'), page('reports', 'Reports'), page('preview', 'Preview'), page('history', 'Publish history')
   ];
-  const SECTIONS = GROUPS.reduce((a, g) => a.concat(g.items.map((x) => ({ id: x[0], l: x[1] }))), []);
+  /* Review & publish is a button in the old app, so the menu leaves it out */
+  const SECTIONS = MENU.reduce((a, x) => a.concat(x.kids || x), []).concat(page('review', 'Review & publish'));
+  /* These pages show what they apply to and who is acting. The others have the search and the comparison instead. */
+  const PLACED = ['overview', 'capabilities', 'settings', 'workflows', 'signoff'];
   /* Pages whose old screens haven't been shared, so they only keep their place */
   const LATER = ['scheduling', 'billing', 'experience', 'reports', 'preview', 'history'];
   const { SETTINGS, CAPS, FIRST, STEPS } = D, byId = new Map(SETTINGS.map((s) => [s.id, s])), setOf = (id) => byId.get(id);
@@ -74,7 +79,7 @@
   /* The one note template that can be edited here. It belongs to the platform, so it stays out of the provider's draft and is saved as it changes. */
   const ntStart = () => ({ open: '', st: 'draft', eff: D.NOTE_LATER, view: 'desktop', fields: D.NOTE_FIELDS.map((f) => ({ id: f.id, req: f.req })) });
   /* The workspace itself. work is what is on the page now; the saved draft and what is published live in the book. */
-  const blank = () => ({ scenario: 'start', fac: 'all', sec: 'overview', status: 'ready', retrying: false, book: seedBook(), work: live(), find: '', goal: '', start: D.STARTS[0], journey: 'opd', app: 'rehab', pg: 'Registration', form: 'draft', drawer: null, dialog: null, saving: false, approved: false, done: null, own: ownStart() });
+  const blank = () => ({ scenario: 'start', fac: 'all', sec: 'overview', status: 'ready', retrying: false, book: seedBook(), work: live(), find: '', goal: '', start: D.STARTS[0], actor: D.ACTORS[0], journey: 'opd', view: D.VIEWS[0], app: 'rehab', pg: 'Registration', form: 'draft', drawer: null, dialog: null, saving: false, approved: false, done: null, own: ownStart() });
   const cfg = Object.assign(C.cfg, blank(), { run: 0, roleSet: false, ready: false, nt: ntStart() });
   const saved = () => (cfg.book.draft || cfg.book.pub.data);
   const unsaved = () => diffs(saved(), cfg.work), changes = () => diffs(cfg.book.pub.data, cfg.work);
@@ -184,7 +189,7 @@
   const reveal = () => {
     const s = setOf(cfg.goal);
     if (!s) { const id = cfg.goal; Object.assign(cfg, { goal: '', own: ownStart() }); Vue.nextTick(() => requestAnimationFrame(() => { const el = document.getElementById(id); if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'center' }); } })); return; }
-    Object.assign(cfg, { goal: '', start: D.STARTS[0], journey: 'opd', app: 'rehab', pg: 'Registration' });
+    Object.assign(cfg, { goal: '', start: D.STARTS[0], journey: 'opd', view: D.VIEWS[0], app: 'rehab', pg: 'Registration' });
     if (s.step) openStep(s.step);
     focusSet(s.id);
   };
@@ -224,7 +229,7 @@
   };
 
   PH.CFG = {
-    D, GROUPS, SECTIONS, LATER, PROFILES, DISC, cfg, setOf, profOf, eff, facName, diffs, saved, unsaved, changes, val, put, rowOf, rowsIn, flow, flowOf, setFlow, openStep, applyStep, addLine, dropLine, saveNew, find,
+    D, MENU, PLACED, SECTIONS, LATER, PROFILES, DISC, cfg, setOf, profOf, eff, facName, diffs, saved, unsaved, changes, val, put, rowOf, rowsIn, flow, flowOf, setFlow, openStep, applyStep, addLine, dropLine, saveNew, find,
     rules, needs, waits, go, save, review, publish, applyProfile, apply,
     scenarios: (sec) => SCEN[kindOf(sec)],
     reset() { Object.assign(cfg, blank(), { roleSet: false, ready: false, nt: ntStart() }); },

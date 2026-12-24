@@ -73,7 +73,7 @@
   /* Who may change a setting */
   const OWNERS = [
     { id: 'E', l: 'Editable by hospital', dot: '#2E9E6A' }, { id: 'A', l: 'Hospital approval required', dot: '#4650C6' },
-    { id: 'P', l: 'Platform approval required', dot: '#C27803' }, { id: 'C', l: 'Platform controlled', dot: '#8C93AE' }
+    { id: 'C', l: 'Platform controlled', dot: '#8C93AE' }, { id: 'P', l: 'Platform approval required', dot: '#C27803' }
   ];
   const FM = 'Finance manager', HOD = 'Rehab HOD', FO = 'Front office manager', ADMIN = 'Hospital administrator', KADMIN = 'KD hospital administrator', FIN = 'Hospital finance approval', OPS = 'Hospital operational approval', NONE = 'None, saved with history';
   /* One row: setting, value, who may change it, who edits it, who approves, where the value comes from (O the hospital, I the platform,

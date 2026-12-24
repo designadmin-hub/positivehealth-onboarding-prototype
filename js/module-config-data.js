@@ -13,8 +13,8 @@
   const CAPS = [
     disc('physio', 'Physiotherapy', 'Physio', 'Assessment, gait and balance, strengthening, electrotherapy', 'Neha Shah, Ravi Patel, Anil Rao', 'Physio assessment, KD Physio SOAP v1.0'),
     disc('ot', 'Occupational therapy', 'OT', 'ADL assessment, hand therapy, splinting, home adaptation advice', 'Divya Menon', 'OT assessment (Barthel), ' + NOTE),
-    disc('speech', 'Speech therapy', 'Speech', 'Aphasia and dysarthria assessment and therapy', 'Sana Khan', 'Speech assessment (BDAE), ' + NOTE, 'Separate from swallowing.'),
-    disc('swallow', 'Swallowing therapy', 'Swallow', 'Bedside swallow screen, FOIS, diet texture advice', 'Ritu Sharma', 'Swallow screen (FOIS), ' + NOTE, 'Separate from speech. Own assessment, staff and outcome measure.'),
+    disc('speech', 'Speech therapy', 'Speech', 'Aphasia and dysarthria assessment and therapy', 'Sana Khan', 'Speech assessment (BDAE), ' + NOTE, 'Separate from swallowing'),
+    disc('swallow', 'Swallowing therapy', 'Swallow', 'Bedside swallow screen, FOIS, diet texture advice', 'Ritu Sharma', 'Swallow screen (FOIS), ' + NOTE, 'Separate from speech, own assessment, staff and outcome measure'),
     disc('psych', 'Psychology', 'Psychology', 'Mood screening, adjustment counselling', 'Dr Meenal Rao', 'Psychology intake, ' + NOTE),
     disc('nutrition', 'Nutrition', 'Nutrition', 'Nutrition screening, diet plans', 'Farah Ali', 'Nutrition screen, ' + NOTE),
     care('opd', 'OPD', 'Front desk check-in, gym and room sessions', 'Front desk check-in and OPD booking'),
@@ -50,7 +50,7 @@
 
   /* ---------- Guided setup ---------- */
   const DESKS = [DESK, CENTRAL, COORD];
-  const ask = (id, l, q, opts, tpl) => pick(id, l, opts, tpl || opts[0], { q, sec: 'setup' });
+  const ask = (id, l, q, opts, tpl) => pick(id, l, opts, tpl || opts[0], { q, sec: 'features' });
   const QUESTIONS = [
     ask('q1', 'Rehab front desk', 'Does KD Hospitals have a dedicated Rehab front desk?', ['Yes, rehab desk', 'No, use central reception']),
     ask('q2', 'Who registers and books', 'Who verifies, registers and books the patient?', DESKS),
@@ -90,6 +90,7 @@
     { id: 's9', from: 'Discharged' }
   ];
   const ROLES = DESKS.concat(['Therapist', 'Physician']);
+  const VIEWS = ['Canvas', 'Step list', 'Permissions'];
   const EFFECTS = ['Add to therapist worklist', 'Issue token number', 'SMS the patient', 'Notify the therapist', 'Notify the physician', 'Create billing task', 'Generate discharge summary', 'Send feedback request'];
   const NEEDS = [['mobile', 'Mobile', true], ['abha', 'ABHA ID', true], ['name', 'Name', true], ['dob', 'Date of birth', false]];
   const DONE = ['Patient matched', 'OTP verified'];
@@ -103,7 +104,9 @@
   const PAGES = [
     { h: 'Front desk', items: [['Registration', 12], ['Red-flag check', 3], ['Book appointment', 6], ['Reschedule or cancel', 4], ['Check in', 3], ['Add to waitlist', 3], ['Follow-up call', 3]] },
     { h: 'Billing', items: [['Sell package', 6], ['Collect payment', 4], ['Instalment plan', 3], ['Refund or credit', 4], ['Insurance pre-auth', 5], ['Day close', 3]] },
-    { h: 'Physician', items: [['Consultation and referral', 8], ['Prescription', 6], ['Order', 4], ['Care plan approval', 3], ['Discharge summary', 5]] }
+    { h: 'Physician', items: [['Consultation and referral', 8], ['Prescription', 6], ['Order', 4], ['Care plan approval', 3], ['Discharge summary', 5]] },
+    /* The old screenshot ends at this heading */
+    { h: 'Therapist', items: [] }
   ];
   const R = 'Required', O = 'Optional', H = 'Hidden', ID = 'Identity, consent or signature.', KEEP = 'Can’t be hidden, used for ';
   /* as: how the field looks in the preview */
@@ -123,8 +126,11 @@
   /* ---------- Who decides what ---------- */
   const OWNED = ['Patient identity and UHID', 'Signatures and signed records', 'Addenda instead of edits', 'Tenant isolation', 'Audit history', 'Outcome measure scoring', 'One deduction per session'];
 
+  /* The two people the old "Acting as" list was seen with */
+  const ACTORS = ['Jeeva Kumar, PositiveHealth, Platform Super Admin', 'Vishwas Karulkar, KD Hospital administrator'];
+
   PH.CFG_DATA = {
-    DESK, CENTRAL, COORD, SERVICES, CAPS, PLANNED, CORE, QUESTIONS, STARTS, JOURNEY, ALSO, FIRST, ENTRY, JOURNEYS, FLOWS, STEPS, ROLES, EFFECTS, NEEDS, DONE, PAGES, PAGE_COUNT: 42, FIELDS, OWNED,
+    DESK, CENTRAL, COORD, CAPS, PLANNED, CORE, QUESTIONS, STARTS, JOURNEY, ALSO, FIRST, ENTRY, JOURNEYS, FLOWS, VIEWS, ACTORS, STEPS, ROLES, EFFECTS, NEEDS, DONE, PAGES, PAGE_COUNT: 42, FIELDS, OWNED,
     /* Added steps and fields are kept as text, one a line, so two drafts compare like any other value */
     SETTINGS: [].concat(QUESTIONS.filter((q) => !q.fixed), FEATURES, CAPS, [pick('first', 'How new patients start', FIRST, FIRST[0], { sec: 'workflows' })], STEP_SETS, [{ id: 'newsteps', l: 'Added steps', k: 'list', tpl: '', sec: 'steps' }], FIELD_SETS, [{ id: 'newfields', l: 'Added fields on Registration', k: 'list', tpl: '', sec: 'fields' }])
   };

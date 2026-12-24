@@ -87,7 +87,7 @@ These screens carry the content of the old app’s screens and nothing else. Wha
 | --- | --- |
 | `#/modules` | Module Catalogue |
 | `#/modules/rehabilitation` | Module overview |
-| `#/modules/rehabilitation/configure/PRV-10048/overview` | Module configuration for KD Hospitals. The last part is the page: `overview`, `setup`, `features`, `capabilities`, `settings`, `workflows`, `steps`, `fields`, `signoff`, `notes`, `forms`, `ownership`, `scheduling`, `billing`, `experience`, `reports`, `preview`, `history` or `review`. A note template adds its own name, for example `notes/soap-2-1`. |
+| `#/modules/rehabilitation/configure/PRV-10048/overview` | Module configuration for KD Hospitals. The last part is the page: `overview`, `features`, `capabilities`, `settings`, `workflows`, `steps`, `fields`, `signoff`, `notes`, `forms`, `ownership`, `scheduling`, `billing`, `experience`, `reports`, `preview`, `history` or `review`. A note template adds its own name, for example `notes/soap-2-1`. |
 
 ### Catalogue
 
@@ -102,12 +102,15 @@ These screens carry the content of the old app’s screens and nothing else. Wha
 
 ### Module configuration
 
-- The settings, their first values and their wording come from the old app. These have no old screen to follow yet, and say so: the other ways to start, the IPD steps, the admin pages, the fields of every page except Registration, the signed output, the fields of the other note templates, and Scheduling, Billing, Patient experience, Reports, Preview and Publish history.
+- The side menu follows the old app’s tabs. **Provider profiles** holds Profile and readiness, and Features. **Capabilities** holds Disciplines, and Care settings and operations. **Workflow** holds Patient entry, Steps and owners, and Pages and fields. **Forms and approval** holds Sign-off and approvals, Note templates, Forms and messages, and Ownership. The other six are single pages. A main item opens on its first page, and pressing it again folds it. **Review & publish** is reached from the button at the bottom, as before.
+- **Profile and readiness** has the provider profiles, then the table of what the published configuration controls: each discipline, care setting and operation, whether it is live, where it applies, and what the draft changes. The same switches are changed under **Capabilities**.
+- **Changes** at the bottom lists what the draft changes, from any page.
+- The settings, their first values and their wording come from the old app. These have no old screen to follow yet, and say so: the other ways to start, the IPD steps, the step list and permissions views, the admin and therapist pages, the fields of every page except Registration, the signed output, the fields of the other note templates, and Scheduling, Billing, Patient experience, Reports, Preview and Publish history.
 - Each setting says where its value comes from: the template, a preset, or a local change. A facility can have its own value.
 - Three states are kept apart: what is published, the saved draft, and what changed since the last save. Setting something back to what it was takes it off the list of changes. Leaving with unsaved changes asks first.
 - A provider profile fills the draft, and Undo takes it back.
-- **Guided setup** asks eight questions. The same answers decide who does the first four steps in **Steps and owners**, so a change in one shows in the other.
-- A step opens in a drawer, and nothing changes until it is applied to the draft. Discharge and care plan sign-off are protected: only a physician does them.
+- **Guided setup** is the first part of **Features** and asks eight questions. The same answers decide who does the first four steps in **Steps and owners**, so a change in one shows in the other.
+- **Steps and owners** starts from one of three templates. A step opens in a drawer, and nothing changes until it is applied to the draft. Discharge and care plan sign-off are protected: only a physician does them.
 - In **Pages and fields**, protected fields can’t change, and some fields can be optional but never hidden. The preview shows the draft or what is published.
 - A physician always approves the care plan before sessions start. This one rule goes against the old screens, which also offered a therapist: question 6 in Guided setup can’t be changed, the care plan form can’t be turned off, and only physicians can be chosen under **Sign-off and approvals**.
 - **Note templates** belong to the platform, so they stay out of the provider’s draft and are saved as they change.
