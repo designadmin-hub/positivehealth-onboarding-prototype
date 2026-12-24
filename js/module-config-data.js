@@ -65,7 +65,7 @@
   const STARTS = ['Guided setup', 'Copy from a provider', 'Template', 'Advanced', 'Describe in words'];
   const START_FOR = ['', 'Start from a provider that already works the same way, then change only the differences.', 'Pick one of three ready-made ways a rehab department runs.', 'Go straight to the editors when you already know the setup.', 'Write how the hospital works in plain words; a draft setup is proposed for you to check.'];
   const WORDS = 'We use the main hospital reception for registration and booking. Our rehab coordinator checks patients in and hands them to the therapist on duty. A physician signs every care plan.';
-  const EDITORS = [['canvas', 'Workflow canvas', 'Statuses, transitions, who does each step, required fields'], ['roles', 'Roles and permissions', 'Which role can do which step, on which screen'], ['features', 'Feature switches', 'Optional features per provider or facility, below on this page'], ['masters', 'Masters', 'Therapies, rates, packages, outcome measures']];
+  const EDITORS = [['canvas', 'Workflow canvas', 'Statuses, transitions, who does each step, required fields'], ['roles', 'Roles and permissions', 'Which role can do which step, on which screen'], ['features', 'Feature switches', 'Optional features per provider or facility, below on this page'], ['rates', 'Masters', 'Therapies, rates, packages, outcome measures']];
   /* The OPD journey the answers give. The second part is the question that says who does it. */
   const JOURNEY = [['Find or verify patient', 'q2'], ['Register new patient', 'q2'], ['Patient arrives', 'q2'], ['Book rehab visit', 'q2'], ['Check in', 'q3'], ['Hand over to therapist queue', 'q3']];
   const ALSO = [

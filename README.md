@@ -87,7 +87,7 @@ These screens carry the content of the old app’s screens and nothing else. Wha
 | --- | --- |
 | `#/modules` | Module Catalogue |
 | `#/modules/rehabilitation` | Module overview |
-| `#/modules/rehabilitation/configure/PRV-10048/overview` | Module configuration for KD Hospitals. The last part is the page: `overview`, `features`, `capabilities`, `settings`, `workflows`, `steps`, `fields`, `signoff`, `notes`, `forms`, `ownership`, `scheduling`, `billing`, `experience`, `reports`, `preview`, `history`, `masters` or `review`. A note template adds its own name, for example `notes/soap-2-1`. |
+| `#/modules/rehabilitation/configure/PRV-10048/overview` | Module configuration for KD Hospitals. The last part is the page: `overview`, `features`, `capabilities`, `settings`, `workflows`, `steps`, `fields`, `signoff`, `notes`, `forms`, `ownership`, `scheduling`, `billing`, `rates`, `billrules`, `experience`, `reports`, `preview`, `screens`, `history`, `structure` or `review`. A note template adds its own name, for example `notes/soap-2-1`. |
 
 ### Catalogue
 
@@ -102,10 +102,10 @@ These screens carry the content of the old app’s screens and nothing else. Wha
 
 ### Module configuration
 
-- The side menu follows the old app’s tabs. **Provider profiles** holds Profile and readiness, and Features. **Capabilities** holds Disciplines, and Care settings and operations. **Workflow** holds Patient entry, Steps and owners, and Pages and fields. **Forms and approval** holds Sign-off and approvals, Note templates, Forms and messages, and Ownership. The other six are single pages. A main item opens on its first page, and pressing it again folds it. **Review & publish** is reached from the button at the bottom, as before.
+- The side menu follows the old app’s tabs. **Provider profiles** holds Profile and readiness, and Features. **Capabilities** holds Disciplines, and Care settings and operations. **Workflow** holds Patient entry, Steps and owners, and Pages and fields. **Forms and approval** holds Sign-off and approvals, Note templates, Forms and messages, and Ownership. **Billing** holds Billing options, Rates and packages, and Billing rules. **Preview** holds Configuration previews and Screen preview. **Publish history** holds Draft, publish and history, and Module structure changes. Scheduling, Patient experience and Reports are single pages. A main item opens on its first page, and pressing it again folds it. **Review & publish** is reached from the button at the bottom, as before.
 - **Profile and readiness** has the provider profiles, then the table of what the published configuration controls: each discipline, care setting and operation, whether it is live, where it applies, and what the draft changes. The same switches are changed under **Capabilities**.
 - **Changes** at the bottom lists what the draft changes, from any page.
-- The settings, their first values and their wording come from the old app. These have no old screen to follow yet, and say so: the IPD steps, the step list and permissions views, the admin and therapist pages, the fields of every page except Registration, the signed output, the fields of the other note templates, and Scheduling, Billing, Patient experience, Reports, Preview, Publish history and Masters.
+- The settings, their first values and their wording come from the old app. These have no old screen to follow yet, and say so: the IPD steps, the step list and permissions views, the admin and therapist pages, the fields of every page except Registration, the signed output, the fields of the other note templates, six of the seven lists under Rates and packages, what a preview or a migration opens, Screen preview, and Module structure changes.
 - Each setting says where its value comes from: the template, a preset, or a local change. A facility can have its own value.
 - Three states are kept apart: what is published, the saved draft, and what changed since the last save. Setting something back to what it was takes it off the list of changes. Leaving with unsaved changes asks first.
 - A provider profile fills the draft, and Undo takes it back.
@@ -113,12 +113,16 @@ These screens carry the content of the old app’s screens and nothing else. Wha
   - **Guided setup** is described below.
   - **Copy from a provider** copies the workflow, the owners and the feature switches. The old screens count each provider’s local changes but don’t name them, so the template’s values are copied.
   - **Template** has the same three templates as **Steps and owners**, and marks the one in use.
-  - **Advanced** goes straight to an editor. Roles and permissions, and Masters, have no old screen yet.
+  - **Advanced** goes straight to an editor. Masters opens **Rates and packages**. Roles and permissions has no old screen yet.
   - **Describe in words** stands in for the AI. It reads the text for who registers and books, and who checks in and hands over, then opens Guided setup with those answers to check.
 - **Guided setup** asks eight questions. The same answers decide who does the first four steps in **Steps and owners**, so a change in one shows in the other.
 - **Steps and owners** starts from one of three templates. A step opens in a drawer, and nothing changes until it is applied to the draft. Discharge and care plan sign-off are protected: only a physician does them.
 - In **Pages and fields**, protected fields can’t change, and some fields can be optional but never hidden. The preview shows the draft or what is published.
 - A physician always approves the care plan before sessions start. This one rule goes against the old screens, which also offered a therapist: question 6 in Guided setup can’t be changed, the care plan form can’t be turned off, and only physicians can be chosen under **Sign-off and approvals**.
+- In **Rates and packages**, session length and rate change with the buttons, the arrow keys or by typing. The rows for them under **Ownership** follow.
+- **Billing options** lists the packages offered to new patients, and **Reports** the outcome measures. Both follow the disciplines that are on.
+- In **Billing rules**, the next invoice number starts with the invoice prefix. Changes to billing need the finance head’s approval, as the old app says for commercial changes.
+- **Draft, publish and history** shows the draft, and each publish adds a version to the history.
 - **Note templates** belong to the platform, so they stay out of the provider’s draft and are saved as they change.
 - **Ownership** lists 68 settings with who can change them and who approves. It is for reference.
 - **Search any setting** goes to the setting itself, on whichever page it is. It also finds note templates and the settings on the Ownership page.
@@ -185,7 +189,9 @@ Vue 3 and the fonts load from a CDN, so you need an internet connection.
 - `js/module-config-forms-data.js`: sign-off, note templates, forms and messages, and who owns each setting.
 - `js/module-config.js`: the configuration workspace: values, the draft, publishing and scenarios.
 - `js/module-config-parts.js`: guided setup, features, patient entry, steps, pages and fields, and the search across settings.
+- `js/module-config-ops-data.js`: scheduling, billing, patient experience, reports, preview and publish history.
 - `js/module-config-forms.js`: the four pages under Forms and approval.
+- `js/module-config-ops.js`: the pages from Scheduling to Publish history.
 - `js/module-config-pages.js`: the other pages of that workspace, and the workspace itself.
 - `css/catalogue.css`: styles for the Module Catalogue flow.
 - `js/controls.js`: the prototype controls panel.

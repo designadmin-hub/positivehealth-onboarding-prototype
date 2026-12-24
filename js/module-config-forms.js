@@ -120,7 +120,7 @@
       /* Rows that are set on another page follow the draft */
       const all = computed(() => D.OWNERSHIP.map((g) => ({ h: g.h, rows: g.rows.map((r) => {
         const x = Object.assign({}, r, { who: D.OWNERS.find((o) => o.id === r.o) });
-        if (r.live) { const e = F.rowOf(F.setOf(r.live)); Object.assign(x, { v: r.v ? r.v.replace('{' + r.live + '}', e.v) : e.v ? 'On' : 'Off', from: e.local ? 'O' : 'I' }); }
+        if (r.live) { const l = r.live.split(' ').map((id) => F.rowOf(F.setOf(id))), t = (e) => F.show(e.v, e.id); Object.assign(x, { v: r.v ? l.reduce((a, e) => a.replace('{' + e.id + '}', t(e)), r.v) : t(l[0]), from: l.some((e) => e.local) ? 'O' : r.from }); }
         return x;
       }) })));
       const hit = (x, g) => { const q = cfg.own.q.trim().toLowerCase(); return !q || [x.l, x.v, x.lim, x.by, x.ok, g.h].join(' ').toLowerCase().indexOf(q) > -1; };

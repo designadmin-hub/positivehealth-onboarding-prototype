@@ -248,6 +248,7 @@
     parse(p) {
       /* Guided setup used to have its own address. It is the first part of Features. */
       if (p[4] === 'setup') p[4] = 'features';
+      if (p[4] === 'masters') p[4] = 'rates';
       if (p[1] === 'rehabilitation' && p[2] === 'configure' && p[3] === KD) return { id: p[1], step: 'configure', prov: p[3], sec: PH.CFG.SECTIONS.some((x) => x.id === p[4]) ? p[4] : 'overview', sub: p[4] === 'notes' && PH.CFG.D.NOTES.some((x) => x.id === p[5]) ? p[5] : '' };
       if (p[1] === 'rehabilitation') return { id: p[1], step: 'module', page: PAGE_IDS.indexOf(p[2]) > -1 ? p[2] : 'overview' };
       return { step: 'list' };

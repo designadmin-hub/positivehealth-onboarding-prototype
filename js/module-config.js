@@ -11,14 +11,15 @@
     main('Capabilities', ['capabilities', 'Disciplines'], ['settings', 'Care settings and operations']),
     main('Workflow', ['workflows', 'Patient entry'], ['steps', 'Steps and owners'], ['fields', 'Pages and fields']),
     main('Forms and approval', ['signoff', 'Sign-off and approvals'], ['notes', 'Note templates'], ['forms', 'Forms and messages'], ['ownership', 'Ownership']),
-    page('scheduling', 'Scheduling'), page('billing', 'Billing'), page('experience', 'Patient experience'), page('reports', 'Reports'), page('preview', 'Preview'), page('history', 'Publish history')
+    page('scheduling', 'Scheduling'), main('Billing', ['billing', 'Billing options'], ['rates', 'Rates and packages'], ['billrules', 'Billing rules']), page('experience', 'Patient experience'), page('reports', 'Reports'),
+    main('Preview', ['preview', 'Configuration previews'], ['screens', 'Screen preview']), main('Publish history', ['history', 'Draft, publish and history'], ['structure', 'Module structure changes'])
   ];
-  /* Review & publish is a button in the old app, and Masters a link on the Features page, so the menu leaves them out */
-  const SECTIONS = MENU.reduce((a, x) => a.concat(x.kids || x), []).concat(page('masters', 'Masters'), page('review', 'Review & publish'));
+  /* Review & publish is a button in the old app, so the menu leaves it out */
+  const SECTIONS = MENU.reduce((a, x) => a.concat(x.kids || x), []).concat(page('review', 'Review & publish'));
   /* These pages show what they apply to and who is acting. The others have the search and the comparison instead. */
-  const PLACED = ['overview', 'capabilities', 'settings', 'workflows', 'signoff'];
+  const PLACED = ['overview', 'capabilities', 'settings', 'workflows', 'signoff', 'scheduling', 'billing', 'experience', 'reports', 'preview', 'history'];
   /* Pages whose old screens haven't been shared, so they only keep their place */
-  const LATER = ['scheduling', 'billing', 'experience', 'reports', 'preview', 'history', 'masters'];
+  const LATER = ['screens', 'structure'];
   const { SETTINGS, CAPS, FIRST, STEPS } = D, byId = new Map(SETTINGS.map((s) => [s.id, s])), setOf = (id) => byId.get(id);
   const inCat = (c) => CAPS.filter((x) => x.cat === c).map((x) => x.id), DISC = inCat('Disciplines'), CARE = inCat('Care settings'), OPS = inCat('Operations');
 
@@ -26,7 +27,7 @@
   /* care includes Day Care, which the old cards list with the care settings */
   const profile = (id, kind, l, disc, care, first, more) => {
     const v = { first }, on = (ids, has) => ids.forEach((k) => { v[k] = has.indexOf(k) > -1; });
-    on(DISC, disc); on(CARE, care); v.day = care.indexOf('day') > -1;
+    on(DISC, disc); on(CARE, care); v.day = care.indexOf('day') > -1; on(D.PRESET, D.PRESET);
     return { id, kind, l, disc, care, first, v: Object.assign(v, more) };
   };
   const PROFILES = [
@@ -48,7 +49,7 @@
   };
   /* A list is one added step or field a line, its parts split by a bar and its name first */
   const rowsIn = (v) => (v ? v.split('\n').map((x) => x.split('|')) : []);
-  const show = (v, id) => (v === true ? 'On' : v === false ? 'Off' : setOf(id).k === 'list' ? rowsIn(v).map((x) => x[0]).join(', ') || '–' : v || '–');
+  const show = (v, id) => (v === true ? 'On' : v === false ? 'Off' : setOf(id).k === 'list' ? rowsIn(v).map((x) => x[0]).join(', ') || '–' : setOf(id).k === 'num' ? (setOf(id).unit === '₹' ? PH.inr(v) : v + ' ' + setOf(id).unit) : v || '–');
   const facName = (at) => (at === 'all' ? 'All facilities' : FACS.find((f) => f.id === at).name);
   /* Every setting that differs between two configurations, at each scope that sets it */
   const diffs = (a, b) => {
@@ -65,7 +66,7 @@
   /* ---------- What is published, and the draft ---------- */
   /* KD's care-plan sign-off is a local change in the old app, so what is published holds it */
   const live = (org) => ({ profile: 'hospital', org: Object.assign({ signoff: 'Rehab consultant' }, org), fac: {} });
-  const seedBook = () => ({ pub: { ver: 4, effective: '2026-11-03', data: live() }, draft: null });
+  const seedBook = () => ({ pub: { ver: 4, effective: '2026-11-03', data: live() }, draft: null, past: D.VERSIONS });
 
   const S = (id, label) => ({ id, label });
   const SCEN = {
@@ -79,14 +80,14 @@
   /* The one note template that can be edited here. It belongs to the platform, so it stays out of the provider's draft and is saved as it changes. */
   const ntStart = () => ({ open: '', st: 'draft', eff: D.NOTE_LATER, view: 'desktop', fields: D.NOTE_FIELDS.map((f) => ({ id: f.id, req: f.req })) });
   /* The workspace itself. work is what is on the page now; the saved draft and what is published live in the book. */
-  const blank = () => ({ scenario: 'start', fac: 'all', sec: 'overview', status: 'ready', retrying: false, book: seedBook(), work: live(), find: '', goal: '', start: D.STARTS[0], words: D.WORDS, actor: D.ACTORS[0], journey: 'opd', view: D.VIEWS[0], app: 'rehab', pg: 'Registration', form: 'draft', drawer: null, dialog: null, saving: false, approved: false, done: null, own: ownStart() });
+  const blank = () => ({ scenario: 'start', fac: 'all', sec: 'overview', status: 'ready', retrying: false, book: seedBook(), work: live(), find: '', goal: '', start: D.STARTS[0], words: D.WORDS, actor: D.ACTORS[0], journey: 'opd', view: D.VIEWS[0], app: 'rehab', pg: 'Registration', rate: D.RATES[0][0], combo: '', form: 'draft', drawer: null, dialog: null, saving: false, approved: false, done: null, own: ownStart() });
   const cfg = Object.assign(C.cfg, blank(), { run: 0, roleSet: false, ready: false, nt: ntStart() });
   const saved = () => (cfg.book.draft || cfg.book.pub.data);
   const unsaved = () => diffs(saved(), cfg.work), changes = () => diffs(cfg.book.pub.data, cfg.work);
 
   /* ---------- Who approves what: the four rows of the old Sign-off page ---------- */
-  const COMM = ['f_pack', 'f_ins', 'q5'];
-  const kindOfChange = (d) => (d.id === 'profile' || ['workflows', 'steps', 'signoff'].indexOf(d.sec) > -1 || d.id === 'q2' || d.id === 'q3' || /^(Disciplines|Care settings)$/.test(setOf(d.id).cat) ? 'clinical' : COMM.indexOf(d.id) > -1 ? 'commercial' : 'routine');
+  const COMM = ['f_pack', 'f_ins', 'q5'], BILL = ['billing', 'rates', 'billrules'];
+  const kindOfChange = (d) => (d.id === 'profile' || ['workflows', 'steps', 'signoff'].indexOf(d.sec) > -1 || d.id === 'q2' || d.id === 'q3' || /^(Disciplines|Care settings)$/.test(setOf(d.id).cat) ? 'clinical' : COMM.indexOf(d.id) > -1 || BILL.indexOf(d.sec) > -1 ? 'commercial' : 'routine');
   /* The clinical approver is the published one, so nobody new can approve themselves in */
   const rules = (d) => {
     const role = eff(d, 'approver', 'all').v, NEED = 'Approval required before publishing';
@@ -143,7 +144,7 @@
   /* A setting may be a switch, a dropdown or a group of choices. The one in use gets the focus. */
   function focusSet(id) {
     Vue.nextTick(() => requestAnimationFrame(() => {
-      const box = document.getElementById('set-' + id), el = box && (box.matches('input,select,button') ? box : box.querySelector('input:checked,[aria-checked="true"],input,button'));
+      const box = document.getElementById('set-' + id), el = box && (box.matches('input,select,button') ? box : ['input:checked,[aria-checked="true"]', 'input', 'button'].reduce((a, q) => a || box.querySelector(q), null));
       if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'center' }); }
     }));
   }
@@ -228,7 +229,7 @@
   const reveal = () => {
     const s = setOf(cfg.goal);
     if (!s) { const id = cfg.goal; Object.assign(cfg, { goal: '', own: ownStart() }); Vue.nextTick(() => requestAnimationFrame(() => { const el = document.getElementById(id); if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'center' }); } })); return; }
-    Object.assign(cfg, { goal: '', start: D.STARTS[0], journey: 'opd', view: D.VIEWS[0], app: 'rehab', pg: 'Registration' });
+    Object.assign(cfg, { goal: '', start: D.STARTS[0], journey: 'opd', view: D.VIEWS[0], app: 'rehab', pg: 'Registration', rate: D.RATES[0][0] });
     if (s.step) openStep(s.step);
     focusSet(s.id);
   };
@@ -257,8 +258,8 @@
     said(profOf(id).l + ' fills the draft.', before);
   };
   function finish() {
-    const ver = cfg.book.pub.ver + 1;
-    cfg.book = { pub: { ver, effective: PH.TODAY, data: clone(cfg.work) }, draft: null };
+    const ver = cfg.book.pub.ver + 1, l = changes().map((x) => x.l + ' ' + x.b), what = l.slice(0, 3).join(', ') + (l.length > 3 ? ' and ' + (l.length - 3) + ' more' : '');
+    cfg.book = { pub: { ver, effective: PH.TODAY, data: clone(cfg.work) }, draft: null, past: [{ ver, on: PH.TODAY, who: cfg.actor.split(',')[0], what }].concat(cfg.book.past) };
     Object.assign(cfg, { done: ver, dialog: null, approved: false });
   }
   const publish = () => {
@@ -268,7 +269,7 @@
   };
 
   PH.CFG = {
-    D, MENU, PLACED, SECTIONS, LATER, PROFILES, DISC, cfg, setOf, profOf, eff, facName, diffs, saved, unsaved, changes, val, put, rowOf, rowsIn, flow, flowOf, setFlow, useFlow, copyFrom, draftWords, openStep, applyStep, addLine, dropLine, saveNew, find,
+    D, MENU, PLACED, SECTIONS, LATER, PROFILES, DISC, cfg, setOf, profOf, eff, show, facName, diffs, saved, unsaved, changes, val, put, rowOf, rowsIn, flow, flowOf, setFlow, useFlow, copyFrom, draftWords, openStep, applyStep, addLine, dropLine, saveNew, find,
     rules, needs, waits, go, save, review, publish, applyProfile, apply,
     scenarios: (sec) => SCEN[kindOf(sec)],
     reset() { Object.assign(cfg, blank(), { roleSet: false, ready: false, nt: ntStart() }); },

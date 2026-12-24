@@ -12,6 +12,13 @@
   /* Most pages of the old app only marked what was changed locally */
   const LocalTag = { components: { SrcTag }, props: { x: Object }, template: '<src-tag v-if="x.local" t="Local change"></src-tag>' };
 
+  /* What differs between two configurations. Without a, only the new value and where it comes from. */
+  const DiffTable = {
+    components: { SrcTag }, props: { rows: Array, a: String, b: String },
+    setup: () => ({ facName: F.facName }),
+    template: `<p v-if="!rows.length" class="hn">No changes</p><div v-else class="tw"><table class="t dt df"><thead><tr><th scope="col">Setting</th><th v-if="a" scope="col">{{ a }}</th><th scope="col">{{ b }}</th><th v-if="!a" scope="col">Source</th></tr></thead><tbody><tr v-for="r in rows" :key="r.key"><th scope="row"><b>{{ r.l }}</b><span class="sub-t">{{ facName(r.at) }}</span></th><td v-if="a" :data-l="a">{{ r.a }}</td><td :data-l="b"><b>{{ r.b }}</b></td><td v-if="!a" data-l="Source"><src-tag v-if="r.src" :t="r.src"></src-tag></td></tr></tbody></table></div>`
+  };
+
   const TICK = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>';
 
   /* ---------- Four of the five ways to start. They all fill the same draft. ---------- */
@@ -29,7 +36,7 @@
   const StartAdvanced = {
     setup: () => ({
       D, open: (id) => {
-        if (id === 'masters') { F.go('masters'); return; }
+        if (id === 'rates') { F.go(id); return; }
         if (id === 'features') { const el = document.getElementById('of-h'); el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'start', behavior: PH.store.proto.reduce ? 'auto' : 'smooth' }); return; }
         Object.assign(cfg, { journey: 'opd', view: D.VIEWS[id === 'roles' ? 2 : 0] });
         F.go('steps');
@@ -247,5 +254,5 @@
 <div v-if="open && cfg.find.trim()" class="fs-p" data-fx><ul v-if="hits.length" id="fs-l" role="listbox" aria-label="Settings"><li v-for="(x, i) in hits.slice(0, 8)" :key="x.id" :id="'fs-' + i" role="option" :aria-selected="i === at ? 'true' : 'false'" :class="{on: i === at}" @mousedown.prevent @mouseenter="at = i" @click="go(x)"><b>{{ x.l }}</b><small>{{ x.sec }}</small></li></ul><p role="status" :class="{sr: hits.length && hits.length <= 8}">{{ !hits.length ? 'No setting matches.' : hits.length > 8 ? '8 of ' + hits.length : hits.length + ' found' }}</p></div></div>`
   };
 
-  PH.CFG_PARTS = { LOCK, LATER, SrcTag, LocalTag, CfgSetup, CoreList, CfgEntry, CfgSteps, StepForm, CfgFields, FullForm, NewForm, SettingSearch };
+  PH.CFG_PARTS = { LOCK, LATER, SrcTag, LocalTag, DiffTable, CfgSetup, CoreList, CfgEntry, CfgSteps, StepForm, CfgFields, FullForm, NewForm, SettingSearch };
 })();

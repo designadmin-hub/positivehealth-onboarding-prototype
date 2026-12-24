@@ -1,20 +1,14 @@
 /* Module catalogue, the pages of the configuration workspace. js/module-config.js holds the values and the draft behind them,
-   js/module-config-parts.js the parts for guided setup, core features and the workflow, and js/module-config-forms.js the ones for forms and approval. */
+   js/module-config-parts.js the parts for the ways to start and the workflow, js/module-config-forms.js the ones for forms and approval, and js/module-config-ops.js the rest. */
 (function () {
   const { computed } = Vue;
   const F = PH.CFG, D = F.D, cfg = F.cfg, C = PH.CAT.C, PROV = PH.CAT.PROV, can = PH.catCan, focusOn = PH.catFocus, clone = PH.clone;
-  const { MENU, SECTIONS, PROFILES, DISC, setOf, eff, facName, diffs, saved, unsaved, changes, go } = F;
-  const { LOCK, LATER, SrcTag, CfgSetup, CoreList, CfgEntry, CfgSteps, StepForm, CfgFields, FullForm, NewForm, SettingSearch, CfgSignoff, CfgForms, CfgNotes, CfgOwnership } = PH.CFG_PARTS;
+  const { MENU, SECTIONS, PROFILES, DISC, setOf, eff, diffs, saved, unsaved, changes, go } = F;
+  const { LOCK, LATER, SrcTag, CfgSetup, CoreList, CfgEntry, CfgSteps, StepForm, CfgFields, FullForm, NewForm, SettingSearch, CfgSignoff, CfgForms, CfgNotes, CfgOwnership, DiffTable, CfgSchedule, CfgOffers, CfgMeasures, CfgRates, CfgBillRules, CfgPreview, CfgHistory } = PH.CFG_PARTS;
   const TICK = '<svg class="ic ok-c" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>';
   const WARN = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17h.01" /></svg>';
 
   /* ---------- Parts ---------- */
-  /* What differs between two configurations. Without a, only the new value and where it comes from. */
-  const DiffTable = {
-    components: { SrcTag }, props: { rows: Array, a: String, b: String },
-    setup: () => ({ facName }),
-    template: `<p v-if="!rows.length" class="hn">No changes</p><div v-else class="tw"><table class="t dt df"><thead><tr><th scope="col">Setting</th><th v-if="a" scope="col">{{ a }}</th><th scope="col">{{ b }}</th><th v-if="!a" scope="col">Source</th></tr></thead><tbody><tr v-for="r in rows" :key="r.key"><th scope="row"><b>{{ r.l }}</b><span class="sub-t">{{ facName(r.at) }}</span></th><td v-if="a" :data-l="a">{{ r.a }}</td><td :data-l="b"><b>{{ r.b }}</b></td><td v-if="!a" data-l="Source"><src-tag v-if="r.src" :t="r.src"></src-tag></td></tr></tbody></table></div>`
-  };
   const AskDialog = {
     props: { title: String, close: Function, busy: Boolean, big: Boolean },
     mounted() { this.back = document.activeElement; this.$nextTick(() => { const el = this.$el.querySelector('.m-foot button:last-child'); if (el) el.focus(); }); },
@@ -23,21 +17,25 @@
     template: `<div class="mback" @keydown.tab="trap" @mousedown.self="shut"><div class="modal md" :class="{big}" role="dialog" aria-modal="true" aria-labelledby="cd-t"><div class="md-h"><h2 id="cd-t">{{ title }}</h2><button type="button" class="pp-x" data-esc aria-label="Close" :disabled="busy" @click="shut"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></div><slot></slot><div class="m-foot"><slot name="foot"></slot></div></div></div>`
   };
 
-  /* ---------- Disciplines, care settings and operations, and optional features: everything that is switched on or off ---------- */
+  /* ---------- Everything that is only switched on or off ---------- */
   const TABLES = {
     capabilities: [{ h: 'Disciplines offered', by: 'Each discipline is independent', t: 'Discipline', cat: 'Disciplines', staff: true, end: 'The rehab consultant is a clinical role with consultation, IPD bedside review and plan sign-off, not a therapy service. Offering a discipline does not make it required: each patient gets only the services clinically requested for them.' }],
     settings: [{ h: 'Care settings', t: 'Care setting', cat: 'Care settings' }, { h: 'Operations', by: 'Turning one off stops new work, nothing already started is removed', t: 'Operation', cat: 'Operations' }],
-    features: [{ h: 'Optional features', id: 'of-h', by: 'Switch per provider or facility', t: 'Feature', cat: 'Optional features' }]
+    features: [{ h: 'Optional features', id: 'of-h', by: 'Switch per provider or facility', t: 'Feature', cat: 'Optional features' }],
+    /* bare: the old screens name no columns here, so only a screen reader hears them */
+    billing: [{ h: 'How patients pay', t: 'Way to pay', cat: 'How patients pay', bare: true, end: 'Prices come from KD’s rate list (Rates and packages). This screen does not set prices. Packages are offered only for services in the patient’s plan.' }],
+    experience: [{ h: 'Patient app and communications', t: 'Feature', cat: 'Patient app and communications', bare: true }],
+    reports: [{ h: 'Reports', t: 'Report', cat: 'Reports', bare: true, solo: true }]
   };
   const SettingsTable = {
     components: { SrcTag },
     props: { sec: String, ro: Boolean },
-    template: `<div v-for="g in groups" :key="g.h" class="blk"><div class="blk-h"><h3 :id="g.id" :tabindex="g.id ? -1 : null">{{ g.h }}</h3><span v-if="g.by" class="by">{{ g.by }}</span></div>
-<div class="tw"><table class="t st-t" :class="g.staff ? 'w4' : 'w3'"><thead><tr><th scope="col">{{ g.t }}</th><th v-if="g.staff" scope="col">Staff</th><th scope="col">Source</th><th scope="col"><span class="sr">On or off</span></th></tr></thead><tbody>
+    template: `<div v-for="g in groups" :key="g.h" class="blk"><div v-if="!g.solo" class="blk-h"><h3 :id="g.id" :tabindex="g.id ? -1 : null">{{ g.h }}</h3><span v-if="g.by" class="by">{{ g.by }}</span></div>
+<div class="tw"><table class="t st-t" :class="[g.staff ? 'w4' : 'w3', {bare: g.bare}]"><thead :class="{sr: g.bare}"><tr><th scope="col">{{ g.t }}</th><th v-if="g.staff" scope="col">Staff</th><th scope="col">Source</th><th scope="col"><span class="sr">On or off</span></th></tr></thead><tbody>
 <tr v-for="x in g.rows" :key="x.id" :class="{mod: x.changed}">
-<th scope="row"><b>{{ x.l }}</b> <span v-if="x.hosp" class="tag">Hospital admin can change</span><span class="sub-t">{{ x.about }}</span><span v-if="x.tip" class="sub-t apart">{{ x.tip }}</span></th>
+<th scope="row"><b>{{ x.l }}</b> <span v-if="x.hosp" class="tag">Hospital admin can change</span><span v-if="x.about" class="sub-t">{{ x.about }}</span><span v-if="x.tip" class="sub-t apart">{{ x.tip }}</span></th>
 <td v-if="g.staff" data-l="Staff"><b class="who">{{ x.staff }}</b><span class="sub-t">{{ x.forms }}</span></td>
-<td data-l="Source"><src-tag v-if="x.src" :t="x.src"></src-tag></td>
+<td :data-l="g.bare ? null : 'Source'"><src-tag v-if="x.src" :t="x.src"></src-tag></td>
 <td><span v-if="x.k === 'planned'" class="st"><span class="dot" style="background:#8C93AE"></span>Planned</span><label v-else class="tog"><input type="checkbox" role="switch" :id="'set-' + x.id" :checked="x.v" :disabled="ro" :aria-label="x.l" @change="put(x.id, $event.target.checked)" /><span class="tog-t" aria-hidden="true"></span><span class="tog-w" aria-hidden="true">{{ x.v ? 'On' : 'Off' }}</span></label></td>
 </tr></tbody></table></div><p v-if="g.end" class="hn">{{ g.end }}</p></div>`,
     setup: (p) => ({ put: F.put, groups: computed(() => TABLES[p.sec].map((g) => Object.assign({ rows: D.SETTINGS.filter((s) => s.sec === p.sec && s.cat === g.cat).map(F.rowOf).concat(p.sec === 'features' ? D.PLANNED : []) }, g))) })
@@ -100,7 +98,7 @@
   /* ---------- The workspace around the pages ---------- */
   PH.ConfigScreen = {
     name: 'ConfigScreen',
-    components: { Icon: PH.Icon, SideNav: PH.SideNav, ModCard: PH.ModCard, Crumbs: PH.Crumbs, SideDrawer: PH.SideDrawer, SettingsTable, CfgPlace, CfgOverview, CfgSetup, CoreList, CfgEntry, CfgSteps, StepForm, CfgFields, FullForm, NewForm, SettingSearch, CfgSignoff, CfgForms, CfgNotes, CfgOwnership, CfgReview, DiffTable, AskDialog },
+    components: { Icon: PH.Icon, SideNav: PH.SideNav, ModCard: PH.ModCard, Crumbs: PH.Crumbs, SideDrawer: PH.SideDrawer, SettingsTable, CfgPlace, CfgOverview, CfgSetup, CoreList, CfgEntry, CfgSteps, StepForm, CfgFields, FullForm, NewForm, SettingSearch, CfgSignoff, CfgForms, CfgNotes, CfgOwnership, CfgReview, DiffTable, AskDialog, CfgSchedule, CfgOffers, CfgMeasures, CfgRates, CfgBillRules, CfgPreview, CfgHistory },
     template: `
 <main class="page cat ws" style="padding:20px 28px 28px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box;width:100%;max-width:1440px">
 <div class="ph"><div style="min-width:0"><h1 class="h1">Module configuration</h1><crumbs :items="[['Products'], ['Module Catalogue', '#/modules'], ['Rehabilitation', '#/modules/rehabilitation'], ['Configure']].concat(crumbs)"></crumbs></div><nav class="ph-l" aria-label="Related pages"><a class="lnk" href="#/modules/rehabilitation/how">How module configuration works</a><a class="lnk" :href="'#/onboarding/' + prov.id + '/modules'">Back to onboarding</a></nav></div>
@@ -133,7 +131,12 @@
 <cfg-forms v-else-if="cfg.sec === 'forms'" :ro="ro"></cfg-forms>
 <cfg-ownership v-else-if="cfg.sec === 'ownership'"></cfg-ownership>
 <cfg-review v-else-if="cfg.sec === 'review'"></cfg-review>
-<template v-else><cfg-setup v-if="cfg.sec === 'features'" :ro="ro"></cfg-setup><settings-table :sec="cfg.sec" :ro="ro"></settings-table><core-list v-if="cfg.sec === 'features'"></core-list></template>
+<cfg-schedule v-else-if="cfg.sec === 'scheduling'" :ro="ro"></cfg-schedule>
+<cfg-rates v-else-if="cfg.sec === 'rates'" :ro="ro"></cfg-rates>
+<cfg-bill-rules v-else-if="cfg.sec === 'billrules'" :ro="ro"></cfg-bill-rules>
+<cfg-preview v-else-if="cfg.sec === 'preview'"></cfg-preview>
+<cfg-history v-else-if="cfg.sec === 'history'"></cfg-history>
+<template v-else><cfg-setup v-if="cfg.sec === 'features'" :ro="ro"></cfg-setup><settings-table :sec="cfg.sec" :ro="ro"></settings-table><core-list v-if="cfg.sec === 'features'"></core-list><cfg-offers v-if="cfg.sec === 'billing'"></cfg-offers><cfg-measures v-if="cfg.sec === 'reports'"></cfg-measures></template>
 </div></div></section>
 
 <div v-if="!ro && !cfg.done && !later" class="card sbar">
@@ -143,9 +146,9 @@
 </div>
 </template>
 
-<transition name="pd"><side-drawer v-if="cfg.drawer" :class="{wide: !small}" :title="title" :close="close" :submit="submit">
+<transition name="pd"><side-drawer v-if="cfg.drawer" :class="{wide: !small && cfg.drawer.k !== 'later'}" :title="title" :close="close" :submit="submit">
 <step-form v-if="cfg.drawer.k === 'step'" :d="cfg.drawer" :ro="ro"></step-form><new-form v-else-if="small" :d="cfg.drawer"></new-form>
-<diff-table v-else :rows="cmp" :a="cfg.drawer.k === 'changes' ? 'Published v' + pub.ver : ''" b="Draft"></diff-table>
+<template v-else-if="cfg.drawer.k === 'later'">${LATER('{{ cfg.drawer.sub }}')}</template><diff-table v-else :rows="cmp" :a="cfg.drawer.k === 'changes' ? 'Published v' + pub.ver : ''" b="Draft"></diff-table>
 <template #foot><button v-if="!small || ro" type="button" class="b2" style="margin-left:auto" @click="close">Close</button>
 <template v-else><button type="button" class="lnk" @click="close">Cancel</button><span class="pd-acts"><button type="submit" class="b1">{{ cfg.drawer.k === 'step' ? 'Apply to draft' : 'Add to draft' }}</button></span></template></template>
 </side-drawer></transition>
@@ -160,9 +163,9 @@
 </main>`,
     setup() {
       const pub = computed(() => cfg.book.pub), nChanged = computed(() => changes().length);
-      const small = computed(() => !!cfg.drawer && cfg.drawer.k !== 'vs' && cfg.drawer.k !== 'changes');
+      const small = computed(() => !!cfg.drawer && ['vs', 'changes', 'later'].indexOf(cfg.drawer.k) < 0);
       const note = computed(() => (cfg.sec === 'notes' && D.NOTES.find((x) => x.id === cfg.nt.open)) || null);
-      const close = () => { const d = cfg.drawer || {}; cfg.drawer = null; focusOn({ vs: '#b-vs', changes: '#b-ch', step: '#set-' + d.id, newstep: '#b-step', newfield: '#b-field' }[d.k]); };
+      const close = () => { const d = cfg.drawer || {}; cfg.drawer = null; focusOn({ vs: '#b-vs', changes: '#b-ch', later: '#' + d.from, step: '#set-' + d.id, newstep: '#b-step', newfield: '#b-field' }[d.k]); };
       const ro = computed(() => !can.edit());
       const secName = computed(() => (note.value ? note.value.l + ' v' + note.value.v : cfg.sec === 'ownership' ? 'Ownership and permissions' : SECTIONS.find((s) => s.id === cfg.sec).l));
       return {
@@ -172,7 +175,7 @@
         crumbs: computed(() => (cfg.sec === 'overview' ? [[PROV.name]] : [[PROV.name, PH.cfgHash(PROV.id)], [secName.value]])),
         /* Everything that isn't what the template and the profile give */
         cmp: computed(() => { const k = (cfg.drawer || {}).k; return k === 'vs' ? diffs({ profile: cfg.work.profile, org: {}, fac: {} }, cfg.work) : k === 'changes' ? changes() : []; }),
-        title: computed(() => { const d = cfg.drawer; return !d ? '' : { vs: 'Compare with template', changes: 'Changes', newstep: 'Add step', newfield: 'Add field', step: (D.STEPS.find((s) => s.id === d.id) || {}).act }[d.k]; }),
+        title: computed(() => { const d = cfg.drawer; return !d ? '' : { vs: 'Compare with template', changes: 'Changes', newstep: 'Add step', newfield: 'Add field', later: d.t, step: (D.STEPS.find((s) => s.id === d.id) || {}).act }[d.k]; }),
         submit: () => { if (!small.value || ro.value) close(); else if (cfg.drawer.k === 'step') F.applyStep(); else F.saveNew(); },
         ask: computed(() => { const d = cfg.dialog; return !d ? '' : { form: 'Registration', leave: 'Unsaved changes', publish: 'Publish v' + (pub.value.ver + 1) + '?' }[d.k]; }),
         shut: () => { const k = cfg.dialog.k; cfg.dialog = null; if (k === 'form') focusOn('#b-full'); },

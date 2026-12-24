@@ -77,20 +77,20 @@
   ];
   const FM = 'Finance manager', HOD = 'Rehab HOD', FO = 'Front office manager', ADMIN = 'Hospital administrator', KADMIN = 'KD hospital administrator', FIN = 'Hospital finance approval', OPS = 'Hospital operational approval', NONE = 'None, saved with history';
   /* One row: setting, value, who may change it, who edits it, who approves, where the value comes from (O the hospital, I the platform,
-     N the hospital can't replace it), its limit, and live, the setting on another page that the row follows. */
+     N the hospital can't replace it), its limit, and live, the settings on another page that the row follows. */
   const g = (h, rows) => ({ h, rows });
   const kd = (l, v, o, by, ok) => [l, v, o, by, ok, 'O'];
   const com = (l, v, lim) => kd(l, v, 'E', 'KD finance head', 'Finance head').concat(lim || ''), ope = (l, v, lim) => kd(l, v, 'E', KADMIN, ADMIN).concat(lim || '');
   const saf = (l, v, lim) => kd(l, v, 'A', 'KD clinical governance (Head of Rehab or medical director)', 'Clinical governance').concat(lim || ''), cap = (l, v) => [l, v, 'C', 'PositiveHealth Platform', 'Platform clinical safety review', 'N', 'Protected, a tenant cannot exceed it'];
   const OWNERSHIP = [
     g('Rates and packages', [
-      ['Session rate', 'Template rates, physio ₹1,500', 'A', FM + ', ' + HOD, FIN, 'I'],
+      ['Session rate', 'Template rates, physio {t_physio_rate}', 'A', FM + ', ' + HOD, FIN, 'I', '', 't_physio_rate'],
       ['Package price and inclusions', '3 template packages', 'A', FM, FIN, 'I'],
       ['How packages are consumed', 'One session per signed note, held sessions not charged', 'C', '', NONE, 'N', 'Shared billing logic. Protects what patients already bought.'],
       ['Complimentary service (₹0)', 'Not allowed without a reason', 'A', FM, 'Medical superintendent and finance', 'I'],
       ['Package consumption rule', 'Used once at completion', 'A', ADMIN, FIN, 'I', 'Changes when a package session counts as used.']
     ]),
-    g('Services and sessions', [['Session length', 'Physio 45 min, speech 45 min, swallow 30 min', 'A', HOD, OPS, 'I']]),
+    g('Services and sessions', [['Session length', 'Physio {t_physio_len}, speech {t_speech_len}, swallow {t_swallow_len}', 'A', HOD, OPS, 'I', '', 't_physio_len t_speech_len t_swallow_len']]),
     g('Messages and reminders', [
       ['Reminder timing', 'Evening before, 19:30', 'E', FO, NONE, 'O'], ['Reminder wording', 'KD wording, English and Gujarati', 'E', FO, NONE, 'O'],
       ['Consent and opt-out checks', 'Always applied', 'C', '', NONE, 'N', 'Patient communication preferences must always be respected.']
@@ -109,8 +109,8 @@
       ['New shared concept', 'Shared terminology catalogue', 'P', '', 'PositiveHealth terminology review', 'N', 'Shared standards affect every hospital.']
     ]),
     g('Billing and payments', [
-      ['Gateway and settlement account', 'Razorpay, HDFC ••4471', 'P', FM, 'PositiveHealth verification', 'O', 'Money movement needs a verified account.'],
-      ['Refund approval limit', 'Above ₹5,000', 'A', FM, FIN, 'I']
+      ['Gateway and settlement account', '{gateway}, HDFC ••4471', 'P', FM, 'PositiveHealth verification', 'O', 'Money movement needs a verified account.', 'gateway'],
+      ['Refund approval limit', 'Above {refund}', 'A', FM, FIN, 'I', '', 'refund']
     ]),
     g('Features', [['Tablet session documentation', '', 'E', ADMIN, NONE, 'I', '', 'f_tab'], ['Patient app and self check-in', '', 'E', ADMIN, NONE, 'I', '', 'f_app'], ['Management overview', '', 'E', ADMIN, NONE, 'I', '', 'f_mgmt']]),
     g('Patient app', [['Reply targets for patient requests', '2 h, 24 h, 1 working day', 'E', ADMIN, NONE, 'I'], ['Languages and features', 'English, Hindi, Gujarati, all features', 'E', ADMIN, NONE, 'I']]),
