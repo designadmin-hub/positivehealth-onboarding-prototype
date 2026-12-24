@@ -27,12 +27,12 @@
   const TABLES = {
     capabilities: [{ h: 'Disciplines offered', by: 'Each discipline is independent', t: 'Discipline', cat: 'Disciplines', staff: true, end: 'The rehab consultant is a clinical role with consultation, IPD bedside review and plan sign-off, not a therapy service. Offering a discipline does not make it required: each patient gets only the services clinically requested for them.' }],
     settings: [{ h: 'Care settings', t: 'Care setting', cat: 'Care settings' }, { h: 'Operations', by: 'Turning one off stops new work, nothing already started is removed', t: 'Operation', cat: 'Operations' }],
-    features: [{ h: 'Optional features', by: 'Switch per provider or facility', t: 'Feature', cat: 'Optional features' }]
+    features: [{ h: 'Optional features', id: 'of-h', by: 'Switch per provider or facility', t: 'Feature', cat: 'Optional features' }]
   };
   const SettingsTable = {
     components: { SrcTag },
     props: { sec: String, ro: Boolean },
-    template: `<div v-for="g in groups" :key="g.h" class="blk"><div class="blk-h"><h3>{{ g.h }}</h3><span v-if="g.by" class="by">{{ g.by }}</span></div>
+    template: `<div v-for="g in groups" :key="g.h" class="blk"><div class="blk-h"><h3 :id="g.id" :tabindex="g.id ? -1 : null">{{ g.h }}</h3><span v-if="g.by" class="by">{{ g.by }}</span></div>
 <div class="tw"><table class="t st-t" :class="g.staff ? 'w4' : 'w3'"><thead><tr><th scope="col">{{ g.t }}</th><th v-if="g.staff" scope="col">Staff</th><th scope="col">Source</th><th scope="col"><span class="sr">On or off</span></th></tr></thead><tbody>
 <tr v-for="x in g.rows" :key="x.id" :class="{mod: x.changed}">
 <th scope="row"><b>{{ x.l }}</b> <span v-if="x.hosp" class="tag">Hospital admin can change</span><span class="sub-t">{{ x.about }}</span><span v-if="x.tip" class="sub-t apart">{{ x.tip }}</span></th>
@@ -118,7 +118,7 @@
 
 <template v-else>
 <section class="card split-c" aria-label="Configuration"><div class="split">
-<side-nav label="Configuration pages" :groups="[{items: MENU}]" :at="cfg.sec" now="Review & publish" :back="{l: 'Module overview', href: '#/modules/rehabilitation'}" @go="go"><mod-card></mod-card></side-nav>
+<side-nav label="Configuration pages" :groups="[{items: MENU}]" :at="cfg.sec" :now="secName" :back="{l: 'Module overview', href: '#/modules/rehabilitation'}" @go="go"><mod-card></mod-card></side-nav>
 <div class="split-m pad" :key="cfg.sec + (note ? note.id : '')">
 <div v-if="!cfg.done" class="sec-top"><a v-if="note" class="lnk sec-b" :href="cfgHash(prov.id, 'notes')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>Note templates</a><h2 id="sec-h" tabindex="-1">{{ secName }}</h2>
 <div v-if="!later && !placed" class="sec-a"><setting-search></setting-search><button type="button" class="b2 sm" id="b-vs" @click="cfg.drawer = {k: 'vs'}">Compare with template</button><span class="st rdy-n"><span class="dot" style="background:#2E9E6A"></span>8 of 8 ready</span></div>

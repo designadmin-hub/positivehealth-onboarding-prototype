@@ -1,4 +1,4 @@
-/* Module catalogue: guided setup and core features on the Features page, the three workflow pages, and the search across every setting.
+/* Module catalogue: the five ways to start and the core features on the Features page, the three workflow pages, and the search across every setting.
    js/module-config-data.js has what they show, js/module-config.js the values, and js/module-config-pages.js puts them on the page. */
 (function () {
   const { computed } = Vue;
@@ -12,14 +12,58 @@
   /* Most pages of the old app only marked what was changed locally */
   const LocalTag = { components: { SrcTag }, props: { x: Object }, template: '<src-tag v-if="x.local" t="Local change"></src-tag>' };
 
-  /* ---------- Guided setup: eight questions, and the journey they give ---------- */
+  const TICK = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>';
+
+  /* ---------- Four of the five ways to start. They all fill the same draft. ---------- */
+  const StartCopy = {
+    props: { ro: Boolean }, setup: () => ({ D, copy: F.copyFrom }),
+    template: `<div class="blk" data-fx><div class="blk-h"><h3>Copy setup from another provider</h3><span class="by">Into this draft</span></div>
+<ul class="cpl"><li v-for="x in D.COPIES" :key="x.l"><span class="cpl-t"><b>{{ x.l }}</b><span class="sub-t">{{ x.flow }}, {{ x.about }}</span></span><span class="st"><span class="dot" style="background:#2E9E6A"></span>Published v{{ x.ver }}</span><button v-if="!ro" type="button" class="b2 sm" :aria-label="'Copy into draft, ' + x.l" @click="copy(x)">Copy into draft</button></li></ul>
+<p class="hn">Copies the workflow, owners and feature switches. Facility settings and masters stay as they are. Nothing goes live until you publish.</p></div>`
+  };
+  const StartTemplate = {
+    props: { ro: Boolean }, setup: () => { const now = computed(F.flowOf); return { D, now, use: (l) => { if (l !== now.value) F.useFlow(l); } }; },
+    template: `<ul class="blk tps" data-fx><li v-for="f in D.FLOWS" :key="f[0]" :class="{on: now === f[0]}"><h3>{{ f[0] }}</h3><p>{{ f[3] }}</p>
+<div class="tps-f"><button v-if="!ro" type="button" class="b2 sm" :aria-disabled="now === f[0] ? 'true' : null" :aria-label="'Use this template, ' + f[0]" @click="use(f[0])">Use this template</button><span v-if="now === f[0]" class="pf-now" data-fx>${TICK}In use</span></div></li></ul>`
+  };
+  const StartAdvanced = {
+    setup: () => ({
+      D, open: (id) => {
+        if (id === 'masters') { F.go('masters'); return; }
+        if (id === 'features') { const el = document.getElementById('of-h'); el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'start', behavior: PH.store.proto.reduce ? 'auto' : 'smooth' }); return; }
+        Object.assign(cfg, { journey: 'opd', view: D.VIEWS[id === 'roles' ? 2 : 0] });
+        F.go('steps');
+      }
+    }),
+    template: `<div class="blk" data-fx><div class="blk-h"><h3>Advanced, go straight to the editor</h3></div>
+<div class="eds"><button v-for="x in D.EDITORS" :key="x[0]" type="button" :id="'ed-' + x[0]" @click="open(x[0])"><span><b>{{ x[1] }}</b> <small>{{ x[2] }}</small></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></button></div>
+<p class="hn">For the Solutions team when the setup is already known. The same checks still run before publishing.</p></div>`
+  };
+  const StartWords = {
+    props: { ro: Boolean },
+    setup() {
+      const busy = Vue.ref(false), err = Vue.ref(false);
+      Vue.watch(() => cfg.words, () => { err.value = false; });
+      const miss = () => { err.value = true; PH.catFocus('#wd'); };
+      return {
+        cfg, busy, err, clear: () => { cfg.words = ''; PH.catFocus('#wd'); },
+        draft: () => { if (busy.value) return; if (!cfg.words.trim()) { miss(); return; } busy.value = true; setTimeout(() => { busy.value = false; if (cfg.start === D.STARTS[4] && !F.draftWords()) miss(); }, PH.delay(1100)); }
+      };
+    },
+    template: `<form class="blk" data-fx novalidate @submit.prevent="draft"><div class="blk-h"><h3 id="wd-h">Describe how the hospital works</h3><span class="by">AI drafts the setup</span></div>
+<textarea class="f wd" id="wd" rows="4" aria-labelledby="wd-h" aria-describedby="wd-n" :aria-invalid="err ? 'true' : null" :disabled="ro || busy" v-model="cfg.words"></textarea>
+<div class="wd-f"><p id="wd-n" :class="err ? 'ferr' : 'hn'" :role="err ? 'alert' : null">Write in plain words: who registers, who checks in, who hands over, who signs.</p><span v-if="!ro" class="wd-a"><button type="button" class="b2" :disabled="busy || !cfg.words" @click="clear">Clear</button><button type="submit" class="b1" :disabled="busy"><span v-if="busy" class="spin"></span>Draft the setup</button></span></div>
+<p class="hn">The AI only proposes a draft. A person reviews it, the checks run, and nothing goes live until someone publishes.</p></form>`
+  };
+
+  /* ---------- How to start, and guided setup: eight questions and the journey they give ---------- */
   const CfgSetup = {
-    components: { Icon: PH.Icon, LocalTag }, props: { ro: Boolean },
+    components: { Icon: PH.Icon, LocalTag, StartCopy, StartTemplate, StartAdvanced, StartWords }, props: { ro: Boolean },
     template: `<div class="blk"><div class="blk-h"><h3 id="su-l">How do you want to start?</h3></div>
 <div class="tabs" role="group" aria-labelledby="su-l"><button v-for="s in D.STARTS" :key="s" type="button" class="fb" :aria-pressed="cfg.start === s ? 'true' : 'false'" @click="cfg.start = s">{{ s }}</button></div>
-<p class="hn"><template v-if="cfg.start === D.STARTS[0]">Answer 8 questions about how the hospital works. The journey <span class="su-r">on the right</span><span class="su-b">below</span> updates as you choose. </template>Every way lands in the same draft, checks and Review & publish.</p></div>
-<div v-if="cfg.start !== D.STARTS[0]" class="blk">${LATER('{{ cfg.start }}')}</div>
-<div v-else class="blk"><div class="blk-h"><h3>Guided setup, KD Hospitals</h3></div><div class="su">
+<p class="hn"><template v-if="cfg.start === D.STARTS[0]">Answer 8 questions about how the hospital works. The journey <span class="su-r">on the right</span><span class="su-b">below</span> updates as you choose. </template><template v-else>{{ D.START_FOR[D.STARTS.indexOf(cfg.start)] + ' ' }}</template>Every way lands in the same draft, checks and Review & publish.</p></div>
+<start-copy v-if="cfg.start === D.STARTS[1]" :ro="ro"></start-copy><start-template v-else-if="cfg.start === D.STARTS[2]" :ro="ro"></start-template><start-advanced v-else-if="cfg.start === D.STARTS[3]"></start-advanced><start-words v-else-if="cfg.start === D.STARTS[4]" :ro="ro"></start-words>
+<div v-else class="blk"><div class="blk-h"><h3 id="gs-h" tabindex="-1">Guided setup, KD Hospitals</h3></div><div class="su">
 <ol class="qs"><li v-for="(x, i) in qs" :key="x.id" :class="{mod: x.changed}"><fieldset class="cks" :id="'set-' + x.id"><legend><span class="q-n" aria-hidden="true">{{ i + 1 }}</span><span>{{ x.q }}<local-tag :x="x"></local-tag></span></legend>
 <div v-if="x.fixed" class="q-k">${LOCK}<b>{{ x.fixed }}</b></div>
 <div v-else class="q-o"><label v-for="o in x.opts" :key="o" class="ob"><input type="radio" :name="x.id" :checked="x.v === o" :disabled="ro" @change="put(x.id, o)" /><span>{{ o }}</span></label></div></fieldset></li></ol>
@@ -51,7 +95,6 @@
   };
 
   /* ---------- Steps and owners ---------- */
-  const TICK = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>';
   const CfgSteps = {
     components: { Icon: PH.Icon, SrcTag, Seg: PH.Seg }, props: { ro: Boolean },
     template: `<div class="blk"><div class="ct"><div class="tabs" role="group" aria-label="Workflow"><button v-for="j in D.JOURNEYS" :key="j[0]" type="button" class="fb" :disabled="!!j[2]" :aria-pressed="cfg.journey === j[0] ? 'true' : 'false'" @click="cfg.journey = j[0]">{{ j[1] }}<span v-if="j[2]" class="fb-n">Planned</span></button></div>

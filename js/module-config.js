@@ -13,12 +13,12 @@
     main('Forms and approval', ['signoff', 'Sign-off and approvals'], ['notes', 'Note templates'], ['forms', 'Forms and messages'], ['ownership', 'Ownership']),
     page('scheduling', 'Scheduling'), page('billing', 'Billing'), page('experience', 'Patient experience'), page('reports', 'Reports'), page('preview', 'Preview'), page('history', 'Publish history')
   ];
-  /* Review & publish is a button in the old app, so the menu leaves it out */
-  const SECTIONS = MENU.reduce((a, x) => a.concat(x.kids || x), []).concat(page('review', 'Review & publish'));
+  /* Review & publish is a button in the old app, and Masters a link on the Features page, so the menu leaves them out */
+  const SECTIONS = MENU.reduce((a, x) => a.concat(x.kids || x), []).concat(page('masters', 'Masters'), page('review', 'Review & publish'));
   /* These pages show what they apply to and who is acting. The others have the search and the comparison instead. */
   const PLACED = ['overview', 'capabilities', 'settings', 'workflows', 'signoff'];
   /* Pages whose old screens haven't been shared, so they only keep their place */
-  const LATER = ['scheduling', 'billing', 'experience', 'reports', 'preview', 'history'];
+  const LATER = ['scheduling', 'billing', 'experience', 'reports', 'preview', 'history', 'masters'];
   const { SETTINGS, CAPS, FIRST, STEPS } = D, byId = new Map(SETTINGS.map((s) => [s.id, s])), setOf = (id) => byId.get(id);
   const inCat = (c) => CAPS.filter((x) => x.cat === c).map((x) => x.id), DISC = inCat('Disciplines'), CARE = inCat('Care settings'), OPS = inCat('Operations');
 
@@ -79,7 +79,7 @@
   /* The one note template that can be edited here. It belongs to the platform, so it stays out of the provider's draft and is saved as it changes. */
   const ntStart = () => ({ open: '', st: 'draft', eff: D.NOTE_LATER, view: 'desktop', fields: D.NOTE_FIELDS.map((f) => ({ id: f.id, req: f.req })) });
   /* The workspace itself. work is what is on the page now; the saved draft and what is published live in the book. */
-  const blank = () => ({ scenario: 'start', fac: 'all', sec: 'overview', status: 'ready', retrying: false, book: seedBook(), work: live(), find: '', goal: '', start: D.STARTS[0], actor: D.ACTORS[0], journey: 'opd', view: D.VIEWS[0], app: 'rehab', pg: 'Registration', form: 'draft', drawer: null, dialog: null, saving: false, approved: false, done: null, own: ownStart() });
+  const blank = () => ({ scenario: 'start', fac: 'all', sec: 'overview', status: 'ready', retrying: false, book: seedBook(), work: live(), find: '', goal: '', start: D.STARTS[0], words: D.WORDS, actor: D.ACTORS[0], journey: 'opd', view: D.VIEWS[0], app: 'rehab', pg: 'Registration', form: 'draft', drawer: null, dialog: null, saving: false, approved: false, done: null, own: ownStart() });
   const cfg = Object.assign(C.cfg, blank(), { run: 0, roleSet: false, ready: false, nt: ntStart() });
   const saved = () => (cfg.book.draft || cfg.book.pub.data);
   const unsaved = () => diffs(saved(), cfg.work), changes = () => diffs(cfg.book.pub.data, cfg.work);
@@ -150,8 +150,9 @@
 
   /* ---------- The workflow ---------- */
   /* Questions 2 and 3 say who does the first four steps, and a workflow template answers both */
-  const flowOf = () => { const f = D.FLOWS.find((x) => x[1] === val('q2') && x[1] === val('q3')); return f ? f[0] : ''; };
-  const setFlow = (l) => { const who = D.FLOWS.find((x) => x[0] === l)[1]; putAll({ q2: who, q3: who }); };
+  const flowOf = () => { const f = D.FLOWS.find((x) => x[1] === val('q2') && x[2] === val('q3')); return f ? f[0] : ''; };
+  const ownersIn = (l) => { const f = D.FLOWS.find((x) => x[0] === l); return { q2: f[1], q3: f[2] }; };
+  const setFlow = (l) => putAll(ownersIn(l));
   /* The steps in order. Added ones come before the last. */
   const flow = (d) => {
     const v = (id) => eff(d, id, cfg.fac).v;
@@ -160,6 +161,44 @@
   };
   const openStep = (id) => { const v = {}, s = STEPS.find((x) => x.id === id); SETTINGS.filter((x) => x.step === id).concat(s.by ? [setOf(s.by)] : []).forEach((x) => { v[x.id] = val(x.id); }); cfg.drawer = { k: 'step', id, v }; };
   const said = (text, before) => PH.toast(text, 'success', { label: 'Undo', run: () => { cfg.work = before; } });
+  /* ---------- Other ways to start: each one fills the same draft ---------- */
+  const useFlow = (l) => { const before = clone(cfg.work); setFlow(l); said('“' + l + '” fills the draft.', before); };
+  /* The old app doesn't show which local changes a provider has, so its template's values are copied */
+  const copyFrom = (x) => {
+    const before = clone(cfg.work), map = ownersIn(x.flow);
+    SETTINGS.forEach((s) => { if (s.step || s.id === 'newsteps' || s.cat === 'Optional features') map[s.id] = s.tpl; });
+    putAll(map);
+    if (diffs(before, cfg.work).length) said(x.l + ' copied into the draft.', before); else PH.toast(x.l + ' copied. Nothing changes in the draft.', 'success');
+  };
+  /* Stands in for the AI: finds who registers and books, and who checks in and hands over. A physician always signs, so that part needs no reading. */
+  const WHO = [[/coordinator/g, D.COORD], [/reception/g, D.CENTRAL], [/front desk|rehab desk/g, D.DESK]], TASKS = [['q2', /regist|\bbook/], ['q3', /\bcheck(s|ed|ing)?\b.*\bin\b|\bcheck-?in|\bhand(s|ed|ing)?\b/]];
+  const readWords = (text) => {
+    const map = {};
+    text.toLowerCase().split(/[.;\n]+/).forEach((line) => {
+      let last = '';
+      line.split(/,| then | but | while /).forEach((part) => {
+        const who = WHO.reduce((a, w) => a.concat([...part.matchAll(w[0])].map((m) => ({ at: m.index, w: w[1] }))), []).sort((a, b) => a.at - b.at);
+        TASKS.forEach(([id, re]) => {
+          const m = re.exec(part);
+          if (!m || map[id]) return;
+          const next = who.find((x) => x.at > m.index), prev = who.filter((x) => x.at < m.index).pop(), by = next && /\bby\b[^,]{0,24}$/.test(part.slice(m.index, next.at));
+          const got = by ? next.w : prev ? prev.w : last || (next && next.w);
+          if (got) map[id] = got;
+        });
+        if (who.length) last = who[who.length - 1].w;
+      });
+    });
+    return map;
+  };
+  const draftWords = () => {
+    const map = readWords(cfg.words), before = clone(cfg.work);
+    if (!Object.keys(map).length) return false;
+    putAll(map);
+    cfg.start = D.STARTS[0];
+    said('A draft setup is ready for you to check.', before);
+    focusOn('#gs-h');
+    return true;
+  };
   const applyStep = () => {
     const d = cfg.drawer, map = {}, before = clone(cfg.work);
     Object.keys(d.v).forEach((k) => { if (d.v[k] !== val(k)) map[k] = d.v[k]; });
@@ -229,7 +268,7 @@
   };
 
   PH.CFG = {
-    D, MENU, PLACED, SECTIONS, LATER, PROFILES, DISC, cfg, setOf, profOf, eff, facName, diffs, saved, unsaved, changes, val, put, rowOf, rowsIn, flow, flowOf, setFlow, openStep, applyStep, addLine, dropLine, saveNew, find,
+    D, MENU, PLACED, SECTIONS, LATER, PROFILES, DISC, cfg, setOf, profOf, eff, facName, diffs, saved, unsaved, changes, val, put, rowOf, rowsIn, flow, flowOf, setFlow, useFlow, copyFrom, draftWords, openStep, applyStep, addLine, dropLine, saveNew, find,
     rules, needs, waits, go, save, review, publish, applyProfile, apply,
     scenarios: (sec) => SCEN[kindOf(sec)],
     reset() { Object.assign(cfg, blank(), { roleSet: false, ready: false, nt: ntStart() }); },

@@ -48,7 +48,7 @@
     ['Exceptions and escalations', 'Required', 'Patient safety. Adverse events must always reach a clinician.']
   ];
 
-  /* ---------- Guided setup ---------- */
+  /* ---------- Ways to start, and guided setup ---------- */
   const DESKS = [DESK, CENTRAL, COORD];
   const ask = (id, l, q, opts, tpl) => pick(id, l, opts, tpl || opts[0], { q, sec: 'features' });
   const QUESTIONS = [
@@ -63,6 +63,9 @@
     ask('q8', 'Missed session follow-up', 'Who follows up missed sessions?', ['Front desk', COORD, 'Assigned therapist'])
   ];
   const STARTS = ['Guided setup', 'Copy from a provider', 'Template', 'Advanced', 'Describe in words'];
+  const START_FOR = ['', 'Start from a provider that already works the same way, then change only the differences.', 'Pick one of three ready-made ways a rehab department runs.', 'Go straight to the editors when you already know the setup.', 'Write how the hospital works in plain words; a draft setup is proposed for you to check.'];
+  const WORDS = 'We use the main hospital reception for registration and booking. Our rehab coordinator checks patients in and hands them to the therapist on duty. A physician signs every care plan.';
+  const EDITORS = [['canvas', 'Workflow canvas', 'Statuses, transitions, who does each step, required fields'], ['roles', 'Roles and permissions', 'Which role can do which step, on which screen'], ['features', 'Feature switches', 'Optional features per provider or facility, below on this page'], ['masters', 'Masters', 'Therapies, rates, packages, outcome measures']];
   /* The OPD journey the answers give. The second part is the question that says who does it. */
   const JOURNEY = [['Find or verify patient', 'q2'], ['Register new patient', 'q2'], ['Patient arrives', 'q2'], ['Book rehab visit', 'q2'], ['Check in', 'q3'], ['Hand over to therapist queue', 'q3']];
   const ALSO = [
@@ -76,7 +79,13 @@
   const FIRST = ['Consultant first', 'Therapist first'];
   const ENTRY = [[FIRST[0], 'The rehab consultant sees every new patient and requests services.'], [FIRST[1], 'A therapist assesses first where KD policy and professional scope allow.']];
   const JOURNEYS = [['opd', 'OPD rehab'], ['ipd', 'IPD rehab'], ['home', 'Home visit', true], ['tele', 'Tele-rehab', true]];
-  const FLOWS = [['Rehab OPD, dedicated front desk', DESK], ['Rehab OPD, central reception', CENTRAL], ['Rehab OPD, coordinator-led', COORD]];
+  /* The ready-made ways a department runs: who registers and books, then who checks in and hands over */
+  const FLOWS = [
+    ['Rehab OPD, dedicated front desk', DESK, DESK, 'Rehab has its own front desk that registers, books, checks in and hands over.'],
+    ['Rehab OPD, central reception', CENTRAL, DESK, 'Main hospital reception does registration and booking; rehab staff take over at check-in.'],
+    ['Rehab OPD, coordinator-led', COORD, COORD, 'A rehab coordinator owns the patient from referral to the therapist’s worklist.']
+  ];
+  const COPIES = [{ l: 'Platform template', flow: FLOWS[0][0], about: '11 steps, 7 local changes', ver: 1 }, { l: 'Clinic Network', flow: FLOWS[1][0], about: '11 steps, 1 local change', ver: 2 }];
   /* by: the question that says who does the step. need: how many fields must be filled first. The old screens name them for the first step only. */
   const STEPS = [
     { id: 's1', from: 'Referred', act: 'Register patient', by: 'q2', screen: 'Register and book' },
@@ -130,7 +139,7 @@
   const ACTORS = ['Jeeva Kumar, PositiveHealth, Platform Super Admin', 'Vishwas Karulkar, KD Hospital administrator'];
 
   PH.CFG_DATA = {
-    DESK, CENTRAL, COORD, CAPS, PLANNED, CORE, QUESTIONS, STARTS, JOURNEY, ALSO, FIRST, ENTRY, JOURNEYS, FLOWS, VIEWS, ACTORS, STEPS, ROLES, EFFECTS, NEEDS, DONE, PAGES, PAGE_COUNT: 42, FIELDS, OWNED,
+    DESK, CENTRAL, COORD, CAPS, PLANNED, CORE, QUESTIONS, STARTS, START_FOR, WORDS, EDITORS, COPIES, JOURNEY, ALSO, FIRST, ENTRY, JOURNEYS, FLOWS, VIEWS, ACTORS, STEPS, ROLES, EFFECTS, NEEDS, DONE, PAGES, PAGE_COUNT: 42, FIELDS, OWNED,
     /* Added steps and fields are kept as text, one a line, so two drafts compare like any other value */
     SETTINGS: [].concat(QUESTIONS.filter((q) => !q.fixed), FEATURES, CAPS, [pick('first', 'How new patients start', FIRST, FIRST[0], { sec: 'workflows' })], STEP_SETS, [{ id: 'newsteps', l: 'Added steps', k: 'list', tpl: '', sec: 'steps' }], FIELD_SETS, [{ id: 'newfields', l: 'Added fields on Registration', k: 'list', tpl: '', sec: 'fields' }])
   };
