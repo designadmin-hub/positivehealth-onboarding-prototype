@@ -24,7 +24,8 @@ div.kpi{cursor:default}div.kpi:hover{transform:none;box-shadow:none;border-color
 .c-f{display:flex;flex-wrap:wrap;gap:10px;padding:14px 20px;border-top:1px solid #EDEFF4}
 @media (max-width:1100px){.ov{grid-template-columns:minmax(0,1fr)}}
 
-/* Tables */
+/* Tables. The scroll box holds the hidden "Actions" label, so it cannot widen the page. */
+.tscroll{position:relative}
 .t.plain tbody tr{cursor:default}.t.plain{min-width:720px}.t.people{min-width:1040px}
 .t .acts{text-align:right;white-space:nowrap}.t .acts>div{display:inline-flex;align-items:center;gap:4px}
 .who{display:flex;align-items:center;gap:12px;min-width:0}.who .two span{white-space:nowrap}
