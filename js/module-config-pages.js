@@ -98,7 +98,7 @@
   /* ---------- The workspace around the pages ---------- */
   PH.ConfigScreen = {
     name: 'ConfigScreen',
-    components: { Icon: PH.Icon, SideNav: PH.SideNav, ModCard: PH.ModCard, Crumbs: PH.Crumbs, SideDrawer: PH.SideDrawer, SettingsTable, CfgPlace, CfgOverview, CfgSetup, CoreList, CfgEntry, CfgSteps, StepForm, CfgFields, FullForm, NewForm, SettingSearch, CfgSignoff, CfgForms, CfgNotes, CfgOwnership, CfgReview, DiffTable, AskDialog, CfgSchedule, CfgOffers, CfgMeasures, CfgRates, CfgBillRules, CfgPreview, CfgHistory },
+    components: { Icon: PH.Icon, SideNav: PH.SideNav, Crumbs: PH.Crumbs, SideDrawer: PH.SideDrawer, SettingsTable, CfgPlace, CfgOverview, CfgSetup, CoreList, CfgEntry, CfgSteps, StepForm, CfgFields, FullForm, NewForm, SettingSearch, CfgSignoff, CfgForms, CfgNotes, CfgOwnership, CfgReview, DiffTable, AskDialog, CfgSchedule, CfgOffers, CfgMeasures, CfgRates, CfgBillRules, CfgPreview, CfgHistory },
     template: `
 <main class="page cat ws" style="padding:20px 28px 28px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box;width:100%;max-width:1440px">
 <div class="ph"><div style="min-width:0"><h1 class="h1">Module configuration</h1><crumbs :items="[['Products'], ['Module Catalogue', '#/modules'], ['Rehabilitation', '#/modules/rehabilitation'], ['Configure']].concat(crumbs)"></crumbs></div><nav class="ph-l" aria-label="Related pages"><a class="lnk" href="#/modules/rehabilitation/how">How module configuration works</a><a class="lnk" :href="'#/onboarding/' + prov.id + '/modules'">Back to onboarding</a></nav></div>
@@ -116,11 +116,12 @@
 
 <template v-else>
 <section class="card split-c" aria-label="Configuration"><div class="split">
-<side-nav label="Configuration pages" :groups="[{items: MENU}]" :at="cfg.sec" :now="secName" :back="{l: 'Module overview', href: '#/modules/rehabilitation'}" @go="go"><mod-card></mod-card></side-nav>
+<side-nav label="Configuration pages" :groups="[{items: MENU}]" :at="cfg.sec" :now="secName" :back="{l: 'Module overview', href: '#/modules/rehabilitation'}" @go="go"></side-nav>
 <div class="split-m pad" :key="cfg.sec + (note ? note.id : '')">
-<div v-if="!cfg.done" class="sec-top"><a v-if="note" class="lnk sec-b" :href="cfgHash(prov.id, 'notes')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>Note templates</a><h2 id="sec-h" tabindex="-1">{{ secName }}</h2>
+<div v-if="!cfg.done" class="hb sec-top"><a v-if="note" class="lnk sec-b" :href="cfgHash(prov.id, 'notes')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>Note templates</a><h2 id="sec-h" tabindex="-1">{{ secName }}</h2>
 <div v-if="!later && !placed" class="sec-a"><setting-search></setting-search><button type="button" class="b2 sm" id="b-vs" @click="cfg.drawer = {k: 'vs'}">Compare with template</button><span class="st rdy-n"><span class="dot" style="background:#2E9E6A"></span>8 of 8 ready</span></div>
-<p v-if="note && note.id === D.NOTES[0].id && cfg.nt.st === 'draft'" class="scope">Changes are saved to this version only.</p><cfg-place v-if="placed"></cfg-place></div>
+<p v-if="note && note.id === D.NOTES[0].id && cfg.nt.st === 'draft'" class="scope">Changes are saved to this version only.</p></div>
+<cfg-place v-if="placed && !cfg.done"></cfg-place>
 <div v-if="later" class="blk">${LATER()}</div>
 <cfg-overview v-else-if="cfg.sec === 'overview'" :ro="ro"></cfg-overview>
 <cfg-entry v-else-if="cfg.sec === 'workflows'" :ro="ro"></cfg-entry>

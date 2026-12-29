@@ -46,8 +46,6 @@
     props: { items: Array },
     template: `<nav aria-label="Breadcrumb" class="crumbs"><ol><li v-for="(x, i) in items" :key="x[0]"><template v-if="i">${arrow}</template><a v-if="x[1]" :href="x[1]">{{ x[0] }}</a><span v-else-if="i === items.length - 1" aria-current="page" style="color:#3A3F5C">{{ x[0] }}</span><template v-else>{{ x[0] }}</template></li></ol></nav>`
   };
-  /* Which module the pages belong to, at the top of the menu */
-  PH.ModCard = { setup: () => ({ m: MODULES.find(hasPage), STATUS }), template: '<div class="sn-mod"><b>{{ m.name }}</b><span>PositiveHealth module</span><span class="st"><span class="dot" :style="{background: STATUS[m.status].dot}"></span>{{ STATUS[m.status].l }}, 3 providers</span></div>' };
   /* The menu down the left of a page. An item with kids is a main menu: it opens its first page and shows the others under it.
      On narrow screens the menu becomes a dropdown. now names the page that is open when the menu doesn't list it. */
   PH.SideNav = {
@@ -60,7 +58,7 @@
     methods: { has(x) { return x.kids.some((k) => k.id === this.at); }, main(x) { if (this.has(x)) this.shut = !this.shut; else this.$emit('go', x.kids[0].id); },
     /* A long menu scrolls on its own, so the page that is open is brought into sight */
     see() { const l = this.$el.querySelector('.sn-l'), b = l.querySelector('.on'); if (b && (b.offsetTop < l.scrollTop || b.offsetTop + b.offsetHeight > l.scrollTop + l.clientHeight * .8)) l.scrollTop = b.offsetTop - l.clientHeight / 2; } },
-    template: `<div class="sn"><a v-if="back" class="sn-back" :href="back.href"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>{{ back.l }}</a><slot></slot>
+    template: `<div class="sn"><a v-if="back" class="sn-back" :href="back.href"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>{{ back.l }}</a>
 <nav class="sn-l" :aria-label="label"><div v-for="g in groups" :key="g.h || 'all'" role="group" :aria-label="g.h || null" :class="{'sn-x': !g.h}"><div v-if="g.h" class="sn-h" aria-hidden="true">{{ g.h }}</div>
 <template v-for="x in g.items" :key="x.id"><div v-if="x.kids" class="sn-g" :class="{open: has(x) && !shut}"><button type="button" class="sn-i sn-p" :class="{in: has(x)}" :aria-expanded="has(x) && !shut ? 'true' : 'false'" @click="main(x)"><span>{{ x.l }}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></button>
 <div class="sn-k" role="group" :aria-label="x.l" :inert="!has(x) || shut"><div><button v-for="k in x.kids" :key="k.id" type="button" class="sn-i" :class="{on: k.id === at}" :aria-current="k.id === at ? 'true' : null" @click="$emit('go', k.id)"><span>{{ k.l }}</span></button></div></div></div>
@@ -189,7 +187,7 @@
 
   const ModuleScreen = {
     name: 'ModuleScreen',
-    components: { Icon: PH.Icon, SideNav: PH.SideNav, ModCard: PH.ModCard, Crumbs: PH.Crumbs, Overview, Limits, ModDrawer: Drawer },
+    components: { Icon: PH.Icon, SideNav: PH.SideNav, Crumbs: PH.Crumbs, Overview, Limits, ModDrawer: Drawer },
     template: `
 <main class="page cat" style="padding:20px 28px 40px;display:flex;flex-direction:column;gap:20px;box-sizing:border-box;width:100%;max-width:1440px">
 <div class="ph"><div style="min-width:0">
@@ -199,12 +197,12 @@
 </div></div>
 <section class="card split-c" :aria-label="m.name">
 <div class="split">
-<side-nav :label="m.name + ' pages'" :groups="pages" :at="M.page" :back="{l: 'Back to all modules', href: '#/modules'}" @go="goPage"><mod-card></mod-card></side-nav>
-<div class="split-m pad" v-if="M.status === 'loading'" aria-busy="true"><span class="sr" role="status">Loading the module</span><span class="sk" style="width:26%;height:16px"></span><div class="sum3"><div v-for="n in 3" :key="n"><span class="sk" style="width:60%"></span><span class="sk" style="width:40%;height:16px;margin-top:10px"></span></div></div><span v-for="n in 6" :key="n" class="sk" :style="{width: 95 - n * 6 + '%'}"></span></div>
-<div class="split-m" v-else-if="M.status === 'error'"><div class="state" data-fx><span class="state-ic bad"><icon n="cloudOff" :size="22"></icon></span><h3>Couldn’t load this module</h3><button type="button" class="b1" :disabled="M.retrying" @click="retry"><span v-if="M.retrying" class="spin"></span>{{ M.retrying ? 'Trying again…' : 'Try again' }}</button></div></div>
+<side-nav :label="m.name + ' pages'" :groups="pages" :at="M.page" :back="{l: 'Back to all modules', href: '#/modules'}" @go="goPage"></side-nav>
+<div class="split-m pad" v-if="M.status === 'loading'" aria-busy="true"><div class="hb"><h2>{{ pageName }}</h2></div><span class="sr" role="status">Loading the module</span><div class="sum3"><div v-for="n in 3" :key="n"><span class="sk" style="width:60%"></span><span class="sk" style="width:40%;height:16px;margin-top:10px"></span></div></div><span v-for="n in 6" :key="n" class="sk" :style="{width: 95 - n * 6 + '%'}"></span></div>
+<div class="split-m pad" v-else-if="M.status === 'error'"><div class="hb"><h2>{{ pageName }}</h2></div><div class="state" data-fx><span class="state-ic bad"><icon n="cloudOff" :size="22"></icon></span><h3>Couldn’t load this module</h3><button type="button" class="b1" :disabled="M.retrying" @click="retry"><span v-if="M.retrying" class="spin"></span>{{ M.retrying ? 'Trying again…' : 'Try again' }}</button></div></div>
 <div class="split-m pad" v-else-if="M.page === 'overview'"><overview></overview></div>
 <div class="split-m pad lim" v-else-if="isLimit(M.page)" :key="M.page"><limits :page="M.page"></limits></div>
-<div class="split-m" v-else :key="M.page"><div class="state" data-fx><span class="state-ic"><icon n="form" :size="22"></icon></span><h3>{{ pageName }}</h3><p>This page isn’t part of this redesign yet.</p></div></div>
+<div class="split-m pad" v-else :key="M.page"><div class="hb"><h2>{{ pageName }}</h2></div><div class="state" data-fx><span class="state-ic"><icon n="form" :size="22"></icon></span><p>This page isn’t part of this redesign yet.</p></div></div>
 </div>
 </section>
 <transition name="pd"><mod-drawer v-if="M.drawer"></mod-drawer></transition>

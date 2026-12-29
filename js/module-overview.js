@@ -15,6 +15,15 @@
     food: '<path d="M12 20.9c1.5 0 2.75 1.1 4 1.1 3 0 6-8 6-12.2A4.9 4.9 0 0 0 17 5c-2.2 0-4 1.4-5 2-1-.6-2.8-2-5-2a4.9 4.9 0 0 0-5 4.8C2 14 5 22 8 22c1.25 0 2.5-1.1 4-1.1z"/><path d="M10 2c1 .5 2 2 2 5"/>',
     pack: '<path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>',
     up: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+    consult: '<circle cx="9.5" cy="8" r="3.5"/><path d="M3 20c.7-3.6 3.3-5.5 6.5-5.5 1.3 0 2.5.3 3.5.9M15 18l2.2 2.2L21.5 16"/>',
+    plan: '<rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 4.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 4.5V6H9zM9 11h6M9 15h4"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
+    note: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4"/>',
+    bars: '<path d="M4 20h16M7 16v-4M12 16V6M17 16V9"/>',
+    opd: '<path d="M4 21V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v15M3 21h18M9.5 21v-4.5h5V21M12 7.5v5M9.5 10h5"/>',
+    bed: '<path d="M3 6v13M3 16h18v3M21 16v-2.5A3.5 3.5 0 0 0 17.5 10H10v6"/><circle cx="6.7" cy="11.7" r="1.7"/>',
+    home: '<path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
     smile: '<circle cx="12" cy="12" r="9"/><path d="M8.2 14.2a4.6 4.6 0 0 0 7.6 0M9 9.5h.01M15 9.5h.01"/>',
     layers: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
     screens: '<path d="M12 17H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v3M7 20.5h5"/><rect x="15" y="11" width="6" height="10" rx="1.5"/>',
@@ -25,32 +34,36 @@
   };
   const Pic = { props: { n: String }, setup: () => ({ ICON }), template: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" v-html="ICON[n]"></svg>' };
 
-  /* ---------- What the module can do, in four groups ---------- */
+  /* ---------- What the module can do, in four groups. k is what a tile opens, and one without it only explains itself. ---------- */
   const DISC = [
     { id: 'pt', code: 'RX-PT', l: 'Physiotherapy', i: 'physio', t: 'Movement, strength, balance and mobility', eg: 'Recovery after knee replacement surgery', does: 'Gait, balance, strength', lead: 'Physiotherapist' },
     { id: 'ot', code: 'RX-OT', l: 'Occupational therapy', i: 'ot', t: 'Independence in everyday activities', eg: 'A stroke patient learning to dress independently', does: 'Daily living, hand function', lead: 'Occupational therapist' },
     { id: 'sp', code: 'RX-SP', l: 'Speech therapy', i: 'speech', t: 'Speech, language and communication', eg: 'A patient regaining speech after a stroke', does: 'Language, voice', lead: 'Speech therapist' },
     { id: 'sw', code: 'RX-SW', l: 'Swallowing therapy', i: 'swallow', t: 'Difficulty swallowing food and liquids', eg: 'Support for patients with dysphagia', does: 'Dysphagia', lead: 'Speech therapist' },
-    { id: 'ps', code: 'RX-PS', l: 'Psychology', i: 'psych', t: 'Emotional, cognitive and behavioural support', eg: 'Managing psychological difficulties during recovery', does: 'Mood, cognition', lead: 'Psychologist' },
-    { id: 'nu', code: 'RX-NU', l: 'Nutrition', i: 'food', t: 'Dietary needs, and recovery through nutrition', eg: 'A nutrition plan for a recovering patient', does: 'Diet plans', lead: 'Dietitian' }
+    { id: 'ps', code: 'RX-PS', l: 'Psychology', i: 'psych', t: 'Emotions, cognition and behaviour', eg: 'Managing psychological difficulties during recovery', does: 'Mood, cognition', lead: 'Psychologist' },
+    { id: 'nu', code: 'RX-NU', l: 'Nutrition', i: 'food', t: 'Dietary needs and recovery', eg: 'A nutrition plan for a recovering patient', does: 'Diet plans', lead: 'Dietitian' }
   ];
   const CARE = [
-    { l: 'Consultant review', t: 'Checks the patient’s condition and treatment' },
-    { l: 'Shared care plan', t: 'One treatment plan for all therapists' },
-    { l: 'Sessions', t: 'Schedule, run and document each session' },
-    { l: 'SOAP', t: 'A standard structure for clinical notes', k: 'soap', more: 'What is SOAP?' },
-    { l: 'Outcomes', t: 'Measure how the patient improves' }
+    { l: 'Consultant review', i: 'consult', t: 'Checks condition and treatment' },
+    { l: 'Shared care plan', i: 'plan', t: 'One treatment plan for all therapists' },
+    { l: 'Sessions', i: 'clock', t: 'Schedule, run and document each one' },
+    { l: 'SOAP', i: 'note', t: 'A standard structure for clinical notes', k: 'soap' },
+    { l: 'Outcomes', i: 'bars', t: 'Measure how the patient improves' }
   ];
   const PLACES = [
-    { l: 'OPD', t: 'Patient visits the hospital and goes home' },
-    { l: 'IPD bedside', t: 'Therapist treats an admitted patient' },
-    { l: 'Home visits', t: 'Therapist visits the patient at home' },
-    { l: 'Day care', t: 'Care in the day, no overnight stay' }
+    { l: 'OPD', i: 'opd', t: 'Patient visits and goes home' },
+    { l: 'IPD bedside', i: 'bed', t: 'Therapist treats an admitted patient' },
+    { l: 'Home visits', i: 'home', t: 'Therapist visits the patient at home' },
+    { l: 'Day care', i: 'sun', t: 'Care in the day, no overnight stay' }
   ];
   const VALUE = [
-    { l: 'Packages', i: 'pack', t: 'Several therapy sessions sold together', k: 'pack', more: 'See an example' },
-    { l: 'PROM', i: 'up', t: 'What patients say about their health and progress', k: 'prom', more: 'Compare with PREM' },
-    { l: 'PREM', i: 'smile', t: 'What patients say about the care they received', k: 'prom', more: 'Compare with PROM' }
+    { l: 'Packages', i: 'pack', t: 'Several therapy sessions sold together', k: 'pack' },
+    { l: 'PROM', i: 'up', t: 'Patients rate their health and progress', k: 'prom' },
+    { l: 'PREM', i: 'smile', t: 'Patients rate the care they received', k: 'prom' }
+  ];
+  const GROUPS = [
+    { l: 'Clinical disciplines', id: 'd-', rows: DISC }, { l: 'Clinical management', id: 'cm-', rows: CARE },
+    { l: 'Care delivery settings', id: 'cs-', rows: PLACES }, { l: 'Commercial and patient experience', id: 'v-', rows: VALUE }
   ];
   const SOAP = [
     ['S', 'Subjective', 'What the patient reports', 'Patient reports knee pain of 6/10 while walking.'],
@@ -66,7 +79,7 @@
   const NEEDS = ['Registration', 'Appointments', 'Billing', 'Inventory', 'Communications'];
   const TYPES = ['Multispeciality hospitals', 'Speciality hospitals', 'Rehabilitation centres', 'Clinics'];
   /* How each plan includes the module. n is how many modules the plan has. */
-  const FIT = { Starter: { n: 1, l: 'Uses the plan’s 1 module' }, Professional: { n: 3, l: 'One of the plan’s 3 modules' }, Enterprise: { n: 0, l: 'Included', by: 'As per the signed contract' } };
+  const FIT = { Starter: { n: 1, l: 'Uses the plan’s 1 module' }, Professional: { n: 3, l: 'One of the plan’s 3 modules' }, Enterprise: { n: 0, l: 'Included as per the signed contract' } };
 
   /* ---------- Configure this module: the limits every provider works within ---------- */
   const PAGES = [
@@ -94,43 +107,35 @@
   /* A plan, and how the module comes with it */
   const PlanFit = {
     setup: () => ({ plans: computed(() => PH.PRICING.PLANS.map((p) => Object.assign({ fit: FIT[p.l] }, p))), add: PH.inr(PH.PRICING.MODULE) }),
-    template: `<ul class="mpls"><li v-for="p in plans" :key="p.l" class="mpl"><h3>{{ p.l }}</h3><span class="sub-t">{{ p.who }}</span>
-<p class="mpl-p"><b>{{ p.price }}</b> a month</p>
-<div class="mpl-f"><span class="slots" aria-hidden="true"><i v-for="n in p.fit.n || 1" :key="n" :class="{on: n === 1}">${svg('<path d="M5 12l5 5 9-10" />')}</i></span>
-<span><b>{{ p.fit.l }}</b><span class="sub-t">{{ p.fit.by || 'Or ' + add + ' a month as an additional module' }}</span></span></div></li></ul>`
+    template: `<ul class="mpls"><li v-for="p in plans" :key="p.l" class="mpl"><h3>{{ p.l }}</h3><span class="sub-t">{{ p.who }}</span><p class="mpl-p"><b>{{ p.price }}</b> a month</p>
+<span class="slots" aria-hidden="true"><i v-for="n in p.fit.n || 1" :key="n" :class="{on: n === 1}">${svg('<path d="M5 12l5 5 9-10" />')}</i></span><span class="mpl-f">{{ p.fit.l }}</span></li></ul>
+<div class="mpl-n"><p class="sub-t">Starter and Professional can also take it as an additional module at {{ add }} a month</p><p class="sub-t">Developed end to end for KD Hospital</p></div>`
   };
-  /* Names with what each one means, and a way to see more */
-  const Means = {
-    props: { rows: Array, id: String }, setup: () => ({ show }),
-    template: `<ul class="mean"><li v-for="(x, i) in rows" :key="x.l"><b>{{ x.l }}</b><span>{{ x.t }}<button v-if="x.k" type="button" class="lnk" :id="id + i" @click="show(x.k, id + i)">{{ x.more }}</button></span></li></ul>`
+  /* One group of what the module can do. Every group looks the same, and a tile with an arrow opens more about it. */
+  const Group = {
+    components: { Pic }, props: { g: Object }, setup: (p) => ({ isOn, show, idOf: (x, i) => p.g.id + (x.id || i) }),
+    template: `<div class="cg"><h3 :id="g.id + 'h'">{{ g.l }}</h3><ul class="tiles" :aria-labelledby="g.id + 'h'"><li v-for="(x, i) in g.rows" :key="x.l"><component :is="x.k || x.id ? 'button' : 'div'" class="tile" :type="x.k || x.id ? 'button' : null" :id="idOf(x, i)" @click="(x.k || x.id) && show(x.k || 'disc', idOf(x, i), x.id)"><span class="tile-i"><pic :n="x.i"></pic></span><span class="tile-t"><b>{{ x.l }}<span v-if="x.id && !isOn(x)" class="tag">Off</span></b><span>{{ x.t }}</span></span><template v-if="x.k || x.id">${GO}</template></component></li></ul></div>`
   };
 
   const Overview = {
-    components: { Pic, PlanFit, Means },
+    components: { Pic, PlanFit, Group },
     template: `
-<section class="blk" aria-labelledby="ov-h"><div class="blk-h"><h2 id="ov-h">Module overview</h2><span class="tgs"><span class="tg"><span class="dot" style="background:#2E9E6A"></span>Live</span><span class="tg">3 providers</span></span></div>
-<div class="dep"><h3 id="dep-h">Depends on</h3><ul class="chips" aria-labelledby="dep-h"><li v-for="x in NEEDS" :key="x">{{ x }}</li></ul></div></section>
-<section class="blk" aria-labelledby="plan-h"><div class="blk-h"><h2 id="plan-h">Plan availability</h2><a class="lnk end" href="#/pricing">Plans and Pricing</a></div>
-<plan-fit></plan-fit><p class="sub-t">Developed end to end for KD Hospital</p></section>
-<section class="blk" aria-labelledby="cap-h"><div class="blk-h"><h2 id="cap-h">Main capabilities</h2></div>
-<div class="cg"><h3 id="cg-a">Clinical disciplines</h3>
-<ul class="tiles" aria-labelledby="cg-a"><li v-for="d in DISC" :key="d.id"><button type="button" class="tile" :id="'d-' + d.id" @click="show('disc', 'd-' + d.id, d.id)"><span class="tile-i"><pic :n="d.i"></pic></span><span class="tile-t"><b>{{ d.l }}<span v-if="!isOn(d)" class="tag">Off</span></b><span>{{ d.t }}</span></span>${GO}</button></li></ul></div>
-<div class="cg2"><div class="cg"><h3>Clinical management</h3><means :rows="CARE" id="cm-"></means></div>
-<div class="cg"><h3>Care delivery settings</h3><means :rows="PLACES" id="cs-"></means></div></div>
-<div class="cg"><h3 id="cg-d">Commercial and patient experience</h3>
-<ul class="tiles" aria-labelledby="cg-d"><li v-for="(x, i) in VALUE" :key="x.l"><button type="button" class="tile" :id="'v-' + i" @click="show(x.k, 'v-' + i)"><span class="tile-i"><pic :n="x.i"></pic></span><span class="tile-t"><b>{{ x.l }}</b><span>{{ x.t }}</span><span class="tile-m">{{ x.more }}</span></span></button></li></ul></div></section>
+<div class="hb"><h2 id="ov-h">Module overview</h2><span class="tgs"><span class="tg"><span class="dot" style="background:#2E9E6A"></span>Live</span><span class="tg">3 providers</span></span></div>
+<div class="dep"><h3 id="dep-h">Depends on</h3><ul class="chips" aria-labelledby="dep-h"><li v-for="x in NEEDS" :key="x">{{ x }}</li></ul></div>
+<section class="blk" aria-labelledby="plan-h"><div class="blk-h"><h2 id="plan-h">Plan availability</h2><a class="lnk end" href="#/pricing">Plans and Pricing</a></div><plan-fit></plan-fit></section>
+<section class="blk" aria-labelledby="cap-h"><div class="blk-h"><h2 id="cap-h">Main capabilities</h2></div><group v-for="g in GROUPS" :key="g.id" :g="g"></group></section>
 <section class="blk" aria-labelledby="typ-h"><div class="blk-h"><h2 id="typ-h">Provider types</h2></div><ul class="chips" aria-labelledby="typ-h"><li v-for="t in TYPES" :key="t">{{ t }}</li></ul></section>
 <section class="blk" aria-labelledby="cf-h"><div class="blk-h"><h2 id="cf-h">Configure this module</h2></div>
 <ul class="tiles t1" aria-labelledby="cf-h"><li v-for="p in PAGES" :key="p.id"><a class="tile" :href="href(p.id)"><span class="tile-i"><pic :n="p.i"></pic></span><b class="tile-t">{{ p.l }}</b>${GO}</a></li></ul>
 <div class="dep in"><h3 id="in-h">Independent disciplines</h3><ul class="chips" aria-labelledby="in-h"><li v-for="d in DISC.filter(isOn)" :key="d.id">{{ d.l }}</li></ul><p class="sub-t">The rehab consultant is a clinical role, not a discipline</p></div></section>`,
-    setup: () => ({ DISC, CARE, PLACES, VALUE, NEEDS, TYPES, PAGES, isOn, show, href })
+    setup: () => ({ DISC, GROUPS, NEEDS, TYPES, PAGES, isOn, href })
   };
 
   /* One page of Configure this module */
   const Limits = {
     components: { Pic }, props: { page: String },
     template: `
-<div class="blk-h"><h2 tabindex="-1">{{ P.l }}</h2><span class="tgs"><span class="tg">{{ VER.v }}</span><span class="by">Published {{ VER.on }}</span></span></div>
+<div class="hb"><h2 tabindex="-1">{{ P.l }}</h2><span class="tgs"><span class="tg">{{ VER.v }}</span><span class="by">Published {{ VER.on }}</span></span></div>
 <p class="own-p">{{ P.by ? P.by.replace(/\\.$/, '') + '. ' : '' }}Providers configure within these limits.</p>
 <div v-if="page === 'disciplines'" class="blk"><div class="tw"><table class="t dt lm d4"><thead><tr><th scope="col">Discipline</th><th scope="col">Typical sessions</th><th scope="col">Lead role</th><th scope="col">Active</th></tr></thead><tbody>
 <tr v-for="d in DISC" :key="d.id"><th scope="row"><b>{{ d.l }}</b><span class="sub-t">{{ d.code }}</span></th><td data-l="Typical sessions">{{ d.does }}</td><td data-l="Lead role">{{ d.lead }}</td>

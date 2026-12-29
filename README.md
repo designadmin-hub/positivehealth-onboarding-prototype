@@ -101,8 +101,9 @@ These screens carry the content of the old app’s screens and nothing else. Wha
 ### Module overview
 
 - Rehabilitation is the only module with an overview. The menu entries without an old screen keep their place and say they aren’t part of the redesign yet.
+- The name of every page sits in a tinted band across the top (`.hb`), with its tags or tools at the right end. Section headings come below it, and group headings below those. The configuration workspace, the catalogue and Plans and Pricing use the same tint.
 - **Plan availability** shows the three plans with their prices, and how many of each plan’s modules Rehabilitation takes. The prices come from `js/pricing.js`.
-- **Main capabilities** has four groups: clinical disciplines, clinical management, care delivery settings, and commercial and patient experience. A discipline opens a drawer with an example. SOAP, packages, PROM and PREM each open an explanation.
+- **Main capabilities** has four groups: clinical disciplines, clinical management, care delivery settings, and commercial and patient experience. All four use the same tiles, and a tile with an arrow opens more: a discipline opens an example, and SOAP, packages, PROM and PREM each open an explanation.
 - **Configure this module** has six pages, also in the side menu: Disciplines, Referral channels, Workflows and lifecycle, Therapy rules, Reports and Screen preview. They hold the limits every provider works within. The configuration for one provider is separate, under **Module configuration**.
 - Switching a discipline off under **Disciplines** shows on the overview and in the count under **Reports**. The old screens don’t show how such a change is published, so there is no publish step.
 - Reports says 4 providers, as its old screen does. The other screens say 3.

@@ -27,13 +27,13 @@
 </div></div>
 <section class="pr" aria-label="Plans">
 <article v-for="p in PLANS" :key="p.id" class="card pr-c" :aria-labelledby="'p-' + p.id">
-<div class="pr-h"><h2 :id="'p-' + p.id">{{ p.l }}</h2><span class="tag">{{ p.ver }}</span><span class="tg"><span class="dot" :style="{background: p.online ? '#2E9E6A' : '#4650C6'}"></span>{{ p.online ? 'Online and sales' : 'Sales only' }}</span></div>
-<p class="sub-t">{{ p.who }}</p>
+<header class="pr-t"><div class="pr-h"><h2 :id="'p-' + p.id">{{ p.l }}</h2><span class="tag">{{ p.ver }}</span><span class="tg"><span class="dot" :style="{background: p.online ? '#2E9E6A' : '#4650C6'}"></span>{{ p.online ? 'Online and sales' : 'Sales only' }}</span></div>
+<p class="sub-t">{{ p.who }}</p></header>
 <p class="pr-p"><b>{{ p.price }}</b> a month</p>
 <dl><div v-for="r in p.rows" :key="r[0]"><dt>{{ r[0] }}</dt><dd>{{ r[1] }}<span v-if="r[2]" class="sub-t">{{ r[2] }}</span></dd></div></dl>
 <button v-if="can.edit()" type="button" class="b2" :id="'ed-' + p.id" :aria-label="'Edit plan, ' + p.l" @click="S.drawer = p">Edit plan</button>
 </article></section>
-<section class="card pr-a" aria-labelledby="ad-h"><div class="blk-h"><h2 id="ad-h">Add-ons</h2><span class="by">Prices exclude GST</span></div>
+<section class="card pr-a" aria-labelledby="ad-h"><div class="blk-h pr-t"><h2 id="ad-h">Add-ons</h2><span class="by">Prices exclude GST</span></div>
 <dl class="kv wide-k"><div v-for="x in ADDONS" :key="x[0]"><dt>{{ x[0] }}</dt><dd>{{ x[1] }}</dd></div></dl></section>
 <transition name="pd"><side-drawer v-if="S.drawer" :title="'Edit plan, ' + S.drawer.l" :close="close" :submit="close">
 <div class="state" data-fx><span class="state-ic"><icon n="form" :size="22"></icon></span><h3>{{ S.drawer.l }}</h3><p>Not part of this redesign yet.</p></div>
