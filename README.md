@@ -87,6 +87,8 @@ These screens carry the content of the old app’s screens and nothing else. Wha
 | --- | --- |
 | `#/modules` | Module Catalogue |
 | `#/modules/rehabilitation` | Module overview |
+| `#/modules/rehabilitation/disciplines` | Configure this module. The last part is the page: `disciplines`, `channels`, `lifecycle`, `therapy-rules`, `reports` or `screens`. |
+| `#/pricing` | Plans and Pricing, under Commercial and Support |
 | `#/modules/rehabilitation/configure/PRV-10048/overview` | Module configuration for KD Hospitals. The last part is the page: `overview`, `features`, `capabilities`, `settings`, `workflows`, `steps`, `fields`, `signoff`, `notes`, `forms`, `ownership`, `scheduling`, `billing`, `rates`, `billrules`, `experience`, `reports`, `preview`, `screens`, `history`, `structure` or `review`. A note template adds its own name, for example `notes/soap-2-1`. |
 
 ### Catalogue
@@ -98,7 +100,18 @@ These screens carry the content of the old app’s screens and nothing else. Wha
 
 ### Module overview
 
-- Rehabilitation is the only module with an overview. The other entries in its menu keep their place and say they aren’t part of the redesign yet.
+- Rehabilitation is the only module with an overview. The menu entries without an old screen keep their place and say they aren’t part of the redesign yet.
+- **Plan availability** shows the three plans with their prices, and how many of each plan’s modules Rehabilitation takes. The prices come from `js/pricing.js`.
+- **Main capabilities** has four groups: clinical disciplines, clinical management, care delivery settings, and commercial and patient experience. A discipline opens a drawer with an example. SOAP, packages, PROM and PREM each open an explanation.
+- **Configure this module** has six pages, also in the side menu: Disciplines, Referral channels, Workflows and lifecycle, Therapy rules, Reports and Screen preview. They hold the limits every provider works within. The configuration for one provider is separate, under **Module configuration**.
+- Switching a discipline off under **Disciplines** shows on the overview and in the count under **Reports**. The old screens don’t show how such a change is published, so there is no publish step.
+- Reports says 4 providers, as its old screen does. The other screens say 3.
+- What the three tiles under **Screen preview** open has no old screen yet, and says so.
+
+### Plans and Pricing
+
+- Three plans and the add-ons. The module overview reads the plans from here. The prices are the same as in the onboarding Plan and billing step, which keeps its own copy in `js/plan.js`.
+- What **Edit plan** opens has no old screen yet, and says so. A read-only viewer doesn’t see the button.
 
 ### Module configuration
 
@@ -143,7 +156,8 @@ Click **Prototype controls** in the header, or press **P**, to open the panel. P
 | KYC step | In progress · Just started · Document sent back · Documents verified · Waiting for signature · Ready to countersign · Signing declined · Signing link expired · Plan not finished · All complete · Submitted (read-only) |
 | Final review | Steps still to finish · Ready to submit · Waiting for the reviewer · What the reviewer sees · Changes requested · Approved · Provider created |
 | Module Catalogue | All modules · One category · Filters combined · Modules in beta · Search finds nothing · Loading · Couldn’t load |
-| Module overview | Module overview · Loading · Couldn’t load |
+| Module overview, and the pages under Configure this module | The page · Loading · Couldn’t load |
+| Plans and Pricing | Plans and Pricing |
 | Module configuration | No draft · Draft, not published · Unsaved changes · Read-only · Loading · Couldn’t load |
 | Note templates, SOAP progress note v2.1 | Version 2.1 is a draft · Version 2.1 is in review · Read-only |
 | Ownership | Every setting · Overridden · Search finds nothing |
@@ -184,7 +198,9 @@ Vue 3 and the fonts load from a CDN, so you need an internet connection.
 - `js/org.js`: the Organisation step logic.
 - `js/facilities.js`, `js/modules.js`, `js/plan.js`, `js/kyc.js`: steps 2 to 5, each with its markup, logic and scenarios.
 - `js/review.js`: step 6, Final review. Each step describes itself to it with `recap`.
-- `js/catalogue.js`: the Module Catalogue flow: its data, the catalogue and the module overview.
+- `js/catalogue.js`: the Module Catalogue flow: its data, the catalogue and the module’s menu.
+- `js/module-overview.js`: the module overview, the pages under Configure this module, and what opens from them.
+- `js/pricing.js`: Plans and Pricing. The module overview reads the plans from it.
 - `js/module-config-data.js`: every setting of the Rehabilitation configuration, with its wording and first value.
 - `js/module-config-forms-data.js`: sign-off, note templates, forms and messages, and who owns each setting.
 - `js/module-config.js`: the configuration workspace: values, the draft, publishing and scenarios.
@@ -193,7 +209,7 @@ Vue 3 and the fonts load from a CDN, so you need an internet connection.
 - `js/module-config-forms.js`: the four pages under Forms and approval.
 - `js/module-config-ops.js`: the pages from Scheduling to Publish history.
 - `js/module-config-pages.js`: the other pages of that workspace, and the workspace itself.
-- `css/catalogue.css`: styles for the Module Catalogue flow.
+- `css/catalogue.css`: styles for the Module Catalogue flow, and Plans and Pricing.
 - `js/controls.js`: the prototype controls panel.
 - `js/app.js`: the shell (sidebar and its menus, header, modal, toasts).
 

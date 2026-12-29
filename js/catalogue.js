@@ -12,25 +12,23 @@
   const builtFor = (m) => (m.types.length === TYPES.length ? 'All provider types' : m.types.join(', '));
   /* Most releases are known by their month only */
   const released = (d) => (d.length > 7 ? PH.fmtDay(d) : PH.fmtDay(d + '-01').replace(/^1 /, ''));
-  /* The old overview of Rehabilitation, word for word */
-  const CAPS = ['Physiotherapy', 'Occupational therapy', 'Speech', 'Swallowing', 'Psychology and nutrition as independent disciplines', 'Consultant review', 'IPD bedside', 'Shared care plan', 'Sessions', 'SOAP', 'Outcomes', 'Packages', 'Home visits', 'PROM and PREM'];
-  const FACTS = [['Readiness', 'Live'], ['Providers', '3 providers'], ['Depends on', 'Registration, appointments, billing, inventory, communications']];
-  const PLANS = [['Starter', 'Uses the plan’s 1 module, or an additional module at ₹25,000 a month'], ['Professional', 'One of the plan’s 3 modules, or an additional module at ₹25,000 a month'], ['Enterprise', 'Included as per the signed contract']];
-  const REHAB_TYPES = ['Multispeciality hospitals', 'Speciality hospitals', 'Rehabilitation centres', 'Clinics'];
-  MODULES.find(hasPage).caps = CAPS;
+  const { PAGES: LIMITS, NAMES, Overview, Limits, Drawer } = PH.MODP;
+  MODULES.find(hasPage).caps = NAMES;
   /* The module's other pages, as the old side menu had them. They stay reachable; this redesign covers the overview and the configuration. */
   const PAGES = [
-    { h: 'Module', items: [['overview', 'Module overview'], ['features', 'Features and capabilities'], ['assignments', 'Provider assignments', 3]] },
+    { h: 'Module', items: [['overview', 'Module overview'], ['limits', 'Configure this module', LIMITS.map((x) => [x.id, x.l])], ['features', 'Features and capabilities'], ['assignments', 'Provider assignments', 3]] },
     { h: 'Configuration', items: [['providers-configure', 'What providers configure'], ['template', 'Platform template'], ['configure', 'Module configuration'], ['library', 'Rehab Library'], ['front-desk', 'Front desk features'], ['how', 'How configuration works']] },
     { h: 'Build', items: [['workflows', 'Workflows'], ['fields', 'Fields & Forms'], ['rules', 'Rules'], ['roles', 'Roles']] },
     { h: 'Operations', items: [['usage', 'Usage and adoption'], ['releases', 'Releases']] }
   ];
-  const PAGE_IDS = PAGES.reduce((a, g) => a.concat(g.items.map((x) => x[0])), []).filter((x) => x !== 'configure');
+  /* Every page in the menu, those under a main item included */
+  const ALL = PAGES.reduce((a, g) => a.concat(g.items), []).reduce((a, x) => a.concat(Array.isArray(x[2]) ? x[2] : [x]), []);
+  const PAGE_IDS = ALL.map((x) => x[0]).filter((x) => x !== 'configure'), isLimit = (id) => LIMITS.some((x) => x.id === id);
 
   /* ---------- State ---------- */
   const KD = 'PRV-10048';
   const listStart = () => ({ ready: false, scenario: 'default', status: 'ready', retrying: false, q: '', tab: 'all', cat: 'all', type: 'all', sort: '', dir: 1, drawer: null });
-  const modStart = () => ({ run: 0, id: 'rehabilitation', page: 'overview', scenario: 'default', status: 'ready', retrying: false });
+  const modStart = () => ({ run: 0, id: 'rehabilitation', page: 'overview', scenario: 'default', status: 'ready', retrying: false, drawer: null, off: {} });
   const C = PH.store.cat = Vue.reactive({ role: 'admin', list: listStart(), mod: modStart(), cfg: {} });
   PH.CAT = { MODULES, KD, C };
   PH.modOf = (id) => MODULES.find((x) => x.id === id) || null;
@@ -58,7 +56,7 @@
     data: () => ({ shut: false }),
     mounted() { this.see(); },
     watch: { at() { this.shut = false; this.$nextTick(this.see); } },
-    computed: { flat() { return this.groups.reduce((a, g) => a.concat(g.items), []).map((x) => (x.kids ? { h: x.l, items: x.kids } : { items: [x] })); }, known() { return this.flat.some((g) => g.items.some((x) => x.id === this.at)); } },
+    computed: { flat() { return this.groups.reduce((a, g) => a.concat(g.items), []).map((x) => (x.kids ? { h: x.l, items: x.kids } : { items: [x] })); }, opts() { const out = []; (this.groups[0].h ? this.groups : this.flat).forEach((g) => { let now = { h: g.h, items: [] }; out.push(now); g.items.forEach((x) => { if (x.kids) out.push({ h: x.l, items: x.kids }, now = { h: g.h, items: [] }); else now.items.push(x); }); }); return out.filter((g) => g.items.length); }, known() { return this.flat.some((g) => g.items.some((x) => x.id === this.at)); } },
     methods: { has(x) { return x.kids.some((k) => k.id === this.at); }, main(x) { if (this.has(x)) this.shut = !this.shut; else this.$emit('go', x.kids[0].id); },
     /* A long menu scrolls on its own, so the page that is open is brought into sight */
     see() { const l = this.$el.querySelector('.sn-l'), b = l.querySelector('.on'); if (b && (b.offsetTop < l.scrollTop || b.offsetTop + b.offsetHeight > l.scrollTop + l.clientHeight * .8)) l.scrollTop = b.offsetTop - l.clientHeight / 2; } },
@@ -67,7 +65,7 @@
 <template v-for="x in g.items" :key="x.id"><div v-if="x.kids" class="sn-g" :class="{open: has(x) && !shut}"><button type="button" class="sn-i sn-p" :class="{in: has(x)}" :aria-expanded="has(x) && !shut ? 'true' : 'false'" @click="main(x)"><span>{{ x.l }}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></button>
 <div class="sn-k" role="group" :aria-label="x.l" :inert="!has(x) || shut"><div><button v-for="k in x.kids" :key="k.id" type="button" class="sn-i" :class="{on: k.id === at}" :aria-current="k.id === at ? 'true' : null" @click="$emit('go', k.id)"><span>{{ k.l }}</span></button></div></div></div>
 <button v-else type="button" class="sn-i" :class="{on: x.id === at}" :aria-current="x.id === at ? 'true' : null" @click="$emit('go', x.id)"><span>{{ x.l }}</span><span v-if="x.n != null && x.n !== ''" class="sn-n">{{ x.n }}<span v-if="x.nl" class="sr"> {{ x.nl }}</span></span></button></template></div></nav>
-<label class="sn-s"><span class="sr">{{ label }}</span><select class="sel" :value="at" @change="$emit('go', $event.target.value)"><option v-if="!known" :value="at">{{ now }}</option><template v-for="(g, i) in groups[0].h ? groups : flat" :key="i"><optgroup v-if="g.h" :label="g.h"><option v-for="x in g.items" :key="x.id" :value="x.id">{{ x.l }}</option></optgroup><template v-else><option v-for="x in g.items" :key="x.id" :value="x.id">{{ x.l }}{{ x.n != null ? ' (' + x.n + ')' : '' }}</option></template></template></select></label></div>`
+<label class="sn-s"><span class="sr">{{ label }}</span><select class="sel" :value="at" @change="$emit('go', $event.target.value)"><option v-if="!known" :value="at">{{ now }}</option><template v-for="(g, i) in opts" :key="i"><optgroup v-if="g.h" :label="g.h"><option v-for="x in g.items" :key="x.id" :value="x.id">{{ x.l }}</option></optgroup><template v-else><option v-for="x in g.items" :key="x.id" :value="x.id">{{ x.l }}{{ x.n != null ? ' (' + x.n + ')' : '' }}</option></template></template></select></label></div>`
   };
   /* ---------- Screen 1: the catalogue ---------- */
   const LIST_SCENARIOS = [
@@ -182,21 +180,21 @@
   };
 
   /* ---------- Screen 2: one module ---------- */
-  const MOD_SCENARIOS = [{ id: 'default', label: 'Module overview' }, { id: 'loading', label: 'Loading' }, { id: 'error', label: 'Couldn’t load' }];
+  const modScenarios = (r) => [{ id: 'default', label: ALL.find((x) => x[0] === r.page)[1] }, { id: 'loading', label: 'Loading' }, { id: 'error', label: 'Couldn’t load' }];
   const applyMod = (s) => {
     PH.bumpGen();
-    Object.assign(C.mod, modStart(), { run: C.mod.run + 1, scenario: s, id: 'rehabilitation' });
+    Object.assign(C.mod, modStart(), { run: C.mod.run + 1, scenario: s, page: C.mod.page });
     if (s === 'loading' || s === 'error') C.mod.status = s;
   };
 
   const ModuleScreen = {
     name: 'ModuleScreen',
-    components: { Icon: PH.Icon, SideNav: PH.SideNav, ModCard: PH.ModCard, RelStatus: PH.RelStatus, Crumbs: PH.Crumbs },
+    components: { Icon: PH.Icon, SideNav: PH.SideNav, ModCard: PH.ModCard, Crumbs: PH.Crumbs, Overview, Limits, ModDrawer: Drawer },
     template: `
 <main class="page cat" style="padding:20px 28px 40px;display:flex;flex-direction:column;gap:20px;box-sizing:border-box;width:100%;max-width:1440px">
 <div class="ph"><div style="min-width:0">
-<div class="h1-s"><h1 class="h1">{{ m.name }}</h1><rel-status :s="m.status"></rel-status></div>
-<crumbs :items="[['Products'], ['Module Catalogue', '#/modules'], [m.name]]"></crumbs>
+<h1 class="h1">{{ m.name }}</h1>
+<crumbs :items="trail"></crumbs>
 <p class="lead">{{ m.about }}</p>
 </div></div>
 <section class="card split-c" :aria-label="m.name">
@@ -204,26 +202,19 @@
 <side-nav :label="m.name + ' pages'" :groups="pages" :at="M.page" :back="{l: 'Back to all modules', href: '#/modules'}" @go="goPage"><mod-card></mod-card></side-nav>
 <div class="split-m pad" v-if="M.status === 'loading'" aria-busy="true"><span class="sr" role="status">Loading the module</span><span class="sk" style="width:26%;height:16px"></span><div class="sum3"><div v-for="n in 3" :key="n"><span class="sk" style="width:60%"></span><span class="sk" style="width:40%;height:16px;margin-top:10px"></span></div></div><span v-for="n in 6" :key="n" class="sk" :style="{width: 95 - n * 6 + '%'}"></span></div>
 <div class="split-m" v-else-if="M.status === 'error'"><div class="state" data-fx><span class="state-ic bad"><icon n="cloudOff" :size="22"></icon></span><h3>Couldn’t load this module</h3><button type="button" class="b1" :disabled="M.retrying" @click="retry"><span v-if="M.retrying" class="spin"></span>{{ M.retrying ? 'Trying again…' : 'Try again' }}</button></div></div>
-<div class="split-m" v-else-if="M.page !== 'overview'" :key="M.page"><div class="state" data-fx><span class="state-ic"><icon n="form" :size="22"></icon></span><h3>{{ pageName }}</h3><p>This page isn’t part of this redesign yet.</p></div></div>
-<div class="split-m pad" v-else>
-<section class="blk" aria-labelledby="ov-h"><div class="blk-h"><h2 id="ov-h">Module overview</h2></div>
-<dl class="sum3"><div v-for="x in FACTS" :key="x[0]"><dt>{{ x[0] }}</dt><dd>{{ x[1] }}</dd></div></dl></section>
-<section class="blk" aria-labelledby="plan-h"><div class="blk-h"><h2 id="plan-h">Plan availability</h2><a class="lnk end" href="#/menu/plans-and-pricing">Plans and Pricing</a></div>
-<dl class="kv bx wide-k"><div v-for="x in PLANS" :key="x[0]"><dt>{{ x[0] }}</dt><dd>{{ x[1] }}</dd></div></dl><p class="sub-t">Developed end to end for KD Hospital</p></section>
-<section class="blk" aria-labelledby="cap-h"><div class="blk-h"><h2 id="cap-h">Main capabilities</h2></div>
-<ul class="caps"><li v-for="x in CAPS" :key="x"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>{{ x }}</li></ul></section>
-<section class="blk" aria-labelledby="typ-h"><div class="blk-h"><h2 id="typ-h">Provider types</h2></div><p class="inl"><span v-for="t in REHAB_TYPES" :key="t">{{ t }}</span></p></section>
-</div>
+<div class="split-m pad" v-else-if="M.page === 'overview'"><overview></overview></div>
+<div class="split-m pad lim" v-else-if="isLimit(M.page)" :key="M.page"><limits :page="M.page"></limits></div>
+<div class="split-m" v-else :key="M.page"><div class="state" data-fx><span class="state-ic"><icon n="form" :size="22"></icon></span><h3>{{ pageName }}</h3><p>This page isn’t part of this redesign yet.</p></div></div>
 </div>
 </section>
+<transition name="pd"><mod-drawer v-if="M.drawer"></mod-drawer></transition>
 </main>`,
     setup() {
-      const M = C.mod;
+      const M = C.mod, m = computed(() => PH.modOf(M.id) || PH.modOf('rehabilitation')), pageName = computed(() => ALL.find((x) => x[0] === M.page)[1]);
       return {
-        M, FACTS, PLANS, REHAB_TYPES, CAPS, m: computed(() => PH.modOf(M.id) || PH.modOf('rehabilitation')),
+        M, m, pageName, isLimit, trail: computed(() => [['Products'], ['Module Catalogue', '#/modules']].concat(M.page === 'overview' ? [[m.value.name]] : [[m.value.name, '#/modules/' + M.id], [pageName.value]])),
         goPage: (id) => PH.go(id === 'configure' ? cfgHash(KD) : '#/modules/' + M.id + (id === 'overview' ? '' : '/' + id)),
-        pages: PAGES.map((g) => ({ h: g.h, items: g.items.map((x) => ({ id: x[0], l: x[1], n: x[2], nl: 'providers' })) })),
-        pageName: computed(() => PAGES.reduce((a, g) => a.concat(g.items), []).find((x) => x[0] === M.page)[1]),
+        pages: PAGES.map((g) => ({ h: g.h, items: g.items.map((x) => (Array.isArray(x[2]) ? { id: x[0], l: x[1], kids: x[2].map((k) => ({ id: k[0], l: k[1] })) } : { id: x[0], l: x[1], n: x[2], nl: 'providers' })) })),
         retry: () => { M.retrying = true; PH.later(PH.delay(900), () => { Object.assign(M, { retrying: false, status: 'ready', scenario: 'default' }); setUrl(''); }); }
       };
     }
@@ -259,14 +250,14 @@
     enter(r, entered, changed) {
       const was = R(), ok = this.scenarios(r).some((x) => x.id === r.s);
       if (r.step === 'list') { if (!C.list.ready || ok) applyList(ok ? r.s : 'default', true); else C.list.drawer = null; }
-      else if (r.step === 'module') { if (ok) applyMod(r.s); else if (changed) C.mod.status = 'ready'; C.mod.page = r.page; }
+      else if (r.step === 'module') { C.mod.page = r.page; C.mod.drawer = null; if (ok) applyMod(r.s); else if (changed) C.mod.status = 'ready'; }
       else PH.CFG.enter(r, ok ? r.s : null, was);
       if (was.sec !== r.sec || was.page !== r.page || (was.sub || '') !== (r.sub || '')) window.scrollTo(0, 0);
     },
-    scenarios: (r) => (r.step === 'list' ? LIST_SCENARIOS : r.step === 'module' ? MOD_SCENARIOS : PH.CFG.scenarios(r.sec)),
+    scenarios: (r) => (r.step === 'list' ? LIST_SCENARIOS : r.step === 'module' ? modScenarios(r) : PH.CFG.scenarios(r.sec)),
     scenario: (r) => (r.step === 'list' ? C.list.scenario : r.step === 'module' ? C.mod.scenario : C.cfg.scenario),
     setScenario(s, r) {
-      if (r.step === 'list') applyList(s); else if (r.step === 'module') { applyMod(s); C.mod.page = 'overview'; } else PH.CFG.apply(s, r);
+      if (r.step === 'list') applyList(s); else if (r.step === 'module') applyMod(s); else PH.CFG.apply(s, r);
       setUrl(s === this.scenarios(R())[0].id ? '' : s);
     },
     restart(r) { this.setScenario(this.scenario(r), r); },
@@ -275,13 +266,14 @@
       name: 'Module Catalogue',
       items: [
         { id: 'cat-list', label: 'Module Catalogue', hash: () => '#/modules', match: (r) => r.step === 'list' && r.name === 'catalogue' },
-        { id: 'cat-mod', label: 'Module overview', hash: () => '#/modules/rehabilitation', match: (r) => r.step === 'module' },
+        { id: 'cat-mod', label: 'Module overview', hash: () => '#/modules/rehabilitation', match: (r) => r.step === 'module' && !isLimit(r.page) }
+      ].concat(LIMITS.map((x) => ({ id: 'cat-' + x.id, label: x.id === 'reports' ? 'Module reports' : x.l, hash: () => '#/modules/rehabilitation/' + x.id, match: (r) => r.step === 'module' && r.page === x.id })), [
         { id: 'cat-cfg', label: 'Module configuration', hash: () => cfgHash(KD), match: (r) => r.step === 'configure' && ['notes', 'ownership', 'review'].indexOf(r.sec) < 0 },
         { id: 'cat-nts', label: 'Note templates', hash: () => cfgHash(KD, 'notes'), match: (r) => r.step === 'configure' && r.sec === 'notes' && !r.sub },
         { id: 'cat-nt', label: 'SOAP progress note v2.1', hash: () => cfgHash(KD, 'notes/soap-2-1'), match: (r) => r.step === 'configure' && r.sec === 'notes' && !!r.sub },
         { id: 'cat-own', label: 'Ownership', hash: () => cfgHash(KD, 'ownership'), match: (r) => r.step === 'configure' && r.sec === 'ownership' },
         { id: 'cat-rev', label: 'Review & publish', hash: () => cfgHash(KD, 'review'), match: (r) => r.step === 'configure' && r.sec === 'review' }
-      ]
+      ])
     },
     Controls
   });
