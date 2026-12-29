@@ -34,20 +34,20 @@
   };
   const Pic = { props: { n: String }, setup: () => ({ ICON }), template: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" v-html="ICON[n]"></svg>' };
 
-  /* ---------- What the module can do, in four groups. k is what a tile opens, and one without it only explains itself. ---------- */
+  /* ---------- What the module can do, in four groups ---------- */
   const DISC = [
-    { id: 'pt', code: 'RX-PT', l: 'Physiotherapy', i: 'physio', t: 'Movement, strength, balance and mobility', eg: 'Recovery after knee replacement surgery', does: 'Gait, balance, strength', lead: 'Physiotherapist' },
-    { id: 'ot', code: 'RX-OT', l: 'Occupational therapy', i: 'ot', t: 'Independence in everyday activities', eg: 'A stroke patient learning to dress independently', does: 'Daily living, hand function', lead: 'Occupational therapist' },
-    { id: 'sp', code: 'RX-SP', l: 'Speech therapy', i: 'speech', t: 'Speech, language and communication', eg: 'A patient regaining speech after a stroke', does: 'Language, voice', lead: 'Speech therapist' },
-    { id: 'sw', code: 'RX-SW', l: 'Swallowing therapy', i: 'swallow', t: 'Difficulty swallowing food and liquids', eg: 'Support for patients with dysphagia', does: 'Dysphagia', lead: 'Speech therapist' },
-    { id: 'ps', code: 'RX-PS', l: 'Psychology', i: 'psych', t: 'Emotions, cognition and behaviour', eg: 'Managing psychological difficulties during recovery', does: 'Mood, cognition', lead: 'Psychologist' },
-    { id: 'nu', code: 'RX-NU', l: 'Nutrition', i: 'food', t: 'Dietary needs and recovery', eg: 'A nutrition plan for a recovering patient', does: 'Diet plans', lead: 'Dietitian' }
+    { id: 'pt', code: 'RX-PT', l: 'Physiotherapy', i: 'physio', t: 'Movement, strength, balance and mobility', does: 'Gait, balance, strength', lead: 'Physiotherapist' },
+    { id: 'ot', code: 'RX-OT', l: 'Occupational therapy', i: 'ot', t: 'Independence in everyday activities', does: 'Daily living, hand function', lead: 'Occupational therapist' },
+    { id: 'sp', code: 'RX-SP', l: 'Speech therapy', i: 'speech', t: 'Speech, language and communication', does: 'Language, voice', lead: 'Speech therapist' },
+    { id: 'sw', code: 'RX-SW', l: 'Swallowing therapy', i: 'swallow', t: 'Difficulty swallowing food and liquids', does: 'Dysphagia', lead: 'Speech therapist' },
+    { id: 'ps', code: 'RX-PS', l: 'Psychology', i: 'psych', t: 'Emotions, cognition and behaviour', does: 'Mood, cognition', lead: 'Psychologist' },
+    { id: 'nu', code: 'RX-NU', l: 'Nutrition', i: 'food', t: 'Dietary needs and recovery', does: 'Diet plans', lead: 'Dietitian' }
   ];
   const CARE = [
     { l: 'Consultant review', i: 'consult', t: 'Checks condition and treatment' },
     { l: 'Shared care plan', i: 'plan', t: 'One treatment plan for all therapists' },
     { l: 'Sessions', i: 'clock', t: 'Schedule, run and document each one' },
-    { l: 'SOAP', i: 'note', t: 'A standard structure for clinical notes', k: 'soap' },
+    { l: 'SOAP', i: 'note', t: 'A standard structure for clinical notes' },
     { l: 'Outcomes', i: 'bars', t: 'Measure how the patient improves' }
   ];
   const PLACES = [
@@ -57,25 +57,14 @@
     { l: 'Day care', i: 'sun', t: 'Care in the day, no overnight stay' }
   ];
   const VALUE = [
-    { l: 'Packages', i: 'pack', t: 'Several therapy sessions sold together', k: 'pack' },
-    { l: 'PROM', i: 'up', t: 'Patients rate their health and progress', k: 'prom' },
-    { l: 'PREM', i: 'smile', t: 'Patients rate the care they received', k: 'prom' }
+    { l: 'Packages', i: 'pack', t: 'Several therapy sessions sold together' },
+    { l: 'PROM', i: 'up', t: 'Patients rate their health and progress' },
+    { l: 'PREM', i: 'smile', t: 'Patients rate the care they received' }
   ];
   const GROUPS = [
-    { l: 'Clinical disciplines', id: 'd-', rows: DISC }, { l: 'Clinical management', id: 'cm-', rows: CARE },
-    { l: 'Care delivery settings', id: 'cs-', rows: PLACES }, { l: 'Commercial and patient experience', id: 'v-', rows: VALUE }
+    { l: 'Clinical disciplines', id: 'cap-d', rows: DISC }, { l: 'Clinical management', id: 'cap-m', rows: CARE },
+    { l: 'Care delivery settings', id: 'cap-s', rows: PLACES }, { l: 'Commercial and patient experience', id: 'cap-v', rows: VALUE }
   ];
-  const SOAP = [
-    ['S', 'Subjective', 'What the patient reports', 'Patient reports knee pain of 6/10 while walking.'],
-    ['O', 'Objective', 'What the therapist observes or measures', 'Knee flexion measured at 90°.'],
-    ['A', 'Assessment', 'What the clinician makes of the findings', 'Limited mobility following surgery.'],
-    ['P', 'Plan', 'The next steps in treatment', 'Continue supervised mobility and strengthening exercises.']
-  ];
-  const PROMS = [
-    { l: 'PROM', full: 'Patient-Reported Outcome Measure', rows: [['Measures', 'Health and functional improvement'], ['Example question', 'Has your ability to walk improved?'], ['Shows', 'How well the treatment works']] },
-    { l: 'PREM', full: 'Patient-Reported Experience Measure', rows: [['Measures', 'The experience of receiving care'], ['Example question', 'Was your therapist’s explanation clear?'], ['Shows', 'The quality of the service']] }
-  ];
-  const PACK = { l: 'Post-operative rehabilitation package', price: 8000, total: 10, done: 4 };
   const NEEDS = ['Registration', 'Appointments', 'Billing', 'Inventory', 'Communications'];
   const TYPES = ['Multispeciality hospitals', 'Speciality hospitals', 'Rehabilitation centres', 'Clinics'];
   /* How each plan includes the module. n is how many modules the plan has. */
@@ -100,7 +89,7 @@
 
   const M = () => PH.store.cat.mod;
   const isOn = (d) => !M().off[d.id];
-  const show = (k, from, id) => { M().drawer = { k, id, from }; };
+  const show = (id, from) => { M().drawer = { id, from }; };
   const href = (id) => '#/modules/rehabilitation/' + id;
 
   /* ---------- Parts ---------- */
@@ -111,10 +100,10 @@
 <span class="slots" aria-hidden="true"><i v-for="n in p.fit.n || 1" :key="n" :class="{on: n === 1}">${svg('<path d="M5 12l5 5 9-10" />')}</i></span><span class="mpl-f">{{ p.fit.l }}</span></li></ul>
 <div class="mpl-n"><p class="sub-t">Starter and Professional can also take it as an additional module at {{ add }} a month</p><p class="sub-t">Developed end to end for KD Hospital</p></div>`
   };
-  /* One group of what the module can do. Every group looks the same, and a tile with an arrow opens more about it. */
+  /* One group of what the module can do. Every group looks the same. The tiles only tell, they don't open anything. */
   const Group = {
-    components: { Pic }, props: { g: Object }, setup: (p) => ({ isOn, show, idOf: (x, i) => p.g.id + (x.id || i) }),
-    template: `<div class="cg"><h3 :id="g.id + 'h'">{{ g.l }}</h3><ul class="tiles" :aria-labelledby="g.id + 'h'"><li v-for="(x, i) in g.rows" :key="x.l"><component :is="x.k || x.id ? 'button' : 'div'" class="tile" :type="x.k || x.id ? 'button' : null" :id="idOf(x, i)" @click="(x.k || x.id) && show(x.k || 'disc', idOf(x, i), x.id)"><span class="tile-i"><pic :n="x.i"></pic></span><span class="tile-t"><b>{{ x.l }}<span v-if="x.id && !isOn(x)" class="tag">Off</span></b><span>{{ x.t }}</span></span><template v-if="x.k || x.id">${GO}</template></component></li></ul></div>`
+    components: { Pic }, props: { g: Object }, setup: () => ({ isOn }),
+    template: `<div class="cg"><h3 :id="g.id">{{ g.l }}</h3><ul class="tiles" :aria-labelledby="g.id"><li v-for="x in g.rows" :key="x.l" class="tile"><span class="tile-i"><pic :n="x.i"></pic></span><span class="tile-t"><b>{{ x.l }}<span v-if="x.id && !isOn(x)" class="tag">Off</span></b><span>{{ x.t }}</span></span></li></ul></div>`
   };
 
   const Overview = {
@@ -152,7 +141,7 @@
 <dl class="figs"><div v-for="x in figs" :key="x[0]"><dt>{{ x[0] }}</dt><dd>{{ x[1] }}</dd></div></dl></section>
 <section class="blk" aria-labelledby="rp-h"><div class="blk-h"><h3 id="rp-h">Reports</h3><span class="by">Available to providers with Reporting</span></div>
 <div class="tw"><table class="t dt lm d2"><thead><tr><th scope="col">Report</th><th scope="col">Purpose</th></tr></thead><tbody><tr v-for="x in REPORTS" :key="x[0]"><th scope="row"><b>{{ x[0] }}</b></th><td data-l="Purpose">{{ x[1] }}</td></tr></tbody></table></div></section></template>
-<div v-else class="blk"><ul class="tiles"><li v-for="(x, i) in SCREENS" :key="x[0]"><button type="button" class="tile" :id="'sc-' + i" @click="show('later', 'sc-' + i, i)"><span class="tile-i"><pic :n="x[2]"></pic></span><span class="tile-t"><b>{{ x[0] }}</b><span>{{ x[1] }}</span></span>${GO}</button></li></ul></div>`,
+<div v-else class="blk"><ul class="tiles"><li v-for="(x, i) in SCREENS" :key="x[0]"><button type="button" class="tile" :id="'sc-' + i" @click="show(i, 'sc-' + i)"><span class="tile-i"><pic :n="x[2]"></pic></span><span class="tile-t"><b>{{ x[0] }}</b><span>{{ x[1] }}</span></span>${GO}</button></li></ul></div>`,
     setup: (p) => ({
       DISC, CHANNELS, LIFE, EXITS, RULES, REPORTS, SCREENS, VER, isOn, show, can: PH.catCan, P: computed(() => PAGES.find((x) => x.id === p.page)),
       turn: (d, on) => { M().off = Object.assign({}, M().off, { [d.id]: !on }); },
@@ -160,25 +149,15 @@
     })
   };
 
-  /* What opens on the right */
+  /* What a tile under Screen preview opens on the right */
   const Drawer = {
     components: { SideDrawer: PH.SideDrawer, Icon: PH.Icon },
-    template: `<side-drawer :title="title" :close="close" :submit="close">
-<template v-if="W.k === 'disc'"><p class="own-p">{{ d.t }}</p><dl class="kv bx mk"><div><dt>Example</dt><dd>{{ d.eg }}</dd></div><div><dt>Typical sessions</dt><dd>{{ d.does }}</dd></div><div><dt>Lead role</dt><dd>{{ d.lead }}</dd></div><div><dt>Code</dt><dd>{{ d.code }}</dd></div><div><dt>Status</dt><dd>{{ isOn(d) ? 'Active' : 'Off' }}</dd></div></dl></template>
-<template v-else-if="W.k === 'soap'"><p class="own-p">A common structure for clinical notes. The lines below are an example.</p><ol class="soap"><li v-for="x in SOAP" :key="x[0]"><span class="tile-i" aria-hidden="true">{{ x[0] }}</span><div><b>{{ x[1] }}</b><span class="sub-t">{{ x[2] }}</span><p>{{ x[3] }}</p></div></li></ol></template>
-<template v-else-if="W.k === 'prom'"><p class="own-p">Two ways to ask patients how it went.</p><section v-for="x in PROMS" :key="x.l" class="pm"><h3>{{ x.l }}</h3><span class="sub-t">{{ x.full }}</span><dl class="kv bx mk"><div v-for="r in x.rows" :key="r[0]"><dt>{{ r[0] }}</dt><dd>{{ r[1] }}</dd></div></dl></section></template>
-<template v-else-if="W.k === 'pack'"><p class="own-p">A provider can sell several therapy sessions as one package. This one is an example.</p><div class="pk"><h3>{{ PACK.l }}</h3><p class="mpl-p"><b>{{ inr(PACK.price) }}</b></p><div class="pk-b" aria-hidden="true"><i :style="{width: PACK.done / PACK.total * 100 + '%'}"></i></div><dl><div><dt>Total sessions</dt><dd>{{ PACK.total }}</dd></div><div><dt>Completed</dt><dd>{{ PACK.done }}</dd></div><div><dt>Remaining</dt><dd>{{ PACK.total - PACK.done }}</dd></div></dl></div></template>
-<div v-else class="state" data-fx><span class="state-ic"><icon n="form" :size="22"></icon></span><h3>{{ SCREENS[W.id][1] }}</h3><p>Not part of this redesign yet.</p></div>
-<template #foot><a v-if="W.k === 'disc'" class="lnk" :href="href('disciplines')">All disciplines</a><button type="button" class="b2" style="margin-left:auto" @click="close">Close</button></template>
-</side-drawer>`,
+    template: `<side-drawer :title="x[0]" :close="close" :submit="close"><div class="state" data-fx><span class="state-ic"><icon n="form" :size="22"></icon></span><h3>{{ x[1] }}</h3><p>Not part of this redesign yet.</p></div>
+<template #foot><button type="button" class="b2" style="margin-left:auto" @click="close">Close</button></template></side-drawer>`,
     setup() {
       /* Fixed while it is open, so it doesn't change while it slides out */
-      const W = Object.assign({}, M().drawer), d = DISC.find((x) => x.id === W.id);
-      return {
-        W, d, SOAP, PROMS, PACK, SCREENS, isOn, href, inr: PH.inr,
-        title: { disc: d && d.l, soap: 'What is SOAP?', prom: 'PROM and PREM', pack: 'Packages', later: W.k === 'later' && SCREENS[W.id][0] }[W.k],
-        close: () => { M().drawer = null; PH.catFocus('#' + W.from); }
-      };
+      const { id, from } = M().drawer;
+      return { x: SCREENS[id], close: () => { M().drawer = null; PH.catFocus('#' + from); } };
     }
   };
 

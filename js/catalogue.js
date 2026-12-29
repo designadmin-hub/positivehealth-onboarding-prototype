@@ -52,12 +52,9 @@
     props: { groups: Array, at: String, label: String, back: Object, now: String },
     emits: ['go'],
     data: () => ({ shut: false }),
-    mounted() { this.see(); },
-    watch: { at() { this.shut = false; this.$nextTick(this.see); } },
+    watch: { at() { this.shut = false; } },
     computed: { flat() { return this.groups.reduce((a, g) => a.concat(g.items), []).map((x) => (x.kids ? { h: x.l, items: x.kids } : { items: [x] })); }, opts() { const out = []; (this.groups[0].h ? this.groups : this.flat).forEach((g) => { let now = { h: g.h, items: [] }; out.push(now); g.items.forEach((x) => { if (x.kids) out.push({ h: x.l, items: x.kids }, now = { h: g.h, items: [] }); else now.items.push(x); }); }); return out.filter((g) => g.items.length); }, known() { return this.flat.some((g) => g.items.some((x) => x.id === this.at)); } },
-    methods: { has(x) { return x.kids.some((k) => k.id === this.at); }, main(x) { if (this.has(x)) this.shut = !this.shut; else this.$emit('go', x.kids[0].id); },
-    /* A long menu scrolls on its own, so the page that is open is brought into sight */
-    see() { const l = this.$el.querySelector('.sn-l'), b = l.querySelector('.on'); if (b && (b.offsetTop < l.scrollTop || b.offsetTop + b.offsetHeight > l.scrollTop + l.clientHeight * .8)) l.scrollTop = b.offsetTop - l.clientHeight / 2; } },
+    methods: { has(x) { return x.kids.some((k) => k.id === this.at); }, main(x) { if (this.has(x)) this.shut = !this.shut; else this.$emit('go', x.kids[0].id); } },
     template: `<div class="sn"><a v-if="back" class="sn-back" :href="back.href"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>{{ back.l }}</a>
 <nav class="sn-l" :aria-label="label"><div v-for="g in groups" :key="g.h || 'all'" role="group" :aria-label="g.h || null" :class="{'sn-x': !g.h}"><div v-if="g.h" class="sn-h" aria-hidden="true">{{ g.h }}</div>
 <template v-for="x in g.items" :key="x.id"><div v-if="x.kids" class="sn-g" :class="{open: has(x) && !shut}"><button type="button" class="sn-i sn-p" :class="{in: has(x)}" :aria-expanded="has(x) && !shut ? 'true' : 'false'" @click="main(x)"><span>{{ x.l }}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></button>
@@ -156,7 +153,7 @@
       const word = (n) => n + (n === 1 ? ' module' : ' modules');
       const clear = (empty) => { if (empty === true && other.value) L.cat = 'all'; else Object.assign(L, { q: '', tab: 'all', type: 'all' }); focusOn('.cat .res-n'); };
       /* A shorter list would leave the page scrolled past its end, so a new category starts at the top */
-      Vue.watch(() => L.cat, () => Vue.nextTick(() => { const el = document.querySelector('.cat .split'), y = el ? el.getBoundingClientRect().top : 0; if (y < 0) window.scrollTo(0, window.scrollY + y - 57); }));
+      Vue.watch(() => L.cat, () => Vue.nextTick(() => { const el = document.querySelector('.cat .split-c'), y = el ? el.getBoundingClientRect().top : 0; if (y < 0) window.scrollTo(0, window.scrollY + y - 70); }));
       const open = (m) => { if (hasPage(m)) PH.go('#/modules/' + m.id); else L.drawer = { id: m.id }; };
       const version = (m) => (m.ver ? m.ver + (m.date ? ', ' + released(m.date) : '') : 'Not released');
       const close = () => { const id = L.drawer && L.drawer.id; L.drawer = null; focusOn('#act-' + id); };
