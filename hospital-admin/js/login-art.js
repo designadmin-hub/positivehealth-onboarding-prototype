@@ -2,29 +2,25 @@
    so a paused or reduced-motion page shows a complete still picture. */
 (function (root) {
   /* One look per variation: panel colour, accent and, for 3D, a second colour at the top of the panel.
-     Every other colour is mixed from these. look(i) also switches the drawings, so call it before drawing. */
-  const LOOKS = [
-    { bg: '#0C4544', accent: '#9BE8D6' },                                   /* 1 recovery: hospital teal */
-    { bg: '#29275E', accent: '#C6BCFF' },                                   /* 2 team: indigo */
-    { bg: '#E2F3EE', accent: '#0F766E', light: 1 },                         /* 3 lifecycle: pale mint */
-    { bg: '#0F2F57', accent: '#9AD4FF' },                                   /* 4 anatomy: blueprint blue */
-    { bg: '#123F2E', accent: '#A9E9B4' },                                   /* 5 outcomes: growth green */
-    { bg: '#E4EDFB', accent: '#2F5FB3', light: 1 },                         /* 6 workspace: pale blue */
-    { bg: '#1B2430', accent: '#9BE3D3' },                                   /* 7 combined: navy */
-    { bg: '#E6F5FD', top: '#ADDCF6', accent: '#0B6E99', light: 1 },         /* 8 path: open sky */
-    { bg: '#FFF2E2', top: '#FFDDB5', accent: '#A8480F', light: 1 },         /* 9 world: warm peach */
-    { bg: '#1E0F45', top: '#45248C', accent: '#FFD98A' },                   /* 10 body: violet, so the joints glow */
-    { bg: '#062730', top: '#0E4650', accent: '#7FE6D6' },                   /* 11 glass: deep sea green */
-    { bg: '#080B1D', top: '#151C42', accent: '#8FE3EA' }                    /* 12 motion capture: a dark lab */
-  ];
+     Every other colour is mixed from these. look(number) also switches the drawings, so call it before drawing. */
+  const LOOKS = {
+    1: { bg: '#0C4544', accent: '#9BE8D6' },                                   /* recovery: hospital teal */
+    4: { bg: '#0F2F57', accent: '#9AD4FF' },                                   /* anatomy: blueprint blue */
+    7: { bg: '#1B2430', accent: '#9BE3D3' },                                   /* combined: navy */
+    8: { bg: '#E6F5FD', top: '#ADDCF6', accent: '#0B6E99', light: 1 },         /* path: open sky */
+    9: { bg: '#FFF2E2', top: '#FFDDB5', accent: '#A8480F', light: 1 },         /* world: warm peach */
+    10: { bg: '#1E0F45', top: '#45248C', accent: '#FFD98A' },                   /* body: violet, so the joints glow */
+    11: { bg: '#062730', top: '#0E4650', accent: '#7FE6D6' },                   /* glass: deep sea green */
+    12: { bg: '#080B1D', top: '#151C42', accent: '#8FE3EA' }                    /* motion capture: a dark lab */
+  };
   const blend = (a, b, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
   const C = {};
-  function look(i) {
-    const L = LOOKS[i], w = L.light, ink = w ? '#17223B' : '#FFFFFF', m = (k) => blend(L.bg, L.accent, k), q = (k) => blend(L.bg, ink, k);
+  function look(no) {
+    const L = LOOKS[no], w = L.light, ink = w ? '#17223B' : '#FFFFFF', m = (k) => blend(L.bg, L.accent, k), q = (k) => blend(L.bg, ink, k);
     Object.assign(C, { bg: L.bg, mint: L.accent, mid: m(.66), dim: m(w ? .45 : .38), line: m(w ? .32 : .24), fill: m(.1), card: w ? '#FFFFFF' : m(.05), amber: w ? '#D97A1E' : '#F0B45A', text: q(.9), soft: q(.72), ink });
     return { light: !!w, css: { '--bg': L.bg, '--top': L.top || L.bg, '--ink': ink, '--soft': q(w ? .74 : .72), '--body': q(w ? .82 : .78), '--accent': L.accent, '--mid': C.mid, '--track': q(w ? .3 : .34), '--rule': q(.18), '--field': w ? '#FFFFFF' : q(.09), '--edge': q(.5) } };
   }
-  look(0);
+  look(1);
   const { sin, cos, PI, min, max, sqrt, atan2, acos, floor, hypot } = Math;
   const rad = (d) => d * PI / 180, clamp = (v) => max(0, min(1, v)), mix = (a, b, k) => a + (b - a) * k;
   const ease = (v) => { v = clamp(v); return v * v * (3 - 2 * v); };
@@ -174,7 +170,7 @@
     return dot([490, 104], 26 + sin(t) * 1.5, C.amber) + ring([490, 104], 40 + sin(t) * 2.5, C.amber, 1.5, '', 'opacity=".35"') + bg + ground(gy, d, 60, 580) + walker(310, gy, d / STRIDE, 1).svg;
   }
 
-  /* ---------- 2. Multidisciplinary ---------- */
+  /* ---------- the team, used in 7 ---------- */
   const TEAM = [['Physiotherapy', 'physio', 320, 50], ['Occupational therapy', 'hand', 532, 172], ['Speech therapy', 'speech', 460, 356], ['Psychology', 'brain', 180, 356], ['Nutrition', 'apple', 108, 172]];
   function team(t) {
     const O = [320, 232], R = 62, r = 35, all = seg(t, 6.1, 7); let s = '', lines = '';
@@ -190,7 +186,7 @@
     return lines + (all ? g(all * (1 - pul) * .5, ring(O, R + pul * 30, C.mint, 2)) : '') + ring(O, R, C.mint, 3, C.fill) + at(O[0], O[1] + 5, .37, man) + s;
   }
 
-  /* ---------- lifecycle scenes, shared by 3 and 7 ---------- */
+  /* ---------- the assessment, used in 7 ---------- */
   const halo = (t, cx, cy, r) => ring([cx, cy], r, C.line, 1.5) + dot([cx, cy], r - 14, C.card) + `<g transform="rotate(${n(t * 9)} ${cx} ${cy})">${ring([cx, cy], r, C.mint, 2.5, '', `stroke-dasharray="${n(r * .5)} ${n(r * 5.7832)}" stroke-linecap="round" opacity=".8"`)}</g>`;
   const tick = (x, y, k, c) => k > .02 ? line(k < .4 ? part([x, y], [x + 5, y + 5], k / .4) : [[x, y], [x + 5, y + 5], mix2([x + 5, y + 5], [x + 14, y - 6], (k - .4) / .6)], c, 3.5) : '';
   function assess(t) {
@@ -203,22 +199,6 @@
     return halo(t, 320, 206, 178) + man.svg + g(.5, line([[176, sy], [276, sy]], C.mint, 2)) + lit.map(([v, k]) => g(k, dot(J[v], 6.5, C.amber) + ring(J[v], 9 + 7 * k, C.amber, 2))).join('')
       + box(bx, by, 146, 192, 14, C.mint, C.bg, 4) + box(bx + 47, by - 11, 52, 22, 7, C.mint, C.bg, 4) + rows;
   }
-  function plan(t) {
-    const bx = 204, by = 88, ys = [150, 206, 262], st = (i) => seg(t, .6 + i * 1.7, 2 + i * 1.7); let s = '', pen = [bx + 92, ys[0]];
-    ys.forEach((y, i) => {
-      const k = st(i), A = [bx + 82, y - 7], B = [bx + 196, y - 7], A2 = [bx + 82, y + 9], B2 = [bx + 158, y + 9], k1 = clamp(k * 1.7), k2 = clamp((k - .6) / .4);
-      if (i < 2) { s += line([[bx + 46, y + 17], [bx + 46, ys[i + 1] - 17]], C.line, 3); const q = seg(t, 1.7 + i * 1.7, 2.3 + i * 1.7); if (q > .01) s += line(part([bx + 46, y + 17], [bx + 46, ys[i + 1] - 17], q), C.mint, 3); }
-      s += line([A, B], C.line, 5) + line([A2, B2], C.line, 5) + (k > .01 ? line(part(A, B, k1), C.mint, 5) : '') + (k2 > .01 ? line(part(A2, B2, k2), C.mid, 5) : '') + ring([bx + 46, y], 14, k > .02 ? C.mint : C.dim, 3, k > .9 ? C.fill : C.bg) + tick(bx + 39, y + 1, seg(k, .8, 1), i === 2 ? C.amber : C.mint);
-      if (k > 0) pen = k2 > 0 ? mix2(A2, B2, k2) : mix2(A, B, k1);
-    });
-    const nib = `<g transform="translate(${n(pen[0] + 2)} ${n(pen[1] - 2)}) rotate(40)" fill="${C.bg}" stroke="${C.amber}" stroke-width="3.5" stroke-linejoin="round"><path d="M0 0l-7-13v-46h14v46zM-7-13h14"/></g>`;
-    return halo(t, 320, 206, 178) + box(bx, by, 232, 236, 16, C.mint, C.bg, 4) + g(1 - seg(t, 5.6, 6.3), nib) + s.replace(/$/, '');
-  }
-  function treat(t) {
-    const k = (1 - cos(t * PI / 2)) / 2, a = mix(22, 150, ease(k)), m = front({ x: 320, gy: 330, arms: [[a, mix(10, 0, k)], [a, mix(10, 0, k)]], joints: 1 });
-    const w = [m.L, m.R].map((v, i) => arc(v.S, 106, (i ? 1 : -1) * 24, (i ? 1 : -1) * 150, C.dim) + arc(v.S, 106, (i ? 1 : -1) * 24, (i ? 1 : -1) * max(25, a), C.mint, 'opacity=".75"') + dot(add(v.S, dir((i ? 1 : -1) * a, 106)), 5.5, C.amber)).join('');
-    return halo(t, 320, 206, 178) + w + m.svg;
-  }
   /* The recovery curve: smooth, and always going up. */
   const PT = [[0, 0], [.25, .2], [.5, .45], [.75, .76], [1, 1]];
   const curve = (q) => { const i = min(3, floor(q * 4)), a = PT[max(0, i - 1)], b = PT[i], c = PT[i + 1], d = PT[min(4, i + 2)], u = q * 4 - i, m1 = i ? (c[1] - a[1]) / 2 : .1, m2 = i < 3 ? (d[1] - b[1]) / 2 : .2; return (2 * u ** 3 - 3 * u * u + 1) * b[1] + (u ** 3 - 2 * u * u + u) * m1 + (3 * u * u - 2 * u ** 3) * c[1] + (u ** 3 - u * u) * m2; };
@@ -229,11 +209,6 @@
     if (k > .002) s += `<path d="M${pts.map((p) => n(p[0]) + ' ' + n(p[1])).join('L')}L${n(pts[pts.length - 1][0])} ${n(y + h + 22)}L${x} ${n(y + h + 22)}Z" fill="${C.mint}" opacity=".1"/>` + line(pts, C.mint, 5);
     PT.forEach(([q]) => { const o = seg(k, q - .02, q + .05); if (q === 0 || o > 0) s += dot(P(q), 8.5 * (q ? o : 1), C.mint); });
     return { svg: s + (k > .01 && !plain ? ring(P(k), 13, C.amber, 2.5) + dot(P(k), 6, C.amber) : ''), P };
-  }
-  const track = (t) => halo(t, 320, 206, 178) + box(196, 106, 248, 196, 16, C.mint, C.bg, 4) + graph(222, 140, 196, 112, seg(t, .5, 5.2)).svg;
-  function recover(t) {
-    const gy = 320, d = SPEED * t, b = 1 + .07 * max(0, sin(t * 3.2));
-    return halo(t, 320, 206, 178) + ground(gy, d, 176, 464) + walker(306, gy, d / STRIDE, 1).svg + `<g transform="translate(412 128) scale(${n(b)})">${icon('heart', [0, 0], 46, C.amber, 1.9)}</g>`;
   }
 
   /* ---------- 4. Human movement ---------- */
@@ -255,30 +230,6 @@
     balance: (x, t, c, k) => { const m = front({ x, gy: 372, dx: -9 * k, lean: 7 * k, legs: [mix(8, -4, k), mix(8, 34, k)], arms: [[mix(20, 84, k), 4], [mix(20, 84, k), 4]], c, joints: 1 }); return small(x, line([[x - 60, 378], [x + 60, 378]], C.line, 2.5) + arc(m.hip, 128, 8, 40, c) + m.svg); }
   };
 
-  /* ---------- 5. Outcomes ---------- */
-  function outcomes(t) {
-    const k = seg(t, .5, 6.6), G = graph(46, 40, 548, 220, k); let s = '';
-    ['Functional mobility', 'Treatment goals', 'Session adherence'].forEach((l, i) => { const o = seg(t, 1.9 + i * 1.6, 2.4 + i * 1.6), x = [34, 236, 414][i]; s += g(.5 + .5 * o, ring([x + 12, 368], 12, o > .5 ? C.mint : C.mid, 2.5, C.fill) + `<g transform="translate(${x + 5.5} 368.5) scale(.88)">${tick(0, 0, o, C.mint)}</g>` + text(l, x + 33, 373, 15, C.text, 'font-weight="600"')); });
-    return G.svg + text('Initial assessment', 46, 312, 15, C.soft) + text('Progress review', 594, 312, 15, C.soft, 'text-anchor="end"') + s;
-  }
-
-  /* ---------- 6. Connected workspace ---------- */
-  const PARTS = [['Patient records', 'One connected patient journey', 'record'], ['Care plans', 'Personalised treatment strategies', 'plan'], ['Therapy scheduling', 'Simplified clinical operations', 'cal'], ['Clinical documentation', 'Consistent and structured records', 'doc'], ['Home exercise programmes', 'Care beyond the hospital', 'home'], ['Outcomes', 'Informed clinical decisions', 'chart']];
-  function workspace(t) {
-    const O = [345, 205], W = 250, H = 116; let s = '', l = '';
-    PARTS.forEach(([a, b, ic], i) => {
-      const right = i % 2, x = right ? 438 : 2, y = 2 + floor(i / 2) * 145, s0 = .3 + i * 1.05, on = seg(t, s0, s0 + .5), ln = seg(t, s0 + .3, s0 + 1), f = on * (1 - seg(t, s0 + 1.05, s0 + 1.5));
-      const P = [right ? x : x + W, y + H / 2], m = right ? 1 : -1, bend = [O[0] + m * 70, P[1]], E = [O[0] + m * 70, O[1]], e2 = [O[0] + m * 50, O[1]];
-      const path = P[1] === O[1] ? [P, e2] : [P, bend, E, e2], len = path.slice(1).reduce((q, p, z) => q + hypot(p[0] - path[z][0], p[1] - path[z][1]), 0);
-      const along = (q) => { let d = q * len; for (let z = 1; z < path.length; z++) { const L = hypot(path[z][0] - path[z - 1][0], path[z][1] - path[z - 1][1]); if (d <= L) return [path.slice(0, z), mix2(path[z - 1], path[z], d / L)]; d -= L; } return [path, path[path.length - 1]]; };
-      l += line(path, C.line, 2); if (ln > .01) { const q = along(ln); l += line(q[0].concat([q[1]]), C.mint, 2.5); }
-      if (t > 7) { const q = (t * .5 + i * .17) % 1; l += g(min(1, q * 6, (1 - q) * 6), dot(along(q)[1], 4.5, C.amber)); }
-      s += g(.5 + .5 * on, box(x, y, W, H, 14, f > .4 ? C.mint : on > .5 ? C.mid : C.line, f > .4 ? C.fill : C.card, 2) + icon(ic, [x + 28, y + 30], 25, C.mint) + text(a, x + 16, y + 69, 16, C.ink, 'font-weight="700"') + text(b, x + 16, y + 93, 13.5, C.soft));
-    });
-    const pul = (t * .5) % 1;
-    return l + (t > 7 ? g((1 - pul) * .5, ring(O, 48 + pul * 16, C.mint, 2)) : '') + ring(O, 48, C.mint, 3, C.fill) + at(O[0], O[1] + 4, .29, front({ x: 0, gy: 122, arms: [[20, 6], [20, 6]], w: 10 }).svg) + s;
-  }
-
   /* ---------- 7. Combined ---------- */
   function motion(t) {
     const gy = 340, d = SPEED * t, p = d / STRIDE; let s = '';
@@ -295,47 +246,36 @@
   const EMPOWER = 'Empower your clinical teams to restore function and improve quality of life through personalised rehabilitation.';
   const TRACK = 'Track clinical outcomes, monitor recovery and make informed treatment decisions.';
   const ONE = 'Bring your rehabilitation teams together through coordinated care, shared goals and connected patient records.';
+  /* The numbers are the ones used in reviews, so they stay when a variation is removed (2, 3, 5 and 6 were). */
   const V = [
-    { name: 'Patient recovery journey', nav: 'dots', slides: [
+    { no: 1, name: 'Patient recovery journey', nav: 'dots', slides: [
       { d: 9, still: 6.35, h: 'Every step is progress.', p: J, art: standToWalk, alt: 'A patient stands up with support and starts to walk' },
       { d: 8.5, still: 7.4, h: 'Restoring movement. Rebuilding confidence.', p: J, art: armRaise, alt: 'A seated patient raises an arm higher each time' },
       { d: 8.5, still: 4, h: 'Bringing independence back to everyday life.', p: J, art: everyday, alt: 'A patient at a table lifts a cup to drink' },
       { d: 8, still: 1.98, h: 'From recovery to rediscovery.', p: J, art: walkFree, alt: 'A patient walks outdoors without help' }] },
-    { name: 'Multidisciplinary rehabilitation', slides: [
-      { d: 13, still: 8.7, h: 'Different disciplines. One recovery journey.', p: ONE, box: '0 -4 640 430', art: team, alt: 'Physiotherapy, occupational therapy, speech therapy, psychology and nutrition connect to one patient' }] },
-    { name: 'Complete rehabilitation lifecycle', nav: 'stages', slides: [
-      { d: 7.5, still: 5.2, tab: 'Assess', ic: 'clip', e: 'PositiveHealth · Rehabilitation', h: 'Understand every patient’s needs.', p: 'Capture clinical assessments and establish a baseline for recovery.', art: assess, alt: 'A patient is assessed joint by joint while a checklist fills in' },
-      { d: 7.5, still: 4.9, tab: 'Plan', ic: 'plan', e: 'PositiveHealth · Rehabilitation', h: 'Personalised treatment strategies.', p: 'Assess individual needs and create meaningful rehabilitation goals.', art: plan, alt: 'A care plan is written goal by goal' },
-      { d: 8, still: 1.5, tab: 'Treat', ic: 'treat', e: 'PositiveHealth · Rehabilitation', h: 'Every movement matters.', p: EMPOWER, art: treat, alt: 'A patient raises both arms through their range of motion' },
-      { d: 7.5, still: 6, tab: 'Track', ic: 'chart', e: 'PositiveHealth · Rehabilitation', h: 'Make every improvement visible.', p: TRACK, art: track, alt: 'A progress line rises' },
-      { d: 7.6, still: 1.98, tab: 'Recover', ic: 'heart', e: 'PositiveHealth · Rehabilitation', h: 'From recovery to rediscovery.', p: J, art: recover, alt: 'A patient walks independently' }] },
-    { name: 'Human movement and anatomy', nav: 'dots', box: '0 0 660 420', slides: [['shoulder', 'Shoulder flexion and extension'], ['knee', 'Knee bending and straightening'], ['sit', 'Sit-to-stand movement'], ['gait', 'Walking gait cycle'], ['hand', 'Hand gripping and releasing'], ['balance', 'Balance and coordination movements']].map(([k, l]) => ({ d: 8, still: k === 'gait' ? 1.6 : 2.1, cap: l, same: 1, e: 'Movement · Function · Independence', h: 'Movement is more than motion.', p: EMPOWER, art: (t) => three(t, MOVES[k]), alt: l })) },
-    { name: 'Clinical outcomes and progress', slides: [
-      { d: 10, still: 8, top: 'Illustrative patient progress', h: 'Make every improvement visible.', p: TRACK, art: outcomes, alt: 'An illustrative progress line rises from initial assessment to progress review' }] },
-    { name: 'Connected rehabilitation workspace', box: '0 0 690 412', slides: [
-      { d: 13, still: 8.6, h: 'Everything your rehabilitation team needs. Connected.', p: 'Manage rehabilitation episodes, care plans, therapy sessions and clinical outcomes within one unified workspace.', art: workspace, alt: PARTS.map((p) => p[0] + ': ' + p[1]).join('. ') }] },
-    { name: 'Combined: lifecycle and movement', nav: 'dots', foot: 1, slides: [
+    { no: 4, name: 'Human movement and anatomy', nav: 'dots', box: '0 0 660 420', slides: [['shoulder', 'Shoulder flexion and extension'], ['knee', 'Knee bending and straightening'], ['sit', 'Sit-to-stand movement'], ['gait', 'Walking gait cycle'], ['hand', 'Hand gripping and releasing'], ['balance', 'Balance and coordination movements']].map(([k, l]) => ({ d: 8, still: k === 'gait' ? 1.6 : 2.1, cap: l, same: 1, e: 'Movement · Function · Independence', h: 'Movement is more than motion.', p: EMPOWER, art: (t) => three(t, MOVES[k]), alt: l })) },
+    { no: 7, name: 'Combined: lifecycle and movement', nav: 'dots', foot: 1, slides: [
       { d: 8, still: 5.2, e: 'Personalised care', h: 'Every recovery begins with understanding.', p: 'Assess individual needs and create meaningful rehabilitation goals.', art: assess, alt: 'A patient is assessed joint by joint while a checklist fills in' },
       { d: 8, still: 1.98, e: 'Movement · Function · Independence', h: 'Movement is more than motion.', p: EMPOWER, art: motion, alt: 'A patient walks, leaving a trail of earlier steps' },
       { d: 10, still: 8.7, e: 'Connected care', h: 'Different disciplines. One recovery journey.', p: ONE, box: '0 -4 640 430', art: team, alt: 'Five disciplines connect to one patient' },
       { d: 8, still: 5.2, e: 'Measurable outcomes', h: 'Make every improvement visible.', p: TRACK, art: climb, alt: 'A patient walks up a rising progress line' }] },
     /* Drawn by login-3d.js. The flat scenes stand in where 3D isn't available. */
-    { name: 'Recovery path in 3D', nav: 'dots', three: 'login-3d', slides: [
+    { no: 8, name: 'Recovery path in 3D', nav: 'dots', three: 'login-3d', slides: [
       { d: 10, still: 2.7, h: 'Every step is progress.', p: J, art: standToWalk, alt: 'A patient stands up from a chair with a therapist’s help and sets off along a colourful path' },
       { d: 10, still: 3.6, h: 'Restoring movement. Rebuilding confidence.', p: J, art: armRaise, alt: 'The patient walks between parallel bars while a therapist looks on' },
       { d: 10, still: 3.3, h: 'Bringing independence back to everyday life.', p: J, art: everyday, alt: 'The patient climbs a small flight of stairs beside a house' },
       { d: 10, still: 5.35, h: 'From recovery to rediscovery.', p: J, art: walkFree, alt: 'The patient reaches a park with trees, flowers and a rainbow, and celebrates' }] },
-    { name: 'Little rehab world in 3D', three: 'login-3d-world', slides: [
+    { no: 9, name: 'Little rehab world in 3D', three: 'login-3d-world', slides: [
       { d: 17.5, still: 15.2, box: '0 -4 640 430', h: 'Different disciplines. One recovery journey.', p: ONE, art: team, alt: 'A toy hospital where physiotherapy, occupational therapy, speech therapy, psychology and nutrition rooms light up in turn and join around one patient' }] },
-    { name: 'Body in motion in 3D', nav: 'dots', three: 'login-3d-motion', slides: [
+    { no: 10, name: 'Body in motion in 3D', nav: 'dots', three: 'login-3d-motion', slides: [
       { d: 10, still: 4.3, box: '0 0 660 420', e: 'Movement · Function · Independence', h: 'Every movement matters.', p: EMPOWER, art: (t) => three(t, MOVES.shoulder), alt: 'A glossy figure with glowing joints stretches, trailing ribbons of colour' },
       { d: 10, still: 5, box: '0 0 660 420', e: 'Movement · Function · Independence', h: 'Restoring function. Transforming lives.', p: EMPOWER, art: (t) => three(t, MOVES.balance), alt: 'The figure balances on one leg with arms spread' },
       { d: 10, still: 4.55, box: '0 0 660 420', e: 'Movement · Function · Independence', h: 'Movement is more than motion.', p: EMPOWER, art: (t) => three(t, MOVES.gait), alt: 'The figure walks, trailing ribbons from hands and feet' }] },
-    { name: 'Glass anatomy in 3D', nav: 'dots', three: 'login-3d-glass', credit: 1, slides: [
+    { no: 11, name: 'Glass anatomy in 3D', nav: 'dots', three: 'login-3d-glass', credit: 1, slides: [
       { d: 10, still: 3.4, box: '0 0 660 420', h: 'Every recovery begins with understanding.', p: 'Assess individual needs and create meaningful rehabilitation goals.', art: (t) => three(t, MOVES.knee), alt: 'A glass figure with a visible skeleton bends one knee while the joint glows and an arc traces its movement' },
       { d: 10, still: 3.6, box: '0 0 660 420', h: 'Restoring movement. Rebuilding confidence.', p: J, art: (t) => three(t, MOVES.shoulder), alt: 'The glass figure raises one arm overhead while the shoulder glows' },
       { d: 10, still: 4.6, box: '0 0 660 420', h: 'Every step is progress.', p: J, art: (t) => three(t, MOVES.gait), alt: 'The glass figure walks while its hips and knees glow in turn' }] },
-    { name: 'Motion capture in 3D', nav: 'dots', three: 'login-3d-mocap', credit: 1, slides: [
+    { no: 12, name: 'Motion capture in 3D', nav: 'dots', three: 'login-3d-mocap', credit: 1, slides: [
       { d: 10, still: 4.6, box: '0 0 660 420', e: 'Movement · Function · Independence', h: 'Movement is more than motion.', p: EMPOWER, art: (t) => three(t, MOVES.gait), alt: 'A figure made of points of light walks, with markers on its joints and the paths of its hands and feet behind it' },
       { d: 10, still: 4.2, box: '0 0 660 420', e: 'Movement · Function · Independence', h: 'Every movement matters.', p: EMPOWER, art: (t) => three(t, MOVES.shoulder), alt: 'The figure raises both arms and bends to each side' },
       { d: 10, still: 3, box: '0 0 660 420', e: 'Measurable outcomes', h: 'Make every improvement visible.', p: TRACK, art: (t) => three(t, MOVES.sit), alt: 'The figure lowers into a squat and rises again' }] }

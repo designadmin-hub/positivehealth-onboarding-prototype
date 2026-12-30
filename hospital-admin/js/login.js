@@ -9,7 +9,7 @@
   let v = 0, s = 0, t = 0, playing = !still.matches, last = 0;
   const panel = document.querySelector('.story'), art = $('art'), sel = $('var'), nav = $('nav');
 
-  sel.innerHTML = V.map((x, i) => `<option value="${i}">${i + 1}. ${x.name}</option>`).join('');
+  sel.innerHTML = V.map((x, i) => `<option value="${i}">${x.no}. ${x.name}</option>`).join('');
 
   function draw() {
     const S = V[v].slides[s], L = V[v].slides;
@@ -30,7 +30,7 @@
     $('cap').textContent = S.cap || S.top || '';
     art.setAttribute('aria-label', S.alt);
     if (first || (!S.same && V[v].slides.length > 1)) { el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); }
-    nav.querySelectorAll('[data-s]').forEach((b) => { const i = +b.dataset.s; b.classList.toggle('on', i === s); b.classList.toggle('done', i < s); if (i === s) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    nav.querySelectorAll('[data-s]').forEach((b) => { const i = +b.dataset.s; b.classList.toggle('on', i === s); if (i === s) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
   }
   /* The 3D scene fills the whole panel and centres itself in the free space above the text. */
   function fit() {
@@ -52,14 +52,13 @@
   function go(i, first, auto) { const L = V[v].slides; if (!auto || i >= L.length) veil = playing ? 0 : 1; s = (i + L.length) % L.length; t = playing ? 0 : L[s].still; words(first); draw(); }
   function pick(i) {
     v = i; const X = V[v], L = X.slides; sel.value = v;
-    document.body.dataset.v = v + 1;
-    const K = look(v); Object.entries(K.css).forEach(([k, c]) => panel.style.setProperty(k, c)); panel.classList.toggle('light', K.light);
+    document.body.dataset.v = X.no;
+    const K = look(X.no); Object.entries(K.css).forEach(([k, c]) => panel.style.setProperty(k, c)); panel.classList.toggle('light', K.light);
     nav.className = 'nav-' + (X.nav || 'none');
-    $('tabs').innerHTML = X.nav === 'stages' ? L.map((x, k) => `<button type="button" class="stage" data-s="${k}"><i></i>${ic(x.ic)}${x.tab}</button>`).join('')
-      : X.nav ? L.map((x, k) => `<button type="button" class="dot" data-s="${k}" aria-label="Slide ${k + 1} of ${L.length}"><i></i></button>`).join('') : '';
+    $('tabs').innerHTML = X.nav ? L.map((x, k) => `<button type="button" class="dot" data-s="${k}" aria-label="Slide ${k + 1} of ${L.length}"><i></i></button>`).join('') : '';
     $('foot').hidden = !X.foot; $('by').hidden = !X.credit;
     document.body.classList.toggle('is3d', !!X.three); if (X.three) load(X.three);
-    history.replaceState(null, '', '?v=' + (v + 1));
+    history.replaceState(null, '', '?v=' + X.no);
     go(0, true); fit();
   }
   function setPlay(on) { playing = on; veil = 1; const b = $('play'); b.innerHTML = ic(on ? PAUSE : PLAY); b.setAttribute('aria-label', on ? 'Pause animation' : 'Play animation'); b.title = b.getAttribute('aria-label'); draw(); }
@@ -96,6 +95,6 @@
   });
 
   setPlay(playing);
-  pick(Math.max(0, Math.min(V.length, parseInt(new URLSearchParams(location.search).get('v'), 10) || 1) - 1));
+  pick(Math.max(0, V.findIndex((x) => x.no === parseInt(new URLSearchParams(location.search).get('v'), 10))));
   requestAnimationFrame((n) => { last = n; frame(n); });
 })();
