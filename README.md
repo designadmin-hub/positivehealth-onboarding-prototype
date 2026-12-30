@@ -12,6 +12,8 @@ A clickable prototype of the Platform Admin screens for onboarding a healthcare 
 
 It also has the **Module Catalogue** flow, under Products in the side menu: the catalogue, the Rehabilitation module and the workspace that configures it for a provider. See [Module catalogue](#module-catalogue).
 
+**Module Entitlements**, also under Products, shows which provider has which module. See [Module entitlements](#module-entitlements).
+
 Every other menu in the sidebar opens a page that says its screen is still to be designed.
 
 ### Side menu
@@ -144,6 +146,13 @@ These screens carry the content of the old app’s screens and nothing else. Wha
 - **Review & publish** lists what changed and who has to approve it. Clinical and commercial changes need an approval before they can be published, routine ones don’t. The old screens don’t show how an approval arrives, so it is set in Prototype controls.
 - Publishing affects new work only. Started episodes keep their version.
 
+## Module entitlements
+
+- One page, at `#/entitlements`. It carries the content of the old app’s screen and nothing else.
+- **Providers added by PositiveHealth** is empty, as in the old screen. What a provider looks like there has no old screen yet, so creating one in Final review doesn’t add it.
+- The table lists each provider with its plan, its module, how much it is used, and whether the module is on. Every column sorts, and it opens sorted by usage.
+- A module tied to a contract, or paused because the provider is suspended, has a lock and its switch can’t be changed. KD Hospitals is the only one that can be switched. The old screen doesn’t show a confirmation, so there is none.
+
 ## Prototype controls
 
 Click **Prototype controls** in the header, or press **P**, to open the panel. Pick a **Screen** and a **Scenario** from the two dropdowns; the screen changes live. The button beside Scenario restarts it.
@@ -160,6 +169,7 @@ Click **Prototype controls** in the header, or press **P**, to open the panel. P
 | Module Catalogue | All modules · One category · Filters combined · Modules in beta · Search finds nothing · Loading · Couldn’t load |
 | Module overview, and the pages under Configure this module | The page · Loading · Couldn’t load |
 | Plans and Pricing | Plans and Pricing |
+| Module Entitlements | Five providers · A module switched off · Loading · Couldn’t load |
 | Module configuration | No draft · Draft, not published · Unsaved changes · Read-only · Loading · Couldn’t load |
 | Note templates, SOAP progress note v2.1 | Version 2.1 is a draft · Version 2.1 is in review · Read-only |
 | Ownership | Every setting · Overridden · Search finds nothing |
@@ -173,6 +183,7 @@ Finer controls:
 - **Final review:** who is signed in (onboarding or the reviewer), and whether "Create provider" succeeds or fails.
 - **Every step:** autosave that works, gets stuck or fails. Switching back to **Works** saves the waiting changes. A submitted step has nothing to save, so the control is hidden there.
 - **Module catalogue screens:** who is signed in, and on Review & publish whether the change is approved.
+- **Module Entitlements:** who is signed in.
 - **Everywhere:** slow network and reduce motion.
 
 **Copy link to this state** copies a URL that opens the same screen and scenario, for example `#/onboarding/PRV-10048/organisation?s=errors`.
@@ -212,6 +223,7 @@ Vue 3 and the fonts load from a CDN, so you need an internet connection.
 - `js/module-config-ops.js`: the pages from Scheduling to Publish history.
 - `js/module-config-pages.js`: the other pages of that workspace, and the workspace itself.
 - `css/catalogue.css`: styles for the Module Catalogue flow, and Plans and Pricing.
+- `js/entitlements.js`, `css/entitlements.css`: Module Entitlements.
 - `js/controls.js`: the prototype controls panel.
 - `js/app.js`: the shell (sidebar and its menus, header, modal, toasts).
 
