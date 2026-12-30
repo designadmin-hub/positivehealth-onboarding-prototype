@@ -43,6 +43,12 @@ button,input,select{font:inherit}
 #foot{display:flex;justify-content:space-between;gap:12px 16px;margin:16px 0 0;padding:18px 0 0;border-top:1px solid #35434F;list-style:none;font-size:13.5px;font-weight:600;color:#DCE5EA}
 #foot li{white-space:nowrap;display:flex;align-items:center;gap:10px}#foot .ic{color:#9BE3D3}
 
+/* 3D variation: the scene fills the panel, fading out behind the text */
+#deep{display:none;position:absolute;inset:0}.is3d #deep{display:block}
+#deep::after{content:'';position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(transparent,#1B2430 62%)}
+#gl{display:block;width:100%;height:100%;opacity:0}
+.story>:not(#deep){position:relative}
+
 /* ---------- right ---------- */
 .side{display:flex;align-items:center;justify-content:center;padding:40px 32px}
 .form{width:100%;max-width:392px}
@@ -67,7 +73,7 @@ button,input,select{font:inherit}
 @media (max-width:1180px){.story{padding-left:32px;padding-right:32px}}
 @media (max-width:900px){
   .login{grid-template-columns:minmax(0,1fr)}.side{order:-1;padding:48px 24px}
-  .story{position:static;height:auto;min-height:0;padding:24px}#art{flex:none;height:auto;aspect-ratio:640/410}
+  .story{position:relative;height:auto;min-height:0;padding:24px}#art{flex:none;height:auto;aspect-ratio:640/410}
 }
 @media (max-width:520px){.top{flex-direction:column;align-items:stretch;gap:16px}.pick{flex:none}#foot{flex-direction:column}#head{font-size:28px}.stage{font-size:12px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

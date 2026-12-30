@@ -5,7 +5,7 @@ The hospital's own administration app. It has the same layout as Platform Admin,
 - Served with the Platform Admin prototype, at `/hospital-admin/`. No build step.
 - The side menu follows the KD Hospitals screens; the page content follows the KN Hospitals screens, shown under the KD Hospitals name.
 - Built: Overview, Organisation & Facilities, Departments, and People & Access (the old "Staff and invitations"). Every other menu says it isn't designed yet.
-- **Sign-in page**: `login.html`, also opened by Sign out. The dropdown at the top of its left panel switches between seven designs; `login.html?v=7` opens one directly. Any email and password sign in, and nothing is sent.
+- **Sign-in page**: `login.html`, also opened by Sign out. The dropdown at the top of its left panel switches between eight designs; `login.html?v=7` opens one directly. Any email and password sign in, and nothing is sent.
 - **Prototype controls** (or press P) switches the screen and the scenario: **Team invited**, or **Just started**, which matches the old Overview with no departments yet.
 
 ## Files
@@ -13,5 +13,5 @@ The hospital's own administration app. It has the same layout as Platform Admin,
 - `js/store.js`: sample data, the side menu, state and routing.
 - `js/pages.js`: the pages and their drawers.
 - `js/app.js`: the shell. `js/components.js`: icons and small shared parts.
-- `login.html`, `css/login.css`: the sign-in page. `js/login-art.js`: its illustrations, drawn in code, and all the wording. `js/login.js`: the slides, the dropdown and the form.
+- `login.html`, `css/login.css`: the sign-in page. `js/login-art.js`: its illustrations, drawn in code, and all the wording. `js/login-3d.js`: the 3D scene of variation 8, with Three.js from a CDN. `js/login.js`: the slides, the dropdown and the form.
 - `css/shell.css`: copied from Platform Admin's `app.css` and recoloured. `css/pages.css`: what these pages add.

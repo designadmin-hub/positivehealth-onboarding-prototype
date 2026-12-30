@@ -4,13 +4,21 @@
   const ic = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || n}</svg>`;
   const PLAY = '<path d="M7 4.5v15l12-7.5z"/>', PAUSE = '<path d="M8 5v14M16 5v14"/>';
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let gl = null, asked = false, veil = 0;
   let v = 0, s = 0, t = 0, playing = !still.matches, last = 0;
   const art = $('art'), sel = $('var'), nav = $('nav');
 
   sel.innerHTML = V.map((x, i) => `<option value="${i}">${i + 1}. ${x.name}</option>`).join('');
 
   function draw() {
-    const S = V[v].slides[s], o = playing ? Math.min(1, t / .5, Math.max(0, (S.d - t) / .4)) : 1;
+    const S = V[v].slides[s], L = V[v].slides;
+    if (V[v].three && gl !== false) {
+      art.innerHTML = '';
+      if (gl) { gl.render(s, t); $('gl').style.opacity = (Math.min(1, veil / .5) * (playing && s === L.length - 1 ? Math.min(1, (S.d - t) / .5) : 1)).toFixed(3); }
+      nav.style.setProperty('--p', Math.min(1, t / S.d).toFixed(4));
+      return;
+    }
+    const o = playing ? Math.min(1, t / .5, Math.max(0, (S.d - t) / .4)) : 1;
     art.innerHTML = `<g opacity="${o.toFixed(3)}">${S.art(t)}</g>`;
     nav.style.setProperty('--p', Math.min(1, t / S.d).toFixed(4));
   }
@@ -23,7 +31,17 @@
     if (first || (!S.same && V[v].slides.length > 1)) { el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); }
     nav.querySelectorAll('[data-s]').forEach((b) => { const i = +b.dataset.s; b.classList.toggle('on', i === s); b.classList.toggle('done', i < s); if (i === s) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
   }
-  function go(i, first) { const L = V[v].slides; s = (i + L.length) % L.length; t = playing ? 0 : L[s].still; words(first); draw(); }
+  /* The 3D scene fills the whole panel and centres itself in the free space above the text. */
+  function fit() {
+    if (!gl || !V[v].three) return;
+    const p = document.querySelector('.story').getBoundingClientRect(), a = art.getBoundingClientRect();
+    gl.size(p.width, p.height, a.left - p.left + a.width / 2, a.top - p.top + a.height / 2, a.width, a.height); draw();
+  }
+  function load() {
+    if (asked) return; asked = true;
+    import(new URL('js/login-3d.js?v=' + (window.PH_V || ''), document.baseURI).href).then((m) => { gl = m.create($('gl')); veil = playing ? 0 : 1; if (V[v].three) { t = playing ? 0 : V[v].slides[s].still; fit(); } }).catch(() => { gl = false; draw(); });
+  }
+  function go(i, first, auto) { const L = V[v].slides; if (!auto || i >= L.length) veil = playing ? 0 : 1; s = (i + L.length) % L.length; t = playing ? 0 : L[s].still; words(first); draw(); }
   function pick(i) {
     v = i; const X = V[v], L = X.slides; sel.value = v;
     document.body.dataset.v = v + 1;
@@ -31,10 +49,11 @@
     $('tabs').innerHTML = X.nav === 'stages' ? L.map((x, k) => `<button type="button" class="stage" data-s="${k}"><i></i>${ic(x.ic)}${x.tab}</button>`).join('')
       : X.nav ? L.map((x, k) => `<button type="button" class="dot" data-s="${k}" aria-label="Slide ${k + 1} of ${L.length}"><i></i></button>`).join('') : '';
     $('foot').hidden = !X.foot;
+    document.body.classList.toggle('is3d', !!X.three); if (X.three) load();
     history.replaceState(null, '', '?v=' + (v + 1));
-    go(0, true);
+    go(0, true); fit();
   }
-  function setPlay(on) { playing = on; const b = $('play'); b.innerHTML = ic(on ? PAUSE : PLAY); b.setAttribute('aria-label', on ? 'Pause animation' : 'Play animation'); b.title = b.getAttribute('aria-label'); draw(); }
+  function setPlay(on) { playing = on; veil = 1; const b = $('play'); b.innerHTML = ic(on ? PAUSE : PLAY); b.setAttribute('aria-label', on ? 'Pause animation' : 'Play animation'); b.title = b.getAttribute('aria-label'); draw(); }
 
   sel.addEventListener('change', () => pick(+sel.value));
   $('tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (b) go(+b.dataset.s); });
@@ -42,9 +61,14 @@
   $('next').addEventListener('click', () => go(s + 1));
   $('play').addEventListener('click', () => setPlay(!playing));
   still.addEventListener('change', () => { setPlay(!still.matches); go(s); });
+  const aim = { x: 0, y: 0 }, panel = document.querySelector('.story');
+  panel.addEventListener('pointermove', (e) => { const r = panel.getBoundingClientRect(); aim.x = (e.clientX - r.left) / r.width * 2 - 1; aim.y = (e.clientY - r.top) / r.height * 2 - 1; });
+  panel.addEventListener('pointerleave', () => { aim.x = aim.y = 0; });
+  new ResizeObserver(fit).observe(art);
+  window.addEventListener('resize', fit);
   function frame(now) {
-    const dt = Math.min(.05, (now - last) / 1000); last = now;
-    if (playing) { t += dt; if (t >= V[v].slides[s].d) go(s + 1); else draw(); }
+    const dt = Math.min(.1, (now - last) / 1000); last = now;
+    if (playing && !(V[v].three && gl === null)) { t += dt; veil += dt; if (gl && V[v].three) { gl.tilt.x += (aim.x - gl.tilt.x) * Math.min(1, dt * 3); gl.tilt.y += (aim.y - gl.tilt.y) * Math.min(1, dt * 3); } if (t >= V[v].slides[s].d) go(s + 1, false, true); else draw(); }
     requestAnimationFrame(frame);
   }
 

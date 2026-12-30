@@ -295,7 +295,13 @@
       { d: 8, still: 5.2, e: 'Personalised care', h: 'Every recovery begins with understanding.', p: 'Assess individual needs and create meaningful rehabilitation goals.', art: assess, alt: 'A patient is assessed joint by joint while a checklist fills in' },
       { d: 8, still: 1.98, e: 'Movement · Function · Independence', h: 'Movement is more than motion.', p: EMPOWER, art: motion, alt: 'A patient walks, leaving a trail of earlier steps' },
       { d: 10, still: 8.7, e: 'Connected care', h: 'Different disciplines. One recovery journey.', p: ONE, box: '0 -4 640 430', art: team, alt: 'Five disciplines connect to one patient' },
-      { d: 8, still: 5.2, e: 'Measurable outcomes', h: 'Make every improvement visible.', p: TRACK, art: climb, alt: 'A patient walks up a rising progress line' }] }
+      { d: 8, still: 5.2, e: 'Measurable outcomes', h: 'Make every improvement visible.', p: TRACK, art: climb, alt: 'A patient walks up a rising progress line' }] },
+    /* Drawn by login-3d.js. The flat scenes stand in where 3D isn't available. */
+    { name: 'Recovery path in 3D', nav: 'dots', three: 1, slides: [
+      { d: 10, still: 2.7, h: 'Every step is progress.', p: J, art: standToWalk, alt: 'A patient stands up from a chair with a therapist’s help and sets off along a colourful path' },
+      { d: 10, still: 3.6, h: 'Restoring movement. Rebuilding confidence.', p: J, art: armRaise, alt: 'The patient walks between parallel bars while a therapist looks on' },
+      { d: 10, still: 3.3, h: 'Bringing independence back to everyday life.', p: J, art: everyday, alt: 'The patient climbs a small flight of stairs beside a house' },
+      { d: 10, still: 5.35, h: 'From recovery to rediscovery.', p: J, art: walkFree, alt: 'The patient reaches a park with trees, flowers and a rainbow, and celebrates' }] }
   ];
   const api = { V, ICONS };
   if (typeof module !== 'undefined') module.exports = api; else root.LOGIN = api;
