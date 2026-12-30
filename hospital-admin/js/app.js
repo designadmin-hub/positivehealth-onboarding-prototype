@@ -97,7 +97,7 @@
         openFirst: () => { if (!q.value.trim() || !found.value.length) return; const to = found.value[0].slug; q.value = ''; S.ui.nav = false; PH.go(to); },
         stepMenu: (by) => { const all = [...navL.value.querySelectorAll('.ni')], at = all.indexOf(document.activeElement) + by; if (at < 0) navQ.value.focus(); else if (all[at]) all[at].focus(); },
         confirm: () => { const m = S.ui.modal; S.ui.modal = null; m.run(); },
-        signOut: () => { S.ui.menu = false; PH.soon('Signing out'); },
+        signOut: () => { location.href = 'login.html'; },
         focusMain: () => document.getElementById('main-content').focus()
       };
     }

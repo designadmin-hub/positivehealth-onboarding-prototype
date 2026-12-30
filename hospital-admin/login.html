@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · Hospital Admin · PositiveHealth prototype</title>
+<meta name="description" content="Sign-in page of the PositiveHealth hospital administration app prototype.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 2.5 42 42' fill='none' stroke='url(%23g)' stroke-width='5'%3E%3Cdefs%3E%3ClinearGradient id='g' gradientUnits='userSpaceOnUse' x1='7.5' y1='0' x2='38.5' y2='0'%3E%3Cstop stop-color='%23DF141B'/%3E%3Cstop offset='.5' stop-color='%23F36A21'/%3E%3Cstop offset='1' stop-color='%23FAA21B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2.5' width='42' height='42' rx='10' fill='white' stroke='none'/%3E%3Cpath d='M10 18v11' stroke-linecap='round'/%3E%3Cpath d='M22.5 18h-3a5.5 5.5 0 0 0 0 11h3M27.5 18h3.1a5.5 5.5 0 0 1 0 11h-3.1'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<script>
+/* Ask for fresh copies on every load, so updates show at once. */
+window.PH_V = Date.now();
+document.write('<link rel="stylesheet" href="css/login.css?v=' + PH_V + '">');
+</script>
+</head>
+<body>
+<div class="login">
+<section class="story" aria-label="About the rehabilitation workspace">
+<div class="top"><div class="brand"><div class="mark"><svg viewBox="2 2.5 42 42" fill="none" stroke="url(#kd-g)" stroke-width="5" aria-hidden="true"><defs><linearGradient id="kd-g" gradientUnits="userSpaceOnUse" x1="7.5" y1="0" x2="38.5" y2="0"><stop offset="0" stop-color="#DF141B"/><stop offset=".17" stop-color="#EE2824"/><stop offset=".5" stop-color="#F36A21"/><stop offset="1" stop-color="#FAA21B"/></linearGradient></defs><path d="M10 18v11" stroke-linecap="round"/><path d="M22.5 18h-3a5.5 5.5 0 0 0 0 11h3M27.5 18h3.1a5.5 5.5 0 0 1 0 11h-3.1"/></svg></div><div><b>KD Hospitals</b><span>Rehabilitation workspace</span></div></div>
+<div class="pick"><select id="var" aria-label="Design variation" title="Design variation"></select><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div></div>
+<div class="stagebox"><div id="cap"></div><svg id="art" viewBox="0 0 640 410" role="img"></svg></div>
+<div id="words"><p id="eye"></p><h2 id="head"></h2><p id="sup"></p></div>
+<div class="ctl"><div id="nav"><div id="tabs"></div><div class="btns"><button type="button" class="rb" id="prev" aria-label="Previous slide"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="rb" id="next" aria-label="Next slide"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></div><button type="button" class="rb" id="play"></button></div>
+<ul id="foot" hidden><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Connected care</li><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg>Personalised plans</li><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16M7 15l4-5 4 3 6-8"/></svg>Measurable outcomes</li></ul>
+</section>
+<main class="side"><form class="form" id="form" novalidate>
+<p class="over">KD Hospitals · Workspace</p>
+<h1>Sign in</h1>
+<div class="fld"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" spellcheck="false" aria-describedby="email-e"><p class="err" id="email-e" role="alert"></p></div>
+<div class="fld"><label for="pass">Password</label><div class="in-w"><input id="pass" type="password" autocomplete="current-password" aria-describedby="pass-e"><button type="button" id="see" aria-label="Show password" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="sl" d="M4 4l16 16"/></svg></button></div><p class="err" id="pass-e" role="alert"></p></div>
+<button type="submit" class="go">Sign in</button>
+<p class="pow">Powered by PositiveHealth</p>
+</form></main>
+</div>
+<noscript><p style="padding:24px;font-family:system-ui">This prototype needs JavaScript turned on.</p></noscript>
+<script>
+['login-art', 'login'].forEach(function (f) {
+  var s = document.createElement('script');
+  s.src = 'js/' + f + '.js?v=' + window.PH_V;
+  s.async = false;
+  document.body.appendChild(s);
+});
+</script>
+</body>
+</html>
