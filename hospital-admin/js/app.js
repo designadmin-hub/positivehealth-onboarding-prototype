@@ -31,8 +31,8 @@
 <div class="nav-s">
 <button type="button" class="nav-i nav-tg" aria-controls="nav-l" :aria-expanded="S.ui.navMin ? 'false' : 'true'" :aria-label="S.ui.navMin ? 'Expand menu' : 'Collapse menu'" @click="toggleNav" v-on="tipOn(S.ui.navMin ? 'Expand menu' : 'Collapse menu', true)"><icon :n="S.ui.navMin ? 'panelOpen' : 'panelShut'" :size="18"></icon></button>
 <button type="button" class="nav-i nav-sb" aria-label="Search menu" @click="findMenu" v-on="tipOn('Search menu')"><icon n="search" :size="18"></icon></button>
-<div class="nav-f"><icon n="search"></icon><input ref="navQ" type="text" v-model="q" placeholder="Search menu" aria-label="Search menu" aria-controls="nav-l" autocomplete="off" spellcheck="false" maxlength="40" @keydown.esc.stop="escMenu" @keydown.enter.prevent="openFirst" @keydown.down.prevent="stepMenu(1)">
-<button v-if="q" type="button" class="nav-x" aria-label="Clear search" @click="clearMenu"><icon n="x" :size="14"></icon></button><kbd v-else aria-hidden="true">{{ keyHint }}</kbd></div>
+<div class="nav-f"><icon n="search"></icon><input ref="navQ" type="text" v-model="q" placeholder="Search menu" aria-label="Search menu" :title="keyHint + ' to search'" :aria-keyshortcuts="keyHint === 'Ctrl K' ? 'Control+K' : 'Meta+K'" aria-controls="nav-l" autocomplete="off" spellcheck="false" maxlength="40" @keydown.esc.stop="escMenu" @keydown.enter.prevent="openFirst" @keydown.down.prevent="stepMenu(1)">
+<button v-if="q" type="button" class="nav-x" aria-label="Clear search" @click="clearMenu"><icon n="x" :size="14"></icon></button></div>
 <span class="sr" role="status">{{ q.trim() ? found.length + (found.length === 1 ? ' menu found' : ' menus found') : '' }}</span></div>
 <div class="nav-l" id="nav-l" ref="navL" @scroll.passive="tip = null" @keydown.down.prevent="stepMenu(1)" @keydown.up.prevent="stepMenu(-1)">
 <div v-for="g in shown" :key="g.h" role="group" :aria-label="g.h"><div class="sh" aria-hidden="true"><span>{{ g.h }}</span></div>
