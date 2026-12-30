@@ -16,6 +16,8 @@ It also has the **Module Catalogue** flow, under Products in the side menu: the 
 
 **Masters and Terminology**, also under Products, has the shared code lists and the release each one is on. See [Masters and terminology](#masters-and-terminology).
 
+**Apps and Channels**, also under Products, shows the patient and clinician apps each provider uses. See [Apps and channels](#apps-and-channels).
+
 Every other menu in the sidebar opens a page that says its screen is still to be designed.
 
 ### Side menu
@@ -155,6 +157,24 @@ These screens carry the content of the old app’s screens and nothing else. Wha
 - The table lists each provider with its plan, its module, how much it is used, and whether the module is on. Every column sorts, and it opens sorted by usage.
 - A module tied to a contract, or paused because the provider is suspended, has a lock and its switch can’t be changed. KD Hospitals is the only one that can be switched. The old screen doesn’t show a confirmation, so there is none.
 
+## Apps and channels
+
+These screens carry the content of the old app’s screens and nothing else. Its five tabs are now a side menu.
+
+| Address | Screen |
+| --- | --- |
+| `#/apps` | Tenants: which apps each provider uses, and what to check before KD Hospitals goes live |
+| `#/apps/branded-requests` | Branded requests. There are none, as in the old screen. What a request looks like has no old screen yet. |
+| `#/apps/releases` | Releases: the app versions, and which changes need an app update |
+| `#/apps/operations` | Operations: activity counts and operational issues |
+| `#/apps/hospital-overrides` | Hospital overrides: what hospitals may change |
+
+- The old table put the patient app and its branding in one column. They are two columns here, so the providers are easier to compare.
+- The checks and the issues share one list: what it is, what it means for now, and on the right the part of the app or what has been done.
+- Hospital overrides has a card for each answer, instead of the same label on every row.
+- Nothing here opens or changes anything, as in the old screens, so no row or card has an arrow.
+- The patient named under the checks is made up.
+
 ## Masters and terminology
 
 - One page per master: `#/masters/icd-10`, `snomed-ct`, `loinc`, `drug-catalogue`, `units`, `outcome-scales` and `rehabilitation`. `#/masters` opens ICD-10. The content is the old app’s and nothing else.
@@ -186,6 +206,8 @@ Click **Prototype controls** in the header, or press **P**, to open the panel. P
 | SNOMED CT | Update available · Reviewing the update · Update published · Search finds nothing · Loading · Couldn’t load |
 | Drug catalogue | Update available · Reviewing the update · Search finds nothing · Loading · Couldn’t load |
 | Rehabilitation masters | Template · Search finds nothing · Loading · Couldn’t load |
+| Tenants, Releases, Operations and Hospital overrides, under Apps and Channels | The page · Loading · Couldn’t load |
+| Branded requests, under Apps and Channels | No requests · Loading · Couldn’t load |
 | Module configuration | No draft · Draft, not published · Unsaved changes · Read-only · Loading · Couldn’t load |
 | Note templates, SOAP progress note v2.1 | Version 2.1 is a draft · Version 2.1 is in review · Read-only |
 | Ownership | Every setting · Overridden · Search finds nothing |
@@ -242,6 +264,7 @@ Vue 3 and the fonts load from a CDN, so you need an internet connection.
 - `css/catalogue.css`: styles for the Module Catalogue flow, and Plans and Pricing.
 - `js/entitlements.js`, `css/entitlements.css`: Module Entitlements.
 - `js/masters.js`, `css/masters.css`: Masters and Terminology.
+- `js/apps-channels.js`, `css/apps-channels.css`: Apps and Channels.
 - `js/controls.js`: the prototype controls panel.
 - `js/app.js`: the shell (sidebar and its menus, header, modal, toasts).
 

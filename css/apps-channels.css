@@ -1,0 +1,44 @@
+/* Apps and Channels. The page, its menu, tinted header, tables and figures come from app.css and catalogue.css. */
+/* The menu's heading, level with the page's name */
+.ap-m{min-width:0}.ap-mh{display:flex;align-items:center;gap:8px;height:56px;box-sizing:border-box;padding:0 12px 0 20px;background:var(--head);border-bottom:1px solid var(--edge);border-radius:13px 0 0;font-size:13px;line-height:18px;font-weight:700;color:#3A3F5C}.ap-mh .ic{color:#3B44B0}.ap-m .sn{padding-top:10px}
+@container split (min-width:860px) and (max-width:980px){.ap-mh{gap:7px;padding-right:8px;font-size:12.5px;white-space:nowrap}}
+@container split (max-width:859px){.ap-m{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;padding:12px 20px}.ap-mh{height:44px;padding:0;background:none;border:0}.ap-m .sn{flex:0 1 320px;padding:0}.ap-m .sn-s{flex:1 1 100%}}
+@container split (max-width:560px){.ap-m{padding:8px 16px 14px}.ap-mh{height:36px}.ap-m .sn{flex:1 1 100%}}
+.ap .state p b{font-weight:600;color:#3A3F5C;white-space:nowrap}
+
+/* ---------- Tables ---------- */
+.ap-t.t{table-layout:fixed}.ap-t td,.ap-t th{overflow-wrap:break-word}.cat .ap-t tbody tr>*{padding-top:11px;padding-bottom:11px}.ap-t tbody tr:hover>*{background:none}
+.ap-tn th:nth-child(1){width:22%}.ap-tn th:nth-child(2){width:26%}.ap-tn th:nth-child(3){width:16%}.ap-tn th:nth-child(4){width:21%}
+.ap-av th:nth-child(1){width:24%}.ap-av th:nth-child(2){width:17%}.ap-av th:nth-child(3){width:12%}.ap-av th:nth-child(4){width:21%}
+.ap-up th:nth-child(1){width:24%}.ap-up th:nth-child(2){width:41%}
+/* A second line starts under the word, not under the dot */
+.ap-in{padding-left:16px}.ap-no{font-weight:500;color:#5A6080}
+.ap-r{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin-top:4px;font-size:12.5px;line-height:18px;color:#5A6080;font-variant-numeric:tabular-nums;white-space:nowrap}.ap-r .bar{flex:none;width:40px}
+@container tw (max-width:720px){.cat .ap-t th:not(:first-child),.cat .ap-t td{padding-left:8px}.cat .ap-t th:not(:last-child),.cat .ap-t td:not(:last-child){padding-right:8px}.ap-tn th:nth-child(2){width:22%}.ap-tn th:nth-child(3){width:15.5%}.ap-tn th:nth-child(4){width:24%}}
+@container tw (min-width:561px) and (max-width:670px){.ap-tn th:nth-child(1){width:20%}.ap-tn th:nth-child(2){width:22.5%}.ap-tn th:nth-child(3),.ap-tn th:nth-child(4){width:19.5%}}
+/* Phones: four values to a provider or an app, two and two. The longer texts take the whole line. */
+@container tw (max-width:560px){.ap-r{font-size:12px}.ap-r .bar{width:36px}.cat .ap-t.dt.pt td:last-child{grid-column:auto}.cat .ap-t.ap-up.dt.pt tbody td{grid-column:1/-1}.ap-t .st{white-space:normal}}
+@container tw (max-width:230px){.cat .ap-t.dt.pt tbody tr{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- Things to look at ---------- */
+.ap-l{list-style:none;margin:0;padding:0;border:1px solid #E2E5EF;border-radius:12px}
+.ap-l li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:2px 12px;padding:11px 16px;font-size:13.5px;line-height:20px}.ap-l li+li{border-top:1px solid #EEF0F6}
+.ap-i{display:inline-flex;color:var(--amb)}.ap-x b{display:block;font-weight:600}.ap-l .tag{margin:0;font-size:12px;line-height:22px;font-weight:600}
+.ap-d{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ok)}
+@container main (max-width:560px){.ap-l li{grid-template-columns:18px minmax(0,1fr);align-items:start}.ap-i{margin-top:1px}.ap-l .tag,.ap-d{grid-column:2;justify-self:start;margin-top:5px}}
+
+/* ---------- Operations: figures ---------- */
+.ap-f{grid-template-columns:repeat(5,minmax(0,1fr))}.ap-f .none dd{color:#6B7192}
+@container main (max-width:560px){.ap-f{grid-template-columns:repeat(2,minmax(0,1fr))}.ap-f>div{padding:12px}.ap-f>div:nth-child(5){border-left:0;grid-column:1/-1}}
+@container main (max-width:290px){.ap-f{grid-template-columns:minmax(0,1fr)}.ap-f>div+div{border-left:0;border-top:1px solid #EDEFF4}}
+
+/* ---------- Hospital overrides: who may change what ---------- */
+.ap-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ap-c{display:grid;grid-row:span 2;grid-template-rows:subgrid;gap:0;border:1px solid #E2E5EF;border-radius:12px}
+.ap-ch{display:flex;align-items:center;gap:11px;padding:12px 14px;border-bottom:1px solid #EDEFF4}.ap-ch h4{margin:0;font-size:13.5px;line-height:19px;font-weight:700}
+.ap-c ul{list-style:none;margin:0;padding:4px 14px 6px;font-size:13px;line-height:19px}.ap-c li{padding:9px 0}.ap-c li+li{border-top:1px solid #EEF0F6}
+@container main (max-width:700px){.ap-g{grid-template-columns:minmax(0,1fr);gap:10px}.ap-c{grid-row:auto;grid-template:none/258px minmax(0,1fr)}.ap-ch{align-items:flex-start;border-bottom:0;border-right:1px solid #EDEFF4}.ap-ch h4{padding-top:7px}}
+@container main (max-width:480px){.ap-c{grid-template-columns:minmax(0,1fr)}.ap-ch{align-items:center;border-right:0;border-bottom:1px solid #EDEFF4}.ap-ch h4{padding:0}}
+
+/* ---------- Loading ---------- */
+.ap-sk{border:1px solid #E2E5EF;border-radius:12px}.ap-sk>div{display:grid;grid-template-columns:2fr 3fr 1fr;gap:20px;padding:19px 16px}.ap-sk>div+div{border-top:1px solid #EEF0F6}
