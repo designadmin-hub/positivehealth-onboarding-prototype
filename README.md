@@ -14,6 +14,8 @@ It also has the **Module Catalogue** flow, under Products in the side menu: the 
 
 **Module Entitlements**, also under Products, shows which provider has which module. See [Module entitlements](#module-entitlements).
 
+**Masters and Terminology**, also under Products, has the shared code lists and the release each one is on. See [Masters and terminology](#masters-and-terminology).
+
 Every other menu in the sidebar opens a page that says its screen is still to be designed.
 
 ### Side menu
@@ -153,6 +155,16 @@ These screens carry the content of the old app’s screens and nothing else. Wha
 - The table lists each provider with its plan, its module, how much it is used, and whether the module is on. Every column sorts, and it opens sorted by usage.
 - A module tied to a contract, or paused because the provider is suspended, has a lock and its switch can’t be changed. KD Hospitals is the only one that can be switched. The old screen doesn’t show a confirmation, so there is none.
 
+## Masters and terminology
+
+- One page per master: `#/masters/icd-10`, `snomed-ct`, `loinc`, `drug-catalogue`, `units`, `outcome-scales` and `rehabilitation`. `#/masters` opens ICD-10. The content is the old app’s and nothing else.
+- The menu shows the release each master is on, and marks the ones with a newer release. The number above the menu counts them.
+- **Review Sep 2026 release** on SNOMED CT opens what the release brings, above the facts. The button steps aside meanwhile, so there is one main button at a time. **Later** closes it. **Publish to providers** moves the master to the new release and clears its mark.
+- **Review Nov 2026** on the Drug catalogue has no old screen for what it brings yet, and says so.
+- The tables hold the old screens’ sample codes, not the full lists. Search looks at every column and marks what it found. A column sorts up, then down, then goes back to the list’s own order.
+- **Rehabilitation** lists the module’s own masters. Its button opens **Rates and packages** in the Module configuration.
+- A read-only viewer sees that an update is waiting, but not the buttons.
+
 ## Prototype controls
 
 Click **Prototype controls** in the header, or press **P**, to open the panel. Pick a **Screen** and a **Scenario** from the two dropdowns; the screen changes live. The button beside Scenario restarts it.
@@ -170,6 +182,10 @@ Click **Prototype controls** in the header, or press **P**, to open the panel. P
 | Module overview, and the pages under Configure this module | The page · Loading · Couldn’t load |
 | Plans and Pricing | Plans and Pricing |
 | Module Entitlements | Five providers · A module switched off · Loading · Couldn’t load |
+| ICD-10, LOINC, Units, Outcome scales | Up to date · Search finds nothing · Loading · Couldn’t load |
+| SNOMED CT | Update available · Reviewing the update · Update published · Search finds nothing · Loading · Couldn’t load |
+| Drug catalogue | Update available · Reviewing the update · Search finds nothing · Loading · Couldn’t load |
+| Rehabilitation masters | Template · Search finds nothing · Loading · Couldn’t load |
 | Module configuration | No draft · Draft, not published · Unsaved changes · Read-only · Loading · Couldn’t load |
 | Note templates, SOAP progress note v2.1 | Version 2.1 is a draft · Version 2.1 is in review · Read-only |
 | Ownership | Every setting · Overridden · Search finds nothing |
@@ -184,6 +200,7 @@ Finer controls:
 - **Every step:** autosave that works, gets stuck or fails. Switching back to **Works** saves the waiting changes. A submitted step has nothing to save, so the control is hidden there.
 - **Module catalogue screens:** who is signed in, and on Review & publish whether the change is approved.
 - **Module Entitlements:** who is signed in.
+- **Masters and Terminology:** who is signed in.
 - **Everywhere:** slow network and reduce motion.
 
 **Copy link to this state** copies a URL that opens the same screen and scenario, for example `#/onboarding/PRV-10048/organisation?s=errors`.
@@ -224,6 +241,7 @@ Vue 3 and the fonts load from a CDN, so you need an internet connection.
 - `js/module-config-pages.js`: the other pages of that workspace, and the workspace itself.
 - `css/catalogue.css`: styles for the Module Catalogue flow, and Plans and Pricing.
 - `js/entitlements.js`, `css/entitlements.css`: Module Entitlements.
+- `js/masters.js`, `css/masters.css`: Masters and Terminology.
 - `js/controls.js`: the prototype controls panel.
 - `js/app.js`: the shell (sidebar and its menus, header, modal, toasts).
 

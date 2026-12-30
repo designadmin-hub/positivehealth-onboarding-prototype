@@ -1,0 +1,52 @@
+/* Masters and Terminology. Colours, buttons, fields, tables, the menu and the tinted band come from app.css and catalogue.css. */
+/* Two columns and two rows, so the band over the menu is always as tall as the band over the page */
+.ms-g{display:grid;grid-template:auto 1fr/232px minmax(0,1fr)}.ms-g>.sn{grid-area:2/1}.ms-g>.ms-top{grid-area:1/1}.ms-g>.ms-hb{grid-area:1/2}.ms-g>.ms-m{grid-area:2/2}
+.ms-top{display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;padding:8px 18px 8px 22px;background:var(--head);border-bottom:1px solid var(--edge);border-radius:13px 0 0;font-size:14px;line-height:20px}
+.ms-n{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;line-height:18px;font-weight:700;color:var(--amb);white-space:nowrap}.ms-n::before{content:'';width:8px;height:8px;border-radius:50%;background:#C27803}.ms-n2{display:none}
+.ms-hb{min-height:66px;margin:0;border-left:1px solid var(--edge)}.ms-h{flex:1 1 240px;min-width:0}.ms-h h2{outline:0}
+.ms-hb .tgs{min-height:32px}.ms-hb .ic{stroke-width:2.2}.ms-hb .b2 .ic{margin-right:-4px}
+
+/* The menu: a name, the release it is on, and whether a newer one is waiting */
+.cat a.ms-i{min-height:50px;box-sizing:border-box;text-decoration:none}.cat a.ms-i:hover{color:#3A3F5C}.cat a.ms-i>span:first-child{font-size:13.5px;line-height:19px;font-weight:700;color:#1B1F3B}.cat a.ms-i.on>span:first-child{color:#2F379E}
+.ms-i .sub-t{font-size:12px;line-height:17px}.ms-i .pl{flex:none;padding:2px 9px;font-size:11.5px;line-height:17px}
+.ms .sn-l>div+div{margin-top:10px;padding-top:4px;border-top:1px solid #E6E8F0}
+
+/* What a new release brings, and the choice to publish it */
+.ms-r{margin-bottom:16px;border:1px solid #EBD8A0;border-radius:12px;background:#FFFDF6}.ms-r h3{margin:0;font-size:15px;line-height:22px;font-weight:800;outline:0}
+.ms-rt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 28px;padding:12px 16px}
+.ms-c{display:flex;flex-wrap:wrap;gap:4px 28px;margin:0}.ms-c>div{display:flex;flex-direction:row-reverse;align-items:baseline;gap:7px}.ms-c dt{font-size:13px;line-height:22px;font-weight:600;color:#3A3F5C}.ms-c dd{margin:0;font-size:18px;line-height:24px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:#3B44B0}.ms-c .new dd{color:var(--ok)}.ms-c .ret dd{color:var(--bad)}
+.ms-rf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding:12px 16px;border-top:1px solid #F1E4BF}.ms-rf p{flex:1 1 260px;margin:0;font-size:13px;line-height:19px;color:#3A3F5C}
+.ms-ra{display:flex;gap:10px}.ms-ra>*{height:38px;font-size:13.5px}
+
+/* The four facts about a master */
+/* Shares of the width that keep the longest value of each fact on one line */
+.ms-f{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,8fr) minmax(0,12fr) minmax(0,12fr);margin:0;border:1px solid #E2E5EF;border-radius:12px}.ms-f>div{padding:12px 16px 13px}.ms-f>div+div{border-left:1px solid #EDEFF4}
+.ms-f dt{font-size:12.5px;line-height:18px;color:#5A6080}.ms-f dd{margin:2px 0 0;font-size:14px;line-height:20px;font-weight:700;overflow-wrap:anywhere}
+
+.ms-s{justify-content:space-between;margin:22px 0 12px}.ms-s .search{width:300px;max-width:100%}
+.ms-t{table-layout:fixed}.ms-t th:nth-child(1){width:21%}.ms-t th:nth-child(2){width:47%}.ms-t.mod th:nth-child(1){width:28%}.ms-t.mod th:nth-child(2){width:14%}
+.cat .ms-t th:first-child{padding-left:16px}.cat .ms-t th:last-child,.cat .ms-t td:last-child{padding-right:16px}
+/* The rows only inform, so nothing lights up under the pointer */
+.cat .ms-t tbody tr{cursor:default}.ms-t tbody tr:hover>*{background:none}.ms-t td,.ms-t th{overflow-wrap:anywhere}
+.ms-t tbody th{font-size:13.5px}.cat .ms-t th b.mono{font-size:13px;font-weight:500;color:#2F379E}.ms-t .ms-2{font-size:13.5px;font-weight:600}.ms-t.mod .ms-2{font-weight:500;font-variant-numeric:tabular-nums}.ms-t .ms-3{color:#4A5070;text-wrap:pretty}.ms-t .none{color:#6B7192}
+.ms-t mark{border-radius:3px;background:#FFE9A8;color:inherit}
+
+.ms .state>button{margin-top:8px}
+
+/* Narrow: the menu is a dropdown above the page */
+@container split (max-width:980px){.ms-g{grid-template-columns:216px minmax(0,1fr)}}
+@container split (max-width:859px){
+.ms-g{grid-template:none/minmax(0,1fr)}.ms-g>.ms-top{display:none}.ms-g>.sn,.ms-g>.ms-hb,.ms-g>.ms-m{grid-area:auto}.ms-n2{display:inline-flex}
+.ms .sn{padding:12px 24px}.ms-hb{border-left:0;border-top:1px solid var(--edge)}.ms-m{border-top:0}
+}
+@container split (max-width:560px){.ms .sn{padding:12px 20px}.ms-hb{padding:12px 20px}.ms-hb .tgs{margin-left:0}.ms-h{flex-basis:100%}.ms .split-m.pad{padding:18px 20px 22px}}
+@container main (max-width:760px){.ms-f{grid-template-columns:repeat(2,minmax(0,1fr))}.ms-f>div:nth-child(3){border-left:0}.ms-f>div:nth-child(n+3){border-top:1px solid #EDEFF4}}
+@container main (max-width:460px){.ms-f>div{padding:10px 12px 11px}.ms-s .search{width:100%;height:44px}.ms-s .search input{font-size:16px}.ms-c{flex:1 1 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ms-c>div{flex-direction:column-reverse;gap:0}.ms-ra{flex:1 1 100%}.ms-ra>*{height:44px}.ms-ra>.b1{flex:1}}
+/* Each row becomes a small block: the code, the term, then its other name with the column's heading beside it */
+@container tw (max-width:560px){
+.ms-t,.ms-t tbody,.ms-t thead{display:block}
+.cat .ms-t thead tr{display:flex;flex-wrap:wrap;gap:6px 18px;padding:9px 16px;background:#F7F8FC;border-bottom:1px solid #EDEFF4}.cat .ms-t thead th:nth-child(n){width:auto;padding:0;border:0;background:none}
+.cat .ms-t tbody tr{display:block;padding:12px 16px;border-bottom:1px solid #EDEFF4}.cat .ms-t tbody tr:last-child{border-bottom:0}
+.cat .ms-t tbody tr>:nth-child(n){display:block;width:auto;padding:0;border:0}.cat .ms-t tbody tr>*+*{margin-top:3px}
+.ms-t .ms-3::before{content:attr(data-l) ': ';color:#5A6080}.ms-t .ms-3.none{display:none!important}
+}
