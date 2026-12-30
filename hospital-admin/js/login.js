@@ -1,13 +1,13 @@
 /* Sign-in page: the variation picker, the slide player and the form. */
 (function () {
-  const $ = (id) => document.getElementById(id), { V, ICONS } = LOGIN;
+  const $ = (id) => document.getElementById(id), { V, ICONS, look } = LOGIN;
   const ic = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || n}</svg>`;
   const PLAY = '<path d="M7 4.5v15l12-7.5z"/>', PAUSE = '<path d="M8 5v14M16 5v14"/>';
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
   /* 3D scenes by file name: null while loading, false where 3D isn't available. */
   const scenes = {}, gl = () => scenes[V[v].three]; let veil = 0;
   let v = 0, s = 0, t = 0, playing = !still.matches, last = 0;
-  const art = $('art'), sel = $('var'), nav = $('nav');
+  const panel = document.querySelector('.story'), art = $('art'), sel = $('var'), nav = $('nav');
 
   sel.innerHTML = V.map((x, i) => `<option value="${i}">${i + 1}. ${x.name}</option>`).join('');
 
@@ -53,6 +53,7 @@
   function pick(i) {
     v = i; const X = V[v], L = X.slides; sel.value = v;
     document.body.dataset.v = v + 1;
+    const K = look(v); Object.entries(K.css).forEach(([k, c]) => panel.style.setProperty(k, c)); panel.classList.toggle('light', K.light);
     nav.className = 'nav-' + (X.nav || 'none');
     $('tabs').innerHTML = X.nav === 'stages' ? L.map((x, k) => `<button type="button" class="stage" data-s="${k}"><i></i>${ic(x.ic)}${x.tab}</button>`).join('')
       : X.nav ? L.map((x, k) => `<button type="button" class="dot" data-s="${k}" aria-label="Slide ${k + 1} of ${L.length}"><i></i></button>`).join('') : '';
@@ -69,7 +70,7 @@
   $('next').addEventListener('click', () => go(s + 1));
   $('play').addEventListener('click', () => setPlay(!playing));
   still.addEventListener('change', () => { setPlay(!still.matches); go(s); });
-  const aim = { x: 0, y: 0 }, panel = document.querySelector('.story');
+  const aim = { x: 0, y: 0 };
   panel.addEventListener('pointermove', (e) => { const r = panel.getBoundingClientRect(); aim.x = (e.clientX - r.left) / r.width * 2 - 1; aim.y = (e.clientY - r.top) / r.height * 2 - 1; });
   panel.addEventListener('pointerleave', () => { aim.x = aim.y = 0; });
   new ResizeObserver(fit).observe(art);

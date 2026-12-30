@@ -5,7 +5,7 @@ const { sin, cos, PI, max, min, abs } = Math;
 export function create(canvas, base) {
   const K = base.kit(canvas, [7.7, 9.7], 18), { T, S, C, V, UP, mat, scope, mesh, ball, box, rod, disc, person, stand, REST, shoot, clamp, mix, seg, pop } = K;
   Object.assign(K.sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7 });
-  const P = .42, H = 1.02, SZ = 1.98, NAVY = new T.Color('#1B2430');
+  const P = .42, H = 1.02, SZ = 1.98, PALE = new T.Color('#F6E3CF');
   const adult = (o, to, x, z, y = 0) => { const f = person(o); to.add(f.group); f.group.scale.setScalar(P); f.group.position.set(x, y, z); return f; };
   /* Sitting on something of height h, facing yaw. */
   const sit = (yaw, h, hands, o) => { const F = V(cos(yaw), 0, -sin(yaw)), Z = V(sin(yaw), 0, cos(yaw)); return Object.assign({ hip: V(0, h + .2, 0), yaw, hands, feet: [1, -1].map((s) => ({ p: F.clone().multiplyScalar(.46).addScaledVector(Z, s * .13) })) }, o); };
@@ -83,7 +83,7 @@ export function create(canvas, base) {
     rooms.forEach((r, i) => {
       const a = START + i * EACH, on = seg(t, a, a + .45), up = on * (1 - seg(t, a + EACH - .25, a + EACH + .25)), lit = on, gap = mix(1.17, 1, join), bump = .1 * sin(PI * clamp((t - JOIN - 1.1) / .45)) * (t > JOIN ? 1 : 0);
       r.g.position.set(r.x * gap, r.y + .42 * pop(up) + bump, r.z * gap + (gap - 1) * .2);
-      if (r.lit !== lit) { r.lit = lit; Object.values(r.set).forEach((m) => { m.userData.c = m.userData.c || m.color.clone(); m.color.copy(m.userData.c).lerp(NAVY, .6 * (1 - lit)); }); }
+      if (r.lit !== lit) { r.lit = lit; Object.values(r.set).forEach((m) => { m.userData.c = m.userData.c || m.color.clone(); m.color.copy(m.userData.c).lerp(PALE, .72 * (1 - lit)); }); }
       const tag = max(up, join); r.tag.visible = tag > .02; r.tag.scale.set(2.3 * pop(tag) * mix(1.2, .98, join), .46 * pop(tag) * mix(1.2, .98, join), 1); r.tag.position.y = mix(1.62, 1.5, join); r.act(t, max(up, join) * lit);
       focus.x += r.x * .16 * up; focus.z += r.z * .1 * up; focus.y += (r.y ? .1 : -.05) * up; zoom += .1 * up;
     });

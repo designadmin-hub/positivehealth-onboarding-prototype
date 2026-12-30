@@ -1,7 +1,30 @@
 /* Sign-in page: the animated illustrations. Every scene is a plain function of time that returns SVG,
    so a paused or reduced-motion page shows a complete still picture. */
 (function (root) {
-  const C = { mint: '#9BE3D3', mid: '#6FA7A0', dim: '#476D70', line: '#34505A', fill: '#24393F', bg: '#1B2430', amber: '#E5AE55', text: '#E6EEF2', soft: '#A9B9C4' };
+  /* One look per variation: panel colour, accent and, for 3D, a second colour at the top of the panel.
+     Every other colour is mixed from these. look(i) also switches the drawings, so call it before drawing. */
+  const LOOKS = [
+    { bg: '#0C4544', accent: '#9BE8D6' },                                   /* 1 recovery: hospital teal */
+    { bg: '#29275E', accent: '#C6BCFF' },                                   /* 2 team: indigo */
+    { bg: '#E2F3EE', accent: '#0F766E', light: 1 },                         /* 3 lifecycle: pale mint */
+    { bg: '#0F2F57', accent: '#9AD4FF' },                                   /* 4 anatomy: blueprint blue */
+    { bg: '#123F2E', accent: '#A9E9B4' },                                   /* 5 outcomes: growth green */
+    { bg: '#E4EDFB', accent: '#2F5FB3', light: 1 },                         /* 6 workspace: pale blue */
+    { bg: '#1B2430', accent: '#9BE3D3' },                                   /* 7 combined: navy */
+    { bg: '#E6F5FD', top: '#ADDCF6', accent: '#0B6E99', light: 1 },         /* 8 path: open sky */
+    { bg: '#FFF2E2', top: '#FFDDB5', accent: '#A8480F', light: 1 },         /* 9 world: warm peach */
+    { bg: '#1E0F45', top: '#45248C', accent: '#FFD98A' },                   /* 10 body: violet, so the joints glow */
+    { bg: '#062730', top: '#0E4650', accent: '#7FE6D6' },                   /* 11 glass: deep sea green */
+    { bg: '#080B1D', top: '#151C42', accent: '#8FE3EA' }                    /* 12 motion capture: a dark lab */
+  ];
+  const blend = (a, b, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+  const C = {};
+  function look(i) {
+    const L = LOOKS[i], w = L.light, ink = w ? '#17223B' : '#FFFFFF', m = (k) => blend(L.bg, L.accent, k), q = (k) => blend(L.bg, ink, k);
+    Object.assign(C, { bg: L.bg, mint: L.accent, mid: m(.66), dim: m(w ? .45 : .38), line: m(w ? .32 : .24), fill: m(.1), card: w ? '#FFFFFF' : m(.05), amber: w ? '#D97A1E' : '#F0B45A', text: q(.9), soft: q(.72), ink });
+    return { light: !!w, css: { '--bg': L.bg, '--top': L.top || L.bg, '--ink': ink, '--soft': q(w ? .74 : .72), '--body': q(w ? .82 : .78), '--accent': L.accent, '--mid': C.mid, '--track': q(w ? .3 : .34), '--rule': q(.18), '--field': w ? '#FFFFFF' : q(.09), '--edge': q(.5) } };
+  }
+  look(0);
   const { sin, cos, PI, min, max, sqrt, atan2, acos, floor, hypot } = Math;
   const rad = (d) => d * PI / 180, clamp = (v) => max(0, min(1, v)), mix = (a, b, k) => a + (b - a) * k;
   const ease = (v) => { v = clamp(v); return v * v * (3 - 2 * v); };
@@ -168,7 +191,7 @@
   }
 
   /* ---------- lifecycle scenes, shared by 3 and 7 ---------- */
-  const halo = (t, cx, cy, r) => ring([cx, cy], r, C.line, 1.5) + dot([cx, cy], r - 14, '#20303A') + `<g transform="rotate(${n(t * 9)} ${cx} ${cy})">${ring([cx, cy], r, C.mint, 2.5, '', `stroke-dasharray="${n(r * .5)} ${n(r * 5.7832)}" stroke-linecap="round" opacity=".8"`)}</g>`;
+  const halo = (t, cx, cy, r) => ring([cx, cy], r, C.line, 1.5) + dot([cx, cy], r - 14, C.card) + `<g transform="rotate(${n(t * 9)} ${cx} ${cy})">${ring([cx, cy], r, C.mint, 2.5, '', `stroke-dasharray="${n(r * .5)} ${n(r * 5.7832)}" stroke-linecap="round" opacity=".8"`)}</g>`;
   const tick = (x, y, k, c) => k > .02 ? line(k < .4 ? part([x, y], [x + 5, y + 5], k / .4) : [[x, y], [x + 5, y + 5], mix2([x + 5, y + 5], [x + 14, y - 6], (k - .4) / .6)], c, 3.5) : '';
   function assess(t) {
     const step = (i) => seg(t, .9 + i * 1.15, 1.5 + i * 1.15), gy = 318, bx = 338, by = 106;
@@ -250,7 +273,7 @@
       const along = (q) => { let d = q * len; for (let z = 1; z < path.length; z++) { const L = hypot(path[z][0] - path[z - 1][0], path[z][1] - path[z - 1][1]); if (d <= L) return [path.slice(0, z), mix2(path[z - 1], path[z], d / L)]; d -= L; } return [path, path[path.length - 1]]; };
       l += line(path, C.line, 2); if (ln > .01) { const q = along(ln); l += line(q[0].concat([q[1]]), C.mint, 2.5); }
       if (t > 7) { const q = (t * .5 + i * .17) % 1; l += g(min(1, q * 6, (1 - q) * 6), dot(along(q)[1], 4.5, C.amber)); }
-      s += g(.5 + .5 * on, box(x, y, W, H, 14, f > .4 ? C.mint : on > .5 ? C.mid : C.line, f > .4 ? C.fill : '#1F2C38', 2) + icon(ic, [x + 28, y + 30], 25, C.mint) + text(a, x + 16, y + 69, 16, '#fff', 'font-weight="700"') + text(b, x + 16, y + 93, 13.5, C.soft));
+      s += g(.5 + .5 * on, box(x, y, W, H, 14, f > .4 ? C.mint : on > .5 ? C.mid : C.line, f > .4 ? C.fill : C.card, 2) + icon(ic, [x + 28, y + 30], 25, C.mint) + text(a, x + 16, y + 69, 16, C.ink, 'font-weight="700"') + text(b, x + 16, y + 93, 13.5, C.soft));
     });
     const pul = (t * .5) % 1;
     return l + (t > 7 ? g((1 - pul) * .5, ring(O, 48 + pul * 16, C.mint, 2)) : '') + ring(O, 48, C.mint, 3, C.fill) + at(O[0], O[1] + 4, .29, front({ x: 0, gy: 122, arms: [[20, 6], [20, 6]], w: 10 }).svg) + s;
@@ -317,6 +340,6 @@
       { d: 10, still: 4.2, box: '0 0 660 420', e: 'Movement · Function · Independence', h: 'Every movement matters.', p: EMPOWER, art: (t) => three(t, MOVES.shoulder), alt: 'The figure raises both arms and bends to each side' },
       { d: 10, still: 3, box: '0 0 660 420', e: 'Measurable outcomes', h: 'Make every improvement visible.', p: TRACK, art: (t) => three(t, MOVES.sit), alt: 'The figure lowers into a squat and rises again' }] }
   ];
-  const api = { V, ICONS };
+  const api = { V, look, ICONS };
   if (typeof module !== 'undefined') module.exports = api; else root.LOGIN = api;
 })(this);
