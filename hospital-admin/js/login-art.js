@@ -297,11 +297,17 @@
       { d: 10, still: 8.7, e: 'Connected care', h: 'Different disciplines. One recovery journey.', p: ONE, box: '0 -4 640 430', art: team, alt: 'Five disciplines connect to one patient' },
       { d: 8, still: 5.2, e: 'Measurable outcomes', h: 'Make every improvement visible.', p: TRACK, art: climb, alt: 'A patient walks up a rising progress line' }] },
     /* Drawn by login-3d.js. The flat scenes stand in where 3D isn't available. */
-    { name: 'Recovery path in 3D', nav: 'dots', three: 1, slides: [
+    { name: 'Recovery path in 3D', nav: 'dots', three: 'login-3d', slides: [
       { d: 10, still: 2.7, h: 'Every step is progress.', p: J, art: standToWalk, alt: 'A patient stands up from a chair with a therapist’s help and sets off along a colourful path' },
       { d: 10, still: 3.6, h: 'Restoring movement. Rebuilding confidence.', p: J, art: armRaise, alt: 'The patient walks between parallel bars while a therapist looks on' },
       { d: 10, still: 3.3, h: 'Bringing independence back to everyday life.', p: J, art: everyday, alt: 'The patient climbs a small flight of stairs beside a house' },
-      { d: 10, still: 5.35, h: 'From recovery to rediscovery.', p: J, art: walkFree, alt: 'The patient reaches a park with trees, flowers and a rainbow, and celebrates' }] }
+      { d: 10, still: 5.35, h: 'From recovery to rediscovery.', p: J, art: walkFree, alt: 'The patient reaches a park with trees, flowers and a rainbow, and celebrates' }] },
+    { name: 'Little rehab world in 3D', three: 'login-3d-world', slides: [
+      { d: 17.5, still: 15.2, box: '0 -4 640 430', h: 'Different disciplines. One recovery journey.', p: ONE, art: team, alt: 'A toy hospital where physiotherapy, occupational therapy, speech therapy, psychology and nutrition rooms light up in turn and join around one patient' }] },
+    { name: 'Body in motion in 3D', nav: 'dots', three: 'login-3d-motion', slides: [
+      { d: 10, still: 4.3, box: '0 0 660 420', e: 'Movement · Function · Independence', h: 'Every movement matters.', p: EMPOWER, art: (t) => three(t, MOVES.shoulder), alt: 'A glossy figure with glowing joints stretches, trailing ribbons of colour' },
+      { d: 10, still: 5, box: '0 0 660 420', e: 'Movement · Function · Independence', h: 'Restoring function. Transforming lives.', p: EMPOWER, art: (t) => three(t, MOVES.balance), alt: 'The figure balances on one leg with arms spread' },
+      { d: 10, still: 4.55, box: '0 0 660 420', e: 'Movement · Function · Independence', h: 'Movement is more than motion.', p: EMPOWER, art: (t) => three(t, MOVES.gait), alt: 'The figure walks, trailing ribbons from hands and feet' }] }
   ];
   const api = { V, ICONS };
   if (typeof module !== 'undefined') module.exports = api; else root.LOGIN = api;

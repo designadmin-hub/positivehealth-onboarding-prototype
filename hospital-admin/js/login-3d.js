@@ -10,17 +10,21 @@ const V = (x, y, z) => new T.Vector3(x, y, z), UP = V(0, 1, 0);
 const C = { coral: '#FF6F61', yellow: '#FFC93C', violet: '#8B6CF6', sky: '#38B6FF', mint: '#3DDBB0', pink: '#FF8FB8', orange: '#FF9A3D', white: '#F6F3FF', leaf: '#35C48D', skin: '#F4B78F', brown: '#C98A62', ink: '#2A2140', wood: '#B9774A' };
 const D = 10; /* seconds on each stop */
 
-export function create(canvas) {
+/* What every 3D scene shares: the lights, simple rounded shapes, the people and the camera.
+   span: how much of the scene, in height and width, must fit in the free space. */
+export function kit(canvas, span = [4.3, 5.2], fov = 28) {
   const R = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
   R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
-  const S = new T.Scene(), cam = new T.PerspectiveCamera(28, 1, .1, 120);
+  const S = new T.Scene(), cam = new T.PerspectiveCamera(fov, 1, .1, 120);
   S.add(new T.HemisphereLight('#FFFFFF', '#6E62B8', 1.9));
   const sun = new T.DirectionalLight('#FFF1DC', 2.5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 5; sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
   Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 30 }); S.add(sun, sun.target);
   const rim = new T.DirectionalLight('#8FA8FF', 1); rim.position.set(-6, 4, -8); S.add(rim);
 
   /* ---------- shapes ---------- */
-  const mats = {}, mat = (c, o) => o ? new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .5 }, o)) : (mats[c] = mats[c] || new T.MeshStandardMaterial({ color: c, roughness: .5 }));
+  /* Each part of a scene can have its own set of materials, so it can be dimmed alone. */
+  let mats = {}, extra = 0; const scope = (o) => { mats = o; return o; };
+  const mat = (c, o) => o ? (mats['x' + extra++] = new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .5 }, o))) : (mats[c] = mats[c] || new T.MeshStandardMaterial({ color: c, roughness: .5 }));
   const mesh = (g, c, p, to, noShadow) => { const m = new T.Mesh(g, typeof c === 'string' ? mat(c) : c); if (p) m.position.set(...p); m.castShadow = m.receiveShadow = !noShadow; (to || S).add(m); return m; };
   const ball = (r, c, p, to, ns) => mesh(new T.SphereGeometry(r, 32, 24), c, p, to, ns);
   const box = (w, h, d, r, c, p, to) => {
@@ -30,21 +34,6 @@ export function create(canvas) {
   };
   const rod = (a, b, r, c, to) => { const v = b.clone().sub(a), m = mesh(new T.CapsuleGeometry(r, v.length(), 8, 16), c, null, to); m.position.copy(a).addScaledVector(v, .5); m.quaternion.setFromUnitVectors(UP, v.normalize()); return m; };
   const disc = (r, h, c, p, to, e = .08) => { const pts = [[0, 0], [r - e, 0]]; for (let i = 1; i <= 6; i++) pts.push([r - e + e * sin(i * PI / 12), -e + e * cos(i * PI / 12)]); pts.push([r, -h + e]); for (let i = 1; i <= 6; i++) pts.push([r - e + e * cos(i * PI / 12), -h + e - e * sin(i * PI / 12)]); pts.push([0, -h]); return mesh(new T.LatheGeometry(pts.reverse().map((q) => new T.Vector2(...q)), 56), c, p, to); };
-
-  /* ---------- the route ---------- */
-  const ISL = [[0, 0, 0], [6.6, .5, -2], [13.2, 1.1, .3], [19.8, 1.7, -1.8]], RAD = 2.15;
-  const way = []; ISL.forEach(([x, , z]) => [-1.9, -.9, 0, .9, 1.9].forEach((q) => way.push(V(x + q, 0, z))));
-  const curve = new T.CatmullRomCurve3(way, false, 'centripetal'); curve.arcLengthDivisions = 1200; const LEN = curve.getLength();
-  const at = (d) => curve.getPointAt(clamp(d / LEN)), dirAt = (d) => curve.getTangentAt(clamp(d / LEN));
-  const mid = ISL.map(([x]) => { let a = 0, b = LEN; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (at(m).x < x) a = m; else b = m; } return a; });
-  const stair = (q) => { q = abs(q); return q < .42 ? .48 : q < .76 ? .32 : q < 1.1 ? .16 : 0; };
-  const floorAt = (d) => { for (let i = 0; i < 4; i++) { if (d <= mid[i] + 1.9) { if (i && d < mid[i] - 1.9) return mix(ISL[i - 1][1], ISL[i][1], ease((d - mid[i - 1] - 1.9) / (mid[i] - mid[i - 1] - 3.8))); return ISL[i][1] + (i === 2 ? stair(d - mid[2]) : 0); } } return ISL[3][1]; };
-  const spot = (d) => { const p = at(d); p.y = floorAt(d); return p; };
-
-  /* Distance walked by time: eased between keys without ever going backwards. */
-  const K = [[0, mid[0] - .2], [3.6, mid[0] - .2], [10, mid[1] - 1.7], [16.2, mid[1] + 1.35], [20, mid[2] - 1.7], [26.4, mid[2] + 1.5], [30, mid[3] - 1.75], [33.4, mid[3] - .1], [41, mid[3] - .1]];
-  const slope = K.slice(1).map((k, i) => (k[1] - K[i][1]) / (k[0] - K[i][0])), tan = K.map((_, i) => !i || i === K.length - 1 || slope[i - 1] * slope[i] <= 0 ? 0 : 2 * slope[i - 1] * slope[i] / (slope[i - 1] + slope[i]));
-  const walked = (t) => { let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++; const h = K[i + 1][0] - K[i][0], u = clamp((t - K[i][0]) / h), u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * K[i][1] + (u3 - 2 * u2 + u) * h * tan[i] + (3 * u2 - 2 * u3) * K[i + 1][1] + (u3 - u2) * h * tan[i + 1]; };
 
   /* ---------- people ---------- */
   function person(o) {
@@ -64,7 +53,7 @@ export function create(canvas) {
       const n = bend.clone().addScaledVector(v, -bend.dot(v)); if (n.lengthSq() < 1e-6) n.copy(UP); return [a.clone().addScaledVector(v, x).addScaledVector(n.normalize(), h), e];
     };
     /* p: where the hips are, yaw, lean, feet [near, far], hands [near, far] */
-    return (p) => {
+    const pose = (p) => {
       const F = V(cos(p.yaw), 0, -sin(p.yaw)), Z = V(sin(p.yaw), 0, cos(p.yaw)), lean = p.lean || 0;
       const up = UP.clone().multiplyScalar(cos(lean)).addScaledVector(F, sin(lean)), off = (f, u, z) => p.hip.clone().addScaledVector(F, f).addScaledVector(up, u).addScaledVector(Z, z);
       hips.position.copy(p.hip); put(body, off(0, .06, 0), off(0, .52, 0));
@@ -76,12 +65,47 @@ export function create(canvas) {
         put(arms[i][0], S0, e); put(arms[i][1], e, w); arms[i][2].position.copy(w);
       });
     };
+    pose.group = G; return pose;
   }
+  const stand = (x, y, z, yaw, hands, o) => { const Z = V(sin(yaw), 0, cos(yaw)); return Object.assign({ hip: V(x, y + .845, z), yaw, feet: [1, -1].map((s) => ({ p: V(x, y, z).addScaledVector(Z, s * .13) })), hands }, o); };
+  const REST = { f: .04, u: -.07, z: .3 };
+
+  const tilt = { x: 0, y: 0 }, W = { w: 1, h: 1, k: 1 };
+  /* Draws the scene looking at c, from an angle around it (a) and above it (e). */
+  function shoot(c, a, e, zoom = 1) {
+    a += tilt.x * .28; e += tilt.y * .12; const dist = W.h / (2 * Math.tan(cam.fov * PI / 360) * W.k * zoom);
+    cam.position.set(c.x + sin(a) * cos(e) * dist, c.y + sin(e) * dist, c.z + cos(a) * cos(e) * dist); cam.lookAt(c);
+    sun.position.set(c.x + 3.5, c.y + 8, c.z + 5.5); sun.target.position.copy(c); R.render(S, cam);
+  }
+  /* w, h: the whole panel. cx, cy: the middle of the free space. aw, ah: its size. */
+  function size(w, h, cx, cy, aw, ah) {
+    R.setPixelRatio(min(1.5, window.devicePixelRatio || 1)); R.setSize(w, h, false); cam.aspect = w / h; cam.setViewOffset(w, h, w / 2 - cx, h / 2 - cy, w, h); cam.updateProjectionMatrix();
+    W.w = w; W.h = h; W.k = min(ah / span[0], aw / span[1]);
+  }
+  return { T, R, S, cam, sun, rim, C, V, UP, mat, scope, mesh, ball, box, rod, disc, person, stand, REST, shoot, size, tilt, clamp, mix, ease, seg, pop };
+}
+
+/* Variation 8: the recovery path. */
+export function create(canvas) {
+  const { S, mat, mesh, ball, box, rod, disc, person, stand, REST, shoot, size, tilt } = kit(canvas);
+  /* ---------- the route ---------- */
+  const ISL = [[0, 0, 0], [6.6, .5, -2], [13.2, 1.1, .3], [19.8, 1.7, -1.8]], RAD = 2.15;
+  const way = []; ISL.forEach(([x, , z]) => [-1.9, -.9, 0, .9, 1.9].forEach((q) => way.push(V(x + q, 0, z))));
+  const curve = new T.CatmullRomCurve3(way, false, 'centripetal'); curve.arcLengthDivisions = 1200; const LEN = curve.getLength();
+  const at = (d) => curve.getPointAt(clamp(d / LEN)), dirAt = (d) => curve.getTangentAt(clamp(d / LEN));
+  const mid = ISL.map(([x]) => { let a = 0, b = LEN; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (at(m).x < x) a = m; else b = m; } return a; });
+  const stair = (q) => { q = abs(q); return q < .42 ? .48 : q < .76 ? .32 : q < 1.1 ? .16 : 0; };
+  const floorAt = (d) => { for (let i = 0; i < 4; i++) { if (d <= mid[i] + 1.9) { if (i && d < mid[i] - 1.9) return mix(ISL[i - 1][1], ISL[i][1], ease((d - mid[i - 1] - 1.9) / (mid[i] - mid[i - 1] - 3.8))); return ISL[i][1] + (i === 2 ? stair(d - mid[2]) : 0); } } return ISL[3][1]; };
+  const spot = (d) => { const p = at(d); p.y = floorAt(d); return p; };
+
+  /* Distance walked by time: eased between keys without ever going backwards. */
+  const K = [[0, mid[0] - .2], [3.6, mid[0] - .2], [10, mid[1] - 1.7], [16.2, mid[1] + 1.35], [20, mid[2] - 1.7], [26.4, mid[2] + 1.5], [30, mid[3] - 1.75], [33.4, mid[3] - .1], [41, mid[3] - .1]];
+  const slope = K.slice(1).map((k, i) => (k[1] - K[i][1]) / (k[0] - K[i][0])), tan = K.map((_, i) => !i || i === K.length - 1 || slope[i - 1] * slope[i] <= 0 ? 0 : 2 * slope[i - 1] * slope[i] / (slope[i - 1] + slope[i]));
+  const walked = (t) => { let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++; const h = K[i + 1][0] - K[i][0], u = clamp((t - K[i][0]) / h), u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * K[i][1] + (u3 - 2 * u2 + u) * h * tan[i] + (3 * u2 - 2 * u3) * K[i + 1][1] + (u3 - u2) * h * tan[i + 1]; };
+
   const patient = person({ top: C.coral, legs: '#5461E8', shoe: C.yellow, skin: C.skin, hair: '#5A3327' });
   const nurse = person({ top: C.mint, legs: '#1FA58A', shoe: C.white, skin: C.brown, hair: C.ink, bun: 1 });
   const coach = person({ top: C.sky, legs: '#2C5FD0', shoe: C.white, skin: C.skin, hair: '#F0B048' });
-  const stand = (x, y, z, yaw, hands, o) => { const Z = V(sin(yaw), 0, cos(yaw)); return Object.assign({ hip: V(x, y + .845, z), yaw, feet: [1, -1].map((s) => ({ p: V(x, y, z).addScaledVector(Z, s * .13) })), hands }, o); };
-  const REST = { f: .04, u: -.07, z: .3 };
 
   /* ---------- islands ---------- */
   const isles = ISL.map(([x, y, z], i) => {
@@ -125,7 +149,7 @@ export function create(canvas) {
   const bits = []; for (let i = 0; i < 46; i++) { const m = mesh(i % 2 ? new T.SphereGeometry(.05, 12, 10) : new T.BoxGeometry(.1, .1, .02), [C.coral, C.yellow, C.sky, C.pink, C.violet, C.white][i % 6], null, S, true); bits.push({ m, a: i * 2.4, v: 1.1 + (i * .37 % 1) * 1.3, h: 2.3 + (i * .61 % 1) * 1.3 }); }
 
   /* ---------- one picture ---------- */
-  const STEP = .43, tilt = { x: 0, y: 0 }, W = { w: 1, h: 1, ax: 0, ay: 0, k: 1 };
+  const STEP = .43;
   function pose(g) {
     const d = walked(g), v = (walked(g + .05) - walked(g - .05)) / .1, w = clamp(v / .3), sit = 1 - seg(g, 1.1, 3), cheer = seg(g, 34, 34.8), turn = seg(g, 33.2, 34.2);
     const p = spot(d), f = dirAt(d), yaw0 = Math.atan2(-f.z, f.x), yaw = mix(yaw0, -1.18, turn), hop = cheer * max(0, sin((g - 34.8) * PI * 1.25)) ** 1.5 * .26 * (g > 34.8 && g < 38 ? 1 : 0);
@@ -158,15 +182,7 @@ export function create(canvas) {
     bits.forEach((b) => { const q = g - 34.4 - (b.a % .5), on = q > 0 && q < 3.4; b.m.visible = on; if (on) { const r = b.v * (1 - Math.exp(-q * 1.8)); b.m.position.set(ISL[3][0] + cos(b.a) * r * 1.3, ISL[3][1] + 1.4 + b.h * q - 1.9 * q * q * .75 + (q > 1.4 ? .35 * (q - 1.4) ** 2 : 0), ISL[3][2] + sin(b.a) * r * .7); b.m.rotation.set(q * 4 + b.a, q * 3, 0); b.m.scale.setScalar(1 - seg(q, 2.6, 3.4)); } });
     /* The camera looks at the island while something happens there, and travels with the patient in between. */
     const F = V(0, 0, 0); let tot = 0; ISL.forEach(([x, y, z], i) => { const q = max(0, 1 - abs(A.d - mid[i]) / 3.6) ** 2; F.addScaledVector(V(x, y, z), q); tot += q; }); const P0 = A.p.clone(); if (tot > 0) F.multiplyScalar(1 / tot); const c = P0.lerp(F, clamp(tot * 1.5) * .72); c.y += .72;
-    const a = .42 + .1 * sin(g * .22) + tilt.x * .28, e = .27 + .03 * sin(g * .31) + tilt.y * .12, dist = W.h / (2 * Math.tan(cam.fov * PI / 360) * W.k);
-    cam.position.set(c.x + sin(a) * cos(e) * dist, c.y + sin(e) * dist, c.z + cos(a) * cos(e) * dist); cam.lookAt(c);
-    sun.position.set(c.x + 3.5, c.y + 8, c.z + 5.5); sun.target.position.copy(c);
-    R.render(S, cam);
-  }
-  /* w, h: the whole panel. cx, cy: the middle of the free space. aw, ah: its size. */
-  function size(w, h, cx, cy, aw, ah) {
-    R.setPixelRatio(min(1.5, window.devicePixelRatio || 1)); R.setSize(w, h, false); cam.aspect = w / h; cam.setViewOffset(w, h, w / 2 - cx, h / 2 - cy, w, h); cam.updateProjectionMatrix();
-    W.w = w; W.h = h; W.k = min(ah / 4.3, aw / 5.2);
+    shoot(c, .42 + .1 * sin(g * .22), .27 + .03 * sin(g * .31));
   }
   return { render, size, tilt };
 }

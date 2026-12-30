@@ -4,7 +4,8 @@
   const ic = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || n}</svg>`;
   const PLAY = '<path d="M7 4.5v15l12-7.5z"/>', PAUSE = '<path d="M8 5v14M16 5v14"/>';
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let gl = null, asked = false, veil = 0;
+  /* 3D scenes by file name: null while loading, false where 3D isn't available. */
+  const scenes = {}, gl = () => scenes[V[v].three]; let veil = 0;
   let v = 0, s = 0, t = 0, playing = !still.matches, last = 0;
   const art = $('art'), sel = $('var'), nav = $('nav');
 
@@ -12,9 +13,9 @@
 
   function draw() {
     const S = V[v].slides[s], L = V[v].slides;
-    if (V[v].three && gl !== false) {
+    if (V[v].three && gl() !== false) {
       art.innerHTML = '';
-      if (gl) { gl.render(s, t); $('gl').style.opacity = (Math.min(1, veil / .5) * (playing && s === L.length - 1 ? Math.min(1, (S.d - t) / .5) : 1)).toFixed(3); }
+      if (gl()) { gl().render(s, t); gl().el.style.opacity = (Math.min(1, veil / .5) * (playing && s === L.length - 1 ? Math.min(1, (S.d - t) / .5) : 1)).toFixed(3); }
       nav.style.setProperty('--p', Math.min(1, t / S.d).toFixed(4));
       return;
     }
@@ -33,13 +34,20 @@
   }
   /* The 3D scene fills the whole panel and centres itself in the free space above the text. */
   function fit() {
-    if (!gl || !V[v].three) return;
+    if (!gl()) return;
     const p = document.querySelector('.story').getBoundingClientRect(), a = art.getBoundingClientRect();
-    gl.size(p.width, p.height, a.left - p.left + a.width / 2, a.top - p.top + a.height / 2, a.width, a.height); draw();
+    gl().size(p.width, p.height, a.left - p.left + a.width / 2, a.top - p.top + a.height / 2, a.width, a.height); draw();
   }
-  function load() {
-    if (asked) return; asked = true;
-    import(new URL('js/login-3d.js?v=' + (window.PH_V || ''), document.baseURI).href).then((m) => { gl = m.create($('gl')); veil = playing ? 0 : 1; if (V[v].three) { t = playing ? 0 : V[v].slides[s].still; fit(); } }).catch(() => { gl = false; draw(); });
+  function load(name) {
+    $('deep').querySelectorAll('canvas').forEach((c) => { c.hidden = c.dataset.for !== name; });
+    if (name in scenes) return;
+    scenes[name] = null;
+    const el = document.createElement('canvas'), get = (f) => import(new URL('js/' + f + '.js?v=' + (window.PH_V || ''), document.baseURI).href);
+    el.dataset.for = name; $('deep').appendChild(el);
+    Promise.all([get('login-3d'), get(name)]).then(([base, m]) => {
+      scenes[name] = Object.assign(m.create(el, base), { el });
+      if (V[v].three === name) { veil = playing ? 0 : 1; t = playing ? 0 : V[v].slides[s].still; fit(); }
+    }).catch((e) => { console.warn('3D scene not available', e); scenes[name] = false; el.remove(); draw(); });
   }
   function go(i, first, auto) { const L = V[v].slides; if (!auto || i >= L.length) veil = playing ? 0 : 1; s = (i + L.length) % L.length; t = playing ? 0 : L[s].still; words(first); draw(); }
   function pick(i) {
@@ -49,7 +57,7 @@
     $('tabs').innerHTML = X.nav === 'stages' ? L.map((x, k) => `<button type="button" class="stage" data-s="${k}"><i></i>${ic(x.ic)}${x.tab}</button>`).join('')
       : X.nav ? L.map((x, k) => `<button type="button" class="dot" data-s="${k}" aria-label="Slide ${k + 1} of ${L.length}"><i></i></button>`).join('') : '';
     $('foot').hidden = !X.foot;
-    document.body.classList.toggle('is3d', !!X.three); if (X.three) load();
+    document.body.classList.toggle('is3d', !!X.three); if (X.three) load(X.three);
     history.replaceState(null, '', '?v=' + (v + 1));
     go(0, true); fit();
   }
@@ -68,7 +76,7 @@
   window.addEventListener('resize', fit);
   function frame(now) {
     const dt = Math.min(.1, (now - last) / 1000); last = now;
-    if (playing && !(V[v].three && gl === null)) { t += dt; veil += dt; if (gl && V[v].three) { gl.tilt.x += (aim.x - gl.tilt.x) * Math.min(1, dt * 3); gl.tilt.y += (aim.y - gl.tilt.y) * Math.min(1, dt * 3); } if (t >= V[v].slides[s].d) go(s + 1, false, true); else draw(); }
+    if (playing && !(V[v].three && gl() === null)) { t += dt; veil += dt; if (gl()) { const k = gl().tilt; k.x += (aim.x - k.x) * Math.min(1, dt * 3); k.y += (aim.y - k.y) * Math.min(1, dt * 3); } if (t >= V[v].slides[s].d) go(s + 1, false, true); else draw(); }
     requestAnimationFrame(frame);
   }
 
