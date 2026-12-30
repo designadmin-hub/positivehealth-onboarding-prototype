@@ -14,12 +14,12 @@
     { l: 'Heart Institute', patient: 'Mobile web only', brand: 'Co-branded', staff: 'PositiveHealth Clinician' },
     { l: 'Clinic Network', patient: 'PositiveHealth Patient', brand: 'PositiveHealth', staff: 'PositiveHealth Clinician' }
   ];
-  /* t: what it is. s: what that means for now. end: the part of the app it belongs to, or what has been done about it. */
+  /* t: what it is. s: what that means for now. end: the part of the app it belongs to, where the old screen names one, or what has been done about it. */
   const CHECKS = [
     { t: 'Anil Verma’s home programme isn’t published by his therapist yet', s: 'He sees “not shared yet”', end: 'Patient features' },
     { t: 'Home programme: Gujarati version is waiting for review', s: 'English is shown until approved', end: 'Patient features' },
     { t: 'Experience survey has no approved Hindi version', s: 'Hindi readers see English', end: 'Patient features' },
-    { t: 'Offline session drafts need Clinician app 3.2', s: '58% of KD staff have updated so far', end: 'Clinician app' }
+    { t: 'Offline session drafts need Clinician app 3.2', s: '58% of KD staff have updated so far' }
   ];
   const ISSUES = [
     { t: 'Clinician 3.1 users can’t save offline drafts', s: '42% of KD staff', end: 'Prompted to update' },
@@ -55,7 +55,7 @@
     props: { rows: Array, by: String, done: Boolean }, components: { Icon: PH.Icon },
     template: `<ul class="ap-l" :aria-labelledby="by"><li v-for="x in rows" :key="x.t"><span class="ap-i"><icon n="alert" :size="18"></icon><span class="sr">{{ done ? 'Issue' : 'Check' }}</span></span>
 <span class="ap-x"><b>{{ x.t }}</b><span class="sub-t">{{ x.s }}</span></span>
-<span v-if="done" class="ap-d"><icon n="checkC"></icon>{{ x.end }}</span><span v-else class="tag">{{ x.end }}</span></li></ul>`
+<span v-if="done" class="ap-d"><icon n="checkC"></icon>{{ x.end }}</span><span v-else-if="x.end" class="tag">{{ x.end }}</span></li></ul>`
   };
 
   const AppsScreen = {
