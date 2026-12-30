@@ -1,0 +1,51 @@
+/* Clinical Content Library. Colours, buttons, fields, tables, the menu and the tinted band come from app.css and catalogue.css. */
+/* Two columns and two rows, so the band over the menu is always as tall as the band over the page */
+.lib-g{display:grid;grid-template:auto 1fr/236px minmax(0,1fr)}.lib-g>.sn{grid-area:2/1}.lib-g>.lib-sp{grid-area:1/1}.lib-g>.lib-hb{grid-area:1/2}.lib-g>.lib-m{grid-area:2/2}
+/* The speciality applies to every page in the menu, so it sits on top of it. Its name is inside the field. */
+.lib-sp{position:relative;display:flex;align-items:center;box-sizing:border-box;padding:8px 12px;background:var(--head);border-bottom:1px solid var(--edge);border-radius:13px 0 0}
+.lib-sp>span{position:absolute;z-index:1;margin:-20px 0 0 13px;font-size:11.5px;line-height:16px;font-weight:600;color:#5A6080;pointer-events:none}.cat .lib-sp .sel{width:100%;height:48px;padding:18px 34px 0 12px;font-size:13.5px;font-weight:700}.cat .lib-sp .sel:not(:focus-visible):not(:open){border-color:#B9C2E4}
+.lib-hb{min-height:66px;margin:0;border-left:1px solid var(--edge)}.lib-h{flex:1 1 220px;min-width:0}.lib-hb .tgs{min-height:32px}.lib-hb .b1 .ic{margin:0 -2px 0 -3px;stroke-width:2.4}
+.lib .sn{padding-top:14px}.lib .state>button{margin-top:8px}
+
+/* What is above a list: its filters or how many there are, then the search */
+.lib-s{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:14px}.lib-s h3{display:flex;align-items:center;gap:7px;margin:0;font-size:15px;line-height:22px;font-weight:700}
+.lib-s .search{width:318px;max-width:100%}.lib-s input{text-overflow:ellipsis}@container main (min-width:670px){.lib-s{flex-wrap:nowrap}.lib-s .tabs{flex:none}.lib-s .search{flex:0 1 318px;min-width:0}}.lib-s .fb:disabled{cursor:default}
+
+/* ---------- Tables ---------- */
+.lib-t.t{table-layout:fixed}.lib-t td,.lib-t th{overflow-wrap:break-word}.cat .lib-t tbody tr>*{padding-top:11px;padding-bottom:11px}
+/* The rows only inform, so nothing lights up under the pointer */
+.cat .lib-t tbody tr:not(.gh):hover>*{background:none}.lib-t th b{font-size:13.5px;line-height:20px}.lib-t mark{border-radius:3px;background:#FFE9A8;color:inherit}
+.lib-tpl th:nth-child(1){width:42%}.lib-tpl th:nth-child(2){width:8.2%}.lib-tpl th:nth-child(3){width:12.8%}.lib-tpl th:nth-child(4){width:21.4%}.cat .lib-tpl th:not(:first-child),.cat .lib-tpl td{padding-left:10px}.cat .lib-tpl th:not(:last-child),.cat .lib-tpl td:not(:last-child){padding-right:10px}
+.lib-lic thead th:nth-child(1){width:42%}.lib-lic thead th:nth-child(2){width:23%}.lib-lic thead th:nth-child(4){width:10%}
+.lib-alert th:nth-child(1){width:38%}.lib-alert th:nth-child(2){width:27%}.lib-alert th:nth-child(3){width:16%}
+.lib-a{display:flex;justify-content:flex-end;gap:16px}.lib-a .lnk{padding:4px 0;white-space:nowrap}.lib-tpl .lib-a .lnk+.lnk{min-width:32px;text-align:left}.lib-id{white-space:nowrap}
+/* A second line starts under the word, not under the dot */
+.lib-in{padding-left:16px}.lib-t .warn{color:var(--amb);font-weight:600}.lib-t .bad{color:var(--bad);font-weight:600}
+.lib-t .mono{font-size:13px;color:#3A3F5C}
+.cat .lib-t .gh>th{padding:9px 16px;background:#F1F3FA;border-bottom:1px solid #E6E8F0;font-size:13px;line-height:19px;font-weight:700;color:#3A3F5C}.lib-t .gh>th>span:first-child{margin-right:14px}.lib-t .gh .sub-t{display:inline}
+.cat .lib-t tbody:not(:last-child) tr:last-child>*{border-bottom:1px solid #E6E8F0}
+.lib-t .fresh>*{animation:lib-new 2.6s ease}@keyframes lib-new{0%,45%{background:#E8EAFC}100%{background:transparent}}
+
+/* ---------- Recent uploads ---------- */
+.lib-m .lib-up{margin-top:24px;gap:10px}
+.lib-f{display:flex;align-items:center;gap:12px;padding:11px 16px;border:1px solid #E2E5EF;border-radius:12px;font-size:13.5px;line-height:20px}.lib-f>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.lib-f b{font-weight:600}.lib-f>.ic{flex:none;color:#3B44B0}
+
+/* Less room: the values keep their line, the names wrap */
+@container split (max-width:980px){.lib-g{grid-template-columns:216px minmax(0,1fr)}}
+@container tw (min-width:561px) and (max-width:790px){.cat .lib-t th:not(:first-child),.cat .lib-t td{padding-left:8px}.cat .lib-t th:not(:last-child),.cat .lib-t td:not(:last-child){padding-right:8px}.lib-tpl th:nth-child(1),.lib-lic thead th:nth-child(1){width:auto}.lib-tpl th:nth-child(2){width:60px}.lib-tpl th:nth-child(3){width:96px}.lib-tpl th:nth-child(4){width:23.5%}.lib-tpl thead th:nth-child(5){width:114px}.lib-a{gap:10px}.lib-lic thead th:nth-child(2){width:23.5%}.lib-lic thead th:nth-child(3){width:170px}.lib-lic thead th:nth-child(4){width:52px}.cat .lib-lic thead th{white-space:normal}}
+/* Narrow: the menu is a dropdown above the page, beside the speciality */
+@container split (max-width:859px){
+.lib-g{grid-template:auto auto auto/repeat(2,minmax(0,1fr))}.lib-g>.lib-sp{grid-area:1/1}.lib-g>.sn{grid-area:1/2}.lib-g>.lib-hb{grid-area:2/1/auto/-1}.lib-g>.lib-m{grid-area:3/1/auto/-1}
+.lib-sp{padding:12px 7px 12px 24px;background:none;border:0}.lib .sn{padding:12px 24px 12px 7px}.lib .sn-s{flex:1 1 100%}.lib .sn-s .sel{height:48px}.lib-hb{border-left:0;border-top:1px solid var(--edge)}.lib-m{border-top:0}
+}
+@container split (max-width:560px){.lib-g{grid-template-columns:minmax(0,1fr)}.lib-g>.lib-sp{grid-area:1/1}.lib-g>.sn{grid-area:2/1}.lib-g>.lib-hb{grid-area:3/1}.lib-g>.lib-m{grid-area:4/1}.lib-sp{padding:14px 16px 0}.lib .sn{padding:10px 16px 14px}.lib-hb{padding:12px 16px}.lib-h{flex-basis:100%}.lib-hb .tgs{margin-left:0}.lib-hb .b1,.lib-hb .b2{height:40px}.lib .split-m.pad{padding:16px 16px 22px}}
+@container main (max-width:560px){.lib-s .search{width:100%;height:44px}.lib-s .search input{font-size:16px}.lib-s .fb{height:40px}}
+/* Phones: each row is a small block. The catalogue's rules put the column's name over each value. */
+@container tw (max-width:560px){
+.cat .lib-t.dt .gh{display:block!important;padding:0!important;border:0}.cat .lib-t.dt .gh>th{display:block;padding:9px 16px!important;border-bottom:1px solid #E6E8F0}.lib-t .gh .sub-t{display:block}
+.cat .lib-t.dt.pt td:last-child:has(.lib-a){grid-column:auto;align-self:end}.lib-a{justify-content:flex-start}.lib-a .lnk{padding:6px 0 0}.lib-t .st{white-space:normal}
+.lib-lic tr:not(.gh){position:relative}.cat .lib-lic.dt.pt td:last-child:has(.lib-a){position:absolute;top:8px;right:16px}.cat .lib-lic.dt.pt tr:not(.gh):has(.lib-a)>th{padding-right:44px}
+.cat .lib-t tbody:not(:last-child) tr:last-child:not(.gh)>*{border:0}.cat .lib-t.dt tbody:not(:last-child) tr:last-child{border-bottom:1px solid #E6E8F0}
+}
+@container tw (max-width:300px){.lib-a{gap:7px}.lib-tpl .lib-a .lnk+.lnk{min-width:0}}
+@media (prefers-reduced-motion:reduce){.lib-t .fresh>*{animation:none;background:#F4F5FE}}

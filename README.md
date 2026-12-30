@@ -18,6 +18,8 @@ It also has the **Module Catalogue** flow, under Products in the side menu: the 
 
 **Apps and Channels**, also under Products, shows the patient and clinician apps each provider uses. See [Apps and channels](#apps-and-channels).
 
+**Clinical Content Library**, also under Products, has the master assessment forms, goal sets and care plan templates, the licence register and the clinical alert lists. See [Clinical content library](#clinical-content-library).
+
 Every other menu in the sidebar opens a page that says its screen is still to be designed.
 
 ### Side menu
@@ -185,6 +187,16 @@ These screens carry the content of the old app’s screens and nothing else. Its
 - **Rehabilitation** lists the module’s own masters. Its button opens **Rates and packages** in the Module configuration.
 - A read-only viewer sees that an update is waiting, but not the buttons.
 
+## Clinical content library
+
+Open it at `#/content-library`, or from **Clinical Content Library** in the side menu.
+
+- The tabs of the old app are the menu: `#/content-library` (assessment forms), `goal-sets`, `care-plan-templates` and `licence-register`. Its four alert cards are the sub menus of **Clinical alerts**: `allergies`, `medicines`, `conditions` and `safety`. The content is the old app’s and nothing else.
+- What was the same on every row is said once: the owner under the page’s name, and “Confirm current terms with the licence holder before go-live” above the seven instruments that need a licence.
+- **Speciality** has the one choice the old screens show.
+- **Add term** opens a drawer with the term, its code and its group. The new term joins the list until you restart the scenario.
+- **Preview**, **Edit**, **View**, **Upload masters** and the other **New** and **Add** buttons say they aren’t part of the redesign yet, because there is no old screen for them.
+
 ## Prototype controls
 
 Click **Prototype controls** in the header, or press **P**, to open the panel. Pick a **Screen** and a **Scenario** from the two dropdowns; the screen changes live. The button beside Scenario restarts it.
@@ -208,6 +220,9 @@ Click **Prototype controls** in the header, or press **P**, to open the panel. P
 | Rehabilitation masters | Template · Search finds nothing · Loading · Couldn’t load |
 | Tenants, Releases, Operations and Hospital overrides, under Apps and Channels | The page · Loading · Couldn’t load |
 | Branded requests, under Apps and Channels | No requests · Loading · Couldn’t load |
+| Assessment forms, Goal sets and Care plan templates | The page · No drafts · Search finds nothing · Loading · Couldn’t load |
+| Licence register | The page · Search finds nothing · Loading · Couldn’t load |
+| Allergies, Medicines, Conditions, Safety and communication, under Clinical alerts | The page · Adding a term · Adding, details missing · Term added (Medicines) · Search finds nothing · Loading · Couldn’t load |
 | Module configuration | No draft · Draft, not published · Unsaved changes · Read-only · Loading · Couldn’t load |
 | Note templates, SOAP progress note v2.1 | Version 2.1 is a draft · Version 2.1 is in review · Read-only |
 | Ownership | Every setting · Overridden · Search finds nothing |
@@ -223,6 +238,7 @@ Finer controls:
 - **Module catalogue screens:** who is signed in, and on Review & publish whether the change is approved.
 - **Module Entitlements:** who is signed in.
 - **Masters and Terminology:** who is signed in.
+- **Clinical Content Library:** who is signed in.
 - **Everywhere:** slow network and reduce motion.
 
 **Copy link to this state** copies a URL that opens the same screen and scenario, for example `#/onboarding/PRV-10048/organisation?s=errors`.
@@ -265,6 +281,7 @@ Vue 3 and the fonts load from a CDN, so you need an internet connection.
 - `js/entitlements.js`, `css/entitlements.css`: Module Entitlements.
 - `js/masters.js`, `css/masters.css`: Masters and Terminology.
 - `js/apps-channels.js`, `css/apps-channels.css`: Apps and Channels.
+- `js/content-library.js`, `css/content-library.css`: Clinical Content Library.
 - `js/controls.js`: the prototype controls panel.
 - `js/app.js`: the shell (sidebar and its menus, header, modal, toasts).
 
