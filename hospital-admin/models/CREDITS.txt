@@ -1,0 +1,10 @@
+figure.bin
+
+human-muscle-rig © 2026 Robin Neubauer, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Adapted from BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
+(https://dbarchive.biosciencedbc.jp/en/bodyparts3d/).
+
+Source: https://github.com/robin38n/human-muscle-rig/releases/tag/v1.2.0 (human-muscle-rig.male.glb)
+Changes: repacked for the web; colours, clips and the texture left out, numbers rounded.
+
+Used by variations 11 and 12 of the sign-in page. The page must keep showing this credit while either uses it.

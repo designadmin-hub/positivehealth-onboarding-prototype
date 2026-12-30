@@ -44,8 +44,8 @@
     scenes[name] = null;
     const el = document.createElement('canvas'), get = (f) => import(new URL('js/' + f + '.js?v=' + (window.PH_V || ''), document.baseURI).href);
     el.dataset.for = name; $('deep').appendChild(el);
-    Promise.all([get('login-3d'), get(name)]).then(([base, m]) => {
-      scenes[name] = Object.assign(m.create(el, base), { el });
+    Promise.all([get('login-3d'), get(name)]).then(async ([base, m]) => {
+      scenes[name] = Object.assign(await m.create(el, base), { el });
       if (V[v].three === name) { veil = playing ? 0 : 1; t = playing ? 0 : V[v].slides[s].still; fit(); }
     }).catch((e) => { console.warn('3D scene not available', e); scenes[name] = false; el.remove(); draw(); });
   }
@@ -56,7 +56,7 @@
     nav.className = 'nav-' + (X.nav || 'none');
     $('tabs').innerHTML = X.nav === 'stages' ? L.map((x, k) => `<button type="button" class="stage" data-s="${k}"><i></i>${ic(x.ic)}${x.tab}</button>`).join('')
       : X.nav ? L.map((x, k) => `<button type="button" class="dot" data-s="${k}" aria-label="Slide ${k + 1} of ${L.length}"><i></i></button>`).join('') : '';
-    $('foot').hidden = !X.foot;
+    $('foot').hidden = !X.foot; $('by').hidden = !X.credit;
     document.body.classList.toggle('is3d', !!X.three); if (X.three) load(X.three);
     history.replaceState(null, '', '?v=' + (v + 1));
     go(0, true); fit();

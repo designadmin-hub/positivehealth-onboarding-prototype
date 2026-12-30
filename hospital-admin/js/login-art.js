@@ -307,7 +307,15 @@
     { name: 'Body in motion in 3D', nav: 'dots', three: 'login-3d-motion', slides: [
       { d: 10, still: 4.3, box: '0 0 660 420', e: 'Movement · Function · Independence', h: 'Every movement matters.', p: EMPOWER, art: (t) => three(t, MOVES.shoulder), alt: 'A glossy figure with glowing joints stretches, trailing ribbons of colour' },
       { d: 10, still: 5, box: '0 0 660 420', e: 'Movement · Function · Independence', h: 'Restoring function. Transforming lives.', p: EMPOWER, art: (t) => three(t, MOVES.balance), alt: 'The figure balances on one leg with arms spread' },
-      { d: 10, still: 4.55, box: '0 0 660 420', e: 'Movement · Function · Independence', h: 'Movement is more than motion.', p: EMPOWER, art: (t) => three(t, MOVES.gait), alt: 'The figure walks, trailing ribbons from hands and feet' }] }
+      { d: 10, still: 4.55, box: '0 0 660 420', e: 'Movement · Function · Independence', h: 'Movement is more than motion.', p: EMPOWER, art: (t) => three(t, MOVES.gait), alt: 'The figure walks, trailing ribbons from hands and feet' }] },
+    { name: 'Glass anatomy in 3D', nav: 'dots', three: 'login-3d-glass', credit: 1, slides: [
+      { d: 10, still: 3.4, box: '0 0 660 420', h: 'Every recovery begins with understanding.', p: 'Assess individual needs and create meaningful rehabilitation goals.', art: (t) => three(t, MOVES.knee), alt: 'A glass figure with a visible skeleton bends one knee while the joint glows and an arc traces its movement' },
+      { d: 10, still: 3.6, box: '0 0 660 420', h: 'Restoring movement. Rebuilding confidence.', p: J, art: (t) => three(t, MOVES.shoulder), alt: 'The glass figure raises one arm overhead while the shoulder glows' },
+      { d: 10, still: 4.6, box: '0 0 660 420', h: 'Every step is progress.', p: J, art: (t) => three(t, MOVES.gait), alt: 'The glass figure walks while its hips and knees glow in turn' }] },
+    { name: 'Motion capture in 3D', nav: 'dots', three: 'login-3d-mocap', credit: 1, slides: [
+      { d: 10, still: 4.6, box: '0 0 660 420', e: 'Movement · Function · Independence', h: 'Movement is more than motion.', p: EMPOWER, art: (t) => three(t, MOVES.gait), alt: 'A figure made of points of light walks, with markers on its joints and the paths of its hands and feet behind it' },
+      { d: 10, still: 4.2, box: '0 0 660 420', e: 'Movement · Function · Independence', h: 'Every movement matters.', p: EMPOWER, art: (t) => three(t, MOVES.shoulder), alt: 'The figure raises both arms and bends to each side' },
+      { d: 10, still: 3, box: '0 0 660 420', e: 'Measurable outcomes', h: 'Make every improvement visible.', p: TRACK, art: (t) => three(t, MOVES.sit), alt: 'The figure lowers into a squat and rises again' }] }
   ];
   const api = { V, ICONS };
   if (typeof module !== 'undefined') module.exports = api; else root.LOGIN = api;
