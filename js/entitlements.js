@@ -7,7 +7,7 @@
   /* lock says why the switch can't be changed. used is what the Usage column sorts by. */
   const ROWS = [
     { id: 'eye', name: 'Eye Hospital', plan: 'Starter · Quarterly', module: 'Rehabilitation', since: '2025-10-02', used: 0, usage: '0 active users', rest: 'provider suspended', last: 'Last used 17 days ago', lock: 'Paused' },
-    { id: 'kd', name: 'KD Hospitals', plan: 'Enterprise', module: 'Rehabilitation', since: '2026-11-14', used: 1, usage: '1 of 100 staff users', rest: '1 facility', last: 'Set up in progress' },
+    { id: 'kd', name: 'KD Hospitals', plan: 'Enterprise', module: 'Rehabilitation', since: '2026-11-14', used: 1, usage: '1 of 250 staff users', rest: '1 facility', last: 'Set up in progress' },
     { id: 'clinic', name: 'Clinic Network', plan: 'Starter · Monthly', module: 'Rehabilitation', since: '2026-04-06', used: 21, usage: '21 of 25 staff users', rest: '3 facilities', last: 'Last used today, 08:35', lock: 'Contract' },
     { id: 'metro', name: 'Metro Physio Clinics', plan: 'Professional · Yearly', module: 'Rehabilitation', since: '2026-08-03', used: 36, usage: '36 of 50 staff users', rest: '6 facilities', last: 'Last used today, 09:02', lock: 'Contract' },
     { id: 'heart', name: 'Heart Institute', plan: 'Professional · Yearly', module: 'Rehabilitation', since: '2026-01-14', used: 58, usage: '58 of 100 staff users', rest: '1 facility', last: 'Last used today, 08:50', lock: 'Contract' }

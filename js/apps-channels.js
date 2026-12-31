@@ -89,7 +89,7 @@
 <div v-else-if="A.page === 'branded-requests'" class="state" data-fx><span class="state-ic"><icon n="inbox" :size="22"></icon></span><h3>No branded-app requests</h3><p>Hospitals request one from <b>Apps and channels › Publishing</b>.</p></div>
 
 <template v-else-if="A.page === 'releases'">
-<section class="blk" aria-labelledby="av-h"><div class="blk-h"><h3 id="av-h">App versions</h3><span class="by">KD configuration v3</span></div>
+<section class="blk" aria-labelledby="av-h"><div class="blk-h"><h3 id="av-h">App versions</h3><span class="by">KD configuration v4</span></div>
 <div class="tw"><table class="t dt pt ap-t ap-av" aria-labelledby="av-h"><thead><tr><th scope="col">App</th><th scope="col">Profile</th><th scope="col">Version</th><th scope="col">Rollout</th><th scope="col">Compatibility</th></tr></thead><tbody>
 <tr v-for="x in APPS" :key="x.l"><th scope="row"><b>{{ x.l }}</b></th><td data-l="Profile">{{ x.profile }}</td><td data-l="Version" :class="{z: !x.ver}">{{ x.ver || 'Not built' }}</td>
 <td data-l="Rollout"><template v-if="x.at"><span class="st"><span class="dot" style="background:#4650C6"></span>Rolling out</span><span class="ap-r"><span class="bar" aria-hidden="true"><i :style="{width: x.at + '%'}"></i></span>{{ x.by }}</span></template><span v-else class="st ap-no"><span class="dot" style="background:#8C93AE"></span>Not requested</span></td>

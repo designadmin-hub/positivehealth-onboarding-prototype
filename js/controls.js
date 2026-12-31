@@ -8,7 +8,7 @@
       name: 'Provider onboarding',
       items: [
         { id: 'list', label: 'Onboarding list', hash: () => '#/onboarding', match: (r) => r.name === 'list' }
-      ].concat(PH.STEPS.map((s) => ({ id: s.id, label: s.name === 'Final review' ? s.name : s.name + ' step', hash: (r) => PH.stepHash(r.name === 'org' && !(r.id === 'new' && s.id === 'organisation') ? r.id : 'PRV-10048', s.id), match: (r) => r.name === 'org' && r.step === s.id && !(r.id === 'new' && s.id === 'organisation') })), [
+      ].concat(PH.STEPS.map((s) => ({ id: s.id, label: s.name === 'Final review' ? s.name : s.name + ' step', hash: (r) => PH.stepHash(r.name === 'org' && !(r.id === 'new' && s.id === 'organisation') ? r.id : 'PRV-10047', s.id), match: (r) => r.name === 'org' && r.step === s.id && !(r.id === 'new' && s.id === 'organisation') })), [
         { id: 'new', label: 'New provider', hash: () => PH.stepHash('new', 'organisation'), match: (r) => r.name === 'org' && r.id === 'new' && r.step === 'organisation' }
       ])
     }

@@ -27,7 +27,7 @@
   const PAGE_IDS = ALL.map((x) => x[0]).filter((x) => x !== 'configure'), isLimit = (id) => LIMITS.some((x) => x.id === id), inLib = (id) => X.LIB.some((x) => x.id === id);
 
   /* ---------- State ---------- */
-  const KD = 'PRV-10048';
+  const KD = 'PRV-10047';
   const listStart = () => ({ ready: false, scenario: 'default', status: 'ready', retrying: false, q: '', tab: 'all', cat: 'all', type: 'all', sort: '', dir: 1, drawer: null });
   const modStart = () => ({ run: 0, id: 'rehabilitation', page: 'overview', scenario: 'default', status: 'ready', retrying: false, drawer: null, off: {} });
   const C = PH.store.cat = Vue.reactive({ role: 'admin', list: listStart(), mod: modStart(), cfg: {} });

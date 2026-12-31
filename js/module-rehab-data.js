@@ -26,7 +26,7 @@
 
   const TPL = 'Platform template, not changed yet', PRE = 'Before release tracking', NOT = 'Not live yet';
   const RUNS = [
-    ['KD Hospitals', 'Multi-department hospital', 'In use', 'v1, Tue 1 Dec 2026, 10:20', PRE],
+    ['KD Hospitals', 'Multi-department hospital', 'In use', 'v4, Tue 3 Nov 2026', PRE],
     ['Clinic Network', 'Clinic network', 'In use', TPL, PRE],
     ['Heart Institute', 'Specialty hospital', 'In use', TPL, PRE],
     ['Metro Physio Clinics', 'Clinic network', 'In use', TPL, PRE],
@@ -48,7 +48,7 @@
       ['4 up to date', 'Latest published', 'no draft waiting'],
       ['0', 'Draft waiting', 'changes not yet in operations'],
       ['3', 'Not live yet', 'set-up, awaiting approval or not in plan']],
-    PUBLISHED: [{ provider: 'KD Hospitals', v: 'v1', state: 'In use now', on: 'Tue 1 Dec 2026', by: 'Vishwas Karulkar', change: 'Rehab operations moved into KD settings, values as used before' }],
+    PUBLISHED: [{ provider: 'KD Hospitals', v: 'v4', state: 'In use now', on: 'Tue 3 Nov 2026', by: 'Dr Saril V.S', change: 'Swallowing therapy added as its own discipline' }],
     RELEASES: [
       ['Release 2.4', '3 Nov 2026', 'Swallowing as its own discipline, SOAP note templates', 'KD Hospital'],
       ['Release 2.3', '15 Oct 2026', 'Home visits and visit times', 'KD Hospital'],

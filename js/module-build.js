@@ -142,7 +142,7 @@
   X.PAGES.versions = {
     components: parts, setup: base(),
     template: head('Publish and versions', 'Draft versus published, publishing and every version.') +
-`<section class="blk" aria-labelledby="ov-h"><div class="blk-h"><h3 id="ov-h">One version for the module</h3></div><div class="mx-row"><p>Workflow rules are published here as part of Rehabilitation. Everything else in the module (disciplines, workflow, forms, prices, care plan lists) is published from Module configuration. KD Hospitals: published v3.</p><span class="mx-bt"><a class="b2 sm" :href="X.cfg('history')">Draft, publish and history</a></span></div></section>
+`<section class="blk" aria-labelledby="ov-h"><div class="blk-h"><h3 id="ov-h">One version for the module</h3></div><div class="mx-row"><p>Workflow rules are published here as part of Rehabilitation. Everything else in the module (disciplines, workflow, forms, prices, care plan lists) is published from Module configuration. KD Hospitals: published v4.</p><span class="mx-bt"><a class="b2 sm" :href="X.cfg('history')">Draft, publish and history</a></span></div></section>
 <publish-rules></publish-rules><versions h="Versions" by="Every published version with its note"></versions>`
   };
 

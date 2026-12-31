@@ -127,7 +127,7 @@ These screens carry the content of the old app’s screens and nothing else. Wha
 | `#/modules/rehabilitation` | Module overview |
 | `#/modules/rehabilitation/disciplines` | Configure this module. The last part is the page: `disciplines`, `channels`, `lifecycle`, `therapy-rules`, `reports` or `screens`. |
 | `#/modules/rehabilitation/workflows` | One page of the module’s menu. The last part is the page: `features`, `assignments`, `providers-configure`, `template`, `library`, `measures`, `soap`, `equipment`, `front-desk`, `how`, `workflows`, `fields`, `rules`, `roles`, `dependencies`, `preview`, `versions`, `feature-catalogue`, `release`, `role-menus`, `usage` or `releases`. |
-| `#/modules/rehabilitation/configure/PRV-10048/overview` | Module configuration for KD Hospitals. The last part is the page: `overview`, `features`, `capabilities`, `settings`, `workflows`, `steps`, `fields`, `signoff`, `notes`, `forms`, `ownership`, `scheduling`, `billing`, `rates`, `billrules`, `experience`, `reports`, `preview`, `screens`, `history`, `structure` or `review`. A note template adds its own name, for example `notes/soap-2-1`. |
+| `#/modules/rehabilitation/configure/PRV-10047/overview` | Module configuration for KD Hospitals. The last part is the page: `overview`, `features`, `capabilities`, `settings`, `workflows`, `steps`, `fields`, `signoff`, `notes`, `forms`, `ownership`, `scheduling`, `billing`, `rates`, `billrules`, `experience`, `reports`, `preview`, `screens`, `history`, `structure` or `review`. A note template adds its own name, for example `notes/soap-2-1`. |
 
 ### Catalogue
 
@@ -351,7 +351,7 @@ One page, at `#/domains`, under **Healthcare Providers**. It carries the content
 
 - One page, at `#/providers`, under Healthcare Providers. It carries the content of the old app’s screen and nothing else.
 - The old screen had **Add a provider** in a card of its own above the table. Here it is a button beside **Onboard provider**, and the card’s note is at the top of the drawer it opens.
-- The filters count every provider. **Onboarding** can’t be picked until there is one. Search looks at the name and the ID.
+- The filters count every provider. KD Hospitals counts as **Onboarding**: its status is Not active yet until its quote is paid, as under Subscriptions and Renewals. Search looks at the name and the ID.
 - Provider, Onboarded, Contract end and Status sort, as on the old screen: up, down, then back to the list’s own order.
 - Under each name is what the provider needs from us. **Renew contract** leads to Renewals, and the overdue amounts and the bank transfer to Platform Billing. The old screens don’t show what **Finish go-live** opens, or what is behind +1 and +2.
 - A contract that ends within 90 days is marked, and so is a provider that uses at least 80% of its users.
@@ -441,7 +441,7 @@ Finer controls:
 - **Platform Settings:** who is signed in.
 - **Everywhere:** slow network and reduce motion.
 
-**Copy link to this state** copies a URL that opens the same screen and scenario, for example `#/onboarding/PRV-10048/organisation?s=errors`.
+**Copy link to this state** copies a URL that opens the same screen and scenario, for example `#/onboarding/PRV-10047/organisation?s=errors`.
 
 ## Run it locally
 

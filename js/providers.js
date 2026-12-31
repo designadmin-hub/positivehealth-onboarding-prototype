@@ -12,14 +12,14 @@
     { id: 'PRV-10034', name: 'Heart Institute', type: 'Specialty hospital', who: 'Dr Arun Shah', kyc: ['NABH expired', true], act: { l: 'Overdue ₹2,12,400', more: 1, hot: true, to: 'platform-billing' }, plan: 'Professional', by: 'Yearly', used: 58, of: 100, live: ['Live', 'on'], last: 'Today, 08:50', on: '2026-08-18', end: '2028-08-17', st: 'active' },
     { id: 'PRV-10042', name: 'Metro Physio Clinics', type: 'Clinic network', who: 'Rakesh Jain', kyc: ['KYC'], act: { l: 'Bank transfer to verify', to: 'platform-billing' }, plan: 'Professional', by: 'Yearly', used: 36, of: 50, live: ['Live', 'on'], last: 'Today, 09:02', on: '2026-08-03', end: '2028-08-02', st: 'active' },
     { id: 'PRV-10029', name: 'Eye Hospital', type: 'Specialty hospital', who: 'Dr Rohit Pai', kyc: ['KYC'], act: { l: 'Overdue ₹1,51,335', more: 1, hot: true, to: 'platform-billing' }, plan: 'Starter', by: 'Quarterly', used: 0, of: 25, live: ['Paused', 'off'], last: '17 days ago', on: '2025-06-09', end: '2027-06-08', st: 'suspended' },
-    { id: 'PRV-10047', name: 'KD Hospitals', type: 'Multi-specialty hospital', who: 'Vishwas Karulkar', kyc: ['KYC'], act: { l: 'Finish go-live · 5 of 11 done' }, plan: 'Enterprise', by: 'Yearly', used: 1, of: 250, live: ['5 of 11', 'part'], last: 'Just now', on: '2026-11-18', end: '2028-11-17', st: 'active' }
+    { id: 'PRV-10047', name: 'KD Hospitals', type: 'Multi-specialty hospital', who: 'Vishwas Karulkar', kyc: ['KYC'], act: { l: 'Finish go-live · 5 of 11 done' }, plan: 'Enterprise', by: 'Yearly', used: 1, of: 250, live: ['5 of 11', 'part'], last: 'Just now', on: '2026-11-18', end: '2028-11-17', st: 'waiting' }
   ];
   /* The old screen counts the two closed providers. It doesn't show who they are. */
   const CLOSED = 2, CLOSED_AS = '1 archived · 1 cancelled';
-  const STATUS = { active: ['Active', 'pl-ok'], suspended: ['Suspended', 'pl-pend'], onboarding: ['Onboarding', 'pl-ind'] }, ORDER = Object.keys(STATUS);
-  /* The filters keep the old screen's order */
+  const STATUS = { active: ['Active', 'pl-ok'], suspended: ['Suspended', 'pl-pend'], onboarding: ['Onboarding', 'pl-ind'], waiting: ['Not active yet', 'pl-grey'] }, ORDER = Object.keys(STATUS);
+  /* The filters keep the old screen's order. A provider that isn't active yet, because its quote isn't paid, counts as onboarding. */
   const FILTERS = [
-    { id: 'needs', l: 'Needs us', is: (r) => !!r.act }, { id: 'open', l: 'Open', is: () => true }, { id: 'onboarding', l: 'Onboarding', is: (r) => r.st === 'onboarding' },
+    { id: 'needs', l: 'Needs us', is: (r) => !!r.act }, { id: 'open', l: 'Open', is: () => true }, { id: 'onboarding', l: 'Onboarding', is: (r) => r.st === 'onboarding' || r.st === 'waiting' },
     { id: 'active', l: 'Active', is: (r) => r.st === 'active' }, { id: 'suspended', l: 'Suspended', is: (r) => r.st === 'suspended' }, { id: 'closed', l: 'Closed' }
   ];
   /* sort: only the columns the old screen lets you sort */

@@ -4,7 +4,7 @@
   const { computed } = Vue;
 
   /* ---------- The providers and their two administrators, as the old screen lists them ---------- */
-  const ST = { active: ['Active', 'pl-ok'], suspended: ['Suspended', 'pl-pend'], missing: ['Missing', 'pl-pend'], locked: ['Locked', 'pl-bad'], expired: ['Expired', 'pl-pend'], invited: ['Invited', 'pl-ind'] };
+  const ST = { active: ['Active', 'pl-ok'], suspended: ['Suspended', 'pl-pend'], waiting: ['Not active yet', 'pl-grey'], missing: ['Missing', 'pl-pend'], locked: ['Locked', 'pl-bad'], expired: ['Expired', 'pl-pend'], invited: ['Invited', 'pl-ind'] };
   const by = (name, st, mail, tel, last, tone) => ({ name, st, mail, tel: '+91 90000 0000' + tel, last, tone });
   /* two: what the row says about two-person approval. A tone is ok, amb or bad. */
   const ROWS = [
@@ -20,7 +20,7 @@
     { id: 'eye', name: 'Eye Hospital', st: 'suspended', two: 'Two-person approval starts once both activate',
       a: by('Dr Rohit Pai', 'active', 'rohit.pai@eyehospital.example', 6, 'Last sign-in Thu 5 Nov 2026, 12:15\u00a0· MFA on'),
       b: by('Neha Kulkarni', 'expired', 'neha.kulkarni@eyehospital.example', 7, 'Invite expired Fri 13 Nov 2026', 'amb') },
-    { id: 'kd', name: 'KD Hospitals', st: 'active', two: 'Two-person approval starts once both activate',
+    { id: 'kd', name: 'KD Hospitals', st: 'waiting', two: 'Two-person approval starts once both activate',
       a: by('Vishwas Karulkar', 'active', 'vishwas.karulkar@kdhospitals.example', 8, 'Last sign-in Today, 08:30\u00a0· MFA on'),
       b: by('Dr Parth Desai', 'invited', 'parth.desai@kdhospitals.example', 9, 'Invite sent Sat 14 Nov 2026\u00a0· expires Thu 3 Dec 2026') }
   ];

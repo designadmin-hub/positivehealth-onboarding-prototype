@@ -79,7 +79,7 @@
     return PH.clone(PH.PROVIDERS).map((p) => Object.assign(p, {
       status: p.status === 'ready' ? 'ready' : 'ontrack', overdue: 0, conflict: false,
       next: Object.assign({}, p.next, { blocked: false }),
-      golive: p.id === 'PRV-10048' ? '2026-12-16' : p.golive,
+      golive: p.id === 'PRV-10047' ? '2026-12-16' : p.golive,
       stages: p.stages.map((s) => (s[0] === 'overdue' || s[0] === 'blocked' ? ['progress', s[1]] : s))
     }));
   }
@@ -163,7 +163,8 @@
   /* ---------- Router ---------- */
   const LIST_IDS = PH.LIST_SCENARIOS.map((x) => x.id);
   function parseHash() {
-    const raw = location.hash.replace(/^#/, '') || '/onboarding';
+    /* KD Hospitals had another number until 31 Dec 2026. Links copied before then still open. */
+    const raw = location.hash.replace(/^#/, '').replace('PRV-10048', 'PRV-10047') || '/onboarding';
     const qi = raw.indexOf('?');
     const path = qi > -1 ? raw.slice(0, qi) : raw;
     const q = new URLSearchParams(qi > -1 ? raw.slice(qi + 1) : '');

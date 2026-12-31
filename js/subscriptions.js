@@ -11,7 +11,7 @@
     { id: 'SUB-1034', prv: 'PRV-10034', name: 'Heart Institute', plan: 'professional', by: 'Yearly', fee: 1350000, st: 'active', next: '2027-08-18', end: '2028-08-17', due: 212400, late: 'in grace' },
     { id: 'SUB-1042', prv: 'PRV-10042', name: 'Metro Physio Clinics', plan: 'professional', by: 'Yearly', fee: 1350000, st: 'active', next: '2027-08-03', end: '2028-08-02', due: 17700 },
     { id: 'SUB-1029', prv: 'PRV-10029', name: 'Eye Hospital', plan: 'starter', by: 'Quarterly', fee: 128250, st: 'suspended', next: '2026-12-11', end: '2027-06-08', due: 151335, late: 'grace ended' },
-    { id: 'SUB-1047', prv: 'PRV-10047', name: 'KD Hospitals', plan: 'enterprise', custom: true, by: 'Yearly', fee: 4200000, st: 'waiting', next: '2027-11-18', end: '2028-11-15' }
+    { id: 'SUB-1047', prv: 'PRV-10047', name: 'KD Hospitals', plan: 'enterprise', custom: true, by: 'Yearly', fee: 4200000, st: 'waiting', next: '2027-11-18', end: '2028-11-17' }
   ];
   const PER = { Monthly: ['mo', 1], Quarterly: ['qtr', 3], Yearly: ['yr', 12] };
   const STATUS = [['active', 'Active', '#2E9E6A'], ['waiting', 'Awaiting activation', '#4650C6'], ['grace', 'Grace period', '#C27803'], ['suspended', 'Suspended', '#C2410C'], ['cancelled', 'Cancelled', '#8C93AE']]

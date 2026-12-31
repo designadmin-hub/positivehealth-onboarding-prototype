@@ -181,7 +181,7 @@
   };
   PH.defaultOrgScenario = function (p) {
     if (p.isNew) return 'fresh';
-    if (p.id === 'PRV-10048' || p.stages[0][0] !== 'done') return 'progress';
+    if (p.id === 'PRV-10047' || p.stages[0][0] !== 'done') return 'progress';
     return 'complete';
   };
 
