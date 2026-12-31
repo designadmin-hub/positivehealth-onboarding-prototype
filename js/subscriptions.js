@@ -31,17 +31,14 @@
   const quarter = (m) => Math.round(m * 3 * 0.95), year = (m) => Math.round(m * 12 * 0.9);
   const digits = (t) => Number(String(t).replace(/\D/g, ''));
   const many = (n, one, more) => n + ' ' + (n === '1' ? one : more);
-  /* A new version goes to js/pricing.js, so Plans and Pricing shows it too. Without its publish(), it is kept here. */
-  const own = Vue.reactive({ to: {} });
-  const release = (id, fee) => { if (PH.PRICING.publish) PH.PRICING.publish(id, fee); else own.to = Object.assign({}, own.to, { [id]: { ver: planOf(id).ver + 1, fee } }); };
-  const restore = () => { if (PH.PRICING.restore) PH.PRICING.restore(); own.to = {}; };
+  /* PH.PRICING.publish() gives a plan its next version and restore() puts the first ones back. Plans and Pricing shows the same ones. */
   const plans = computed(() => PH.PRICING.PLANS.map((p) => {
     const row = (k) => p.rows.find((r) => r[0] === k) || [], users = row('Users'), facs = row('Facilities'), setup = row('Setup'), m = MORE[p.id], n = digits(p.ver), fee = digits(p.price);
     const count = (v) => /^\d/.test(v || '');
-    return Object.assign({
+    return {
       id: p.id, l: p.l, ver: n, fee, from: /^From/.test(p.price), on: ROWS.filter((r) => r.plan === p.id).length,
       feats: [m.beds, count(users[1]) ? users[1] + ' users' + (users[2] ? ' · ' + users[2] : '') : 'Unlimited users', count(facs[1]) ? many(facs[1], 'facility', 'facilities') : 'Unlimited facilities', m.mods, m.help, digits(setup[1]) ? 'Setup ' + setup[1] + ' one-time' : 'Setup quoted per contract']
-    }, own.to[p.id]);
+    };
   }));
   const planOf = (id) => plans.value.find((p) => p.id === id);
 
@@ -54,14 +51,14 @@
   };
   const edit = (id, fee) => { S.fresh = ''; S.drawer = { id, fee: fee == null ? String(planOf(id).fee) : fee, busy: false }; };
   const setUrl = (s) => { S.scenario = s; history.replaceState(null, '', location.hash.split('?')[0] + (s === 'default' ? '' : '?s=' + s)); PH.store.route.s = s === 'default' ? null : s; };
-  /* first: the page opened by itself, so versions published on the Plans and Pricing page stay */
+  /* first: the page opened by itself, so versions published on the Plans and Pricing page stay. These two states start from the first prices. */
   const apply = (page, s, first) => {
     PH.bumpGen();
-    if (!first || s === 'published') restore();
+    if (!first || s === 'changed' || s === 'published') PH.PRICING.restore();
     Object.assign(S, start(), { ready: true, page, scenario: s, status: 'loading' });
     if (s === 'suspended') S.tab = 'suspended';
     if (s === 'nomatch') S.q = 'Apollo';
-    if (s === 'published') release('starter', 48000);
+    if (s === 'published') PH.PRICING.publish('starter', 48000);
     if (s !== 'loading') PH.later(PH.delay(first ? 600 : 320), () => {
       S.status = s === 'error' ? 'error' : 'ready';
       if (s === 'edit') edit('starter');
@@ -182,7 +179,7 @@
           const fee = to.value;
           d.busy = true;
           PH.later(PH.delay(800), () => {
-            release(d.id, fee);
+            PH.PRICING.publish(d.id, fee);
             d.busy = false;
             S.fresh = d.id;
             shut();
@@ -219,7 +216,7 @@
     scenario: () => S.scenario,
     setScenario(s, r) { apply(r.step, s); setUrl(s); },
     restart(r) { apply(r.step, S.scenario); },
-    reset() { restore(); Object.assign(S, start(), { ready: false, page: 'list', scenario: 'default', role: 'admin' }); },
+    reset() { PH.PRICING.restore(); Object.assign(S, start(), { ready: false, page: 'list', scenario: 'default', role: 'admin' }); },
     proto: { name: 'Subscriptions', items: [
       { id: 'sub-list', label: 'Subscriptions', hash: () => '#/subscriptions', match: (r) => r.name === 'subscriptions' && r.step === 'list' },
       { id: 'sub-plans', label: 'Plan catalogue', hash: () => '#/subscriptions/plan-catalogue', match: (r) => r.name === 'subscriptions' && r.step === 'plans' }

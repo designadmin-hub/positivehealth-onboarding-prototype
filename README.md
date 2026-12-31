@@ -257,7 +257,7 @@ These screens carry the content of the old app’s screens and nothing else. Its
 - A column sorts up, then down, then goes back to the list’s own order. **Recurring** compares what each price comes to a month. Nothing outstanding stays at the end.
 - An overdue amount says so under the amount, with an icon, and whether the grace period still runs. The old screen had that note beside the status.
 - The old screens don’t show what a subscription opens, so the rows only inform.
-- **Edit draft** changes the monthly price and shows the three prices now and after. A quarter takes 5% off and a year 10%. **Publish** stays off until the price changes, then gives the plan its next version. The subscriptions keep their prices.
+- **Edit draft** changes the monthly price and shows the three prices now and after. A quarter takes 5% off and a year 10%. **Publish** stays off until the price changes, then gives the plan its next version, here and in Plans and Pricing. The subscriptions keep their prices.
 - The plans come from `js/pricing.js`: name, version, price, users, facilities and setup. Beds, modules and support are only in the plan catalogue, as are the unlimited users and facilities of Enterprise.
 - A read-only viewer doesn’t see **Edit draft**.
 
