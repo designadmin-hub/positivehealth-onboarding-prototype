@@ -13,6 +13,10 @@ The hospital's own administration app. It has the same layout as Platform Admin,
 
 A page or a dialog has one solid button (`b1`), its main action. Row actions are outlined or icons, and what is chosen (the open menu item, a filter) is a soft tint. The Front desk app follows the same rule and shares `css/shell.css`.
 
+## Outlines
+
+Outlines in the primary colour are subtle: `--p-l` on outlined buttons and banners, `--p-200` on what is chosen or hovered. `--p-400` with a soft ring on the field in use. Full strength (`--p-e`) is only for keyboard focus on buttons and links, ticked boxes and tab underlines.
+
 ## Files
 
 - `js/store.js`: sample data, the side menu, state and routing.

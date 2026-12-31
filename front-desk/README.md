@@ -35,6 +35,7 @@ A page or a dialog has one solid button (`b1`), its main action. Everything else
 - Tabs are text with an underline. What is chosen (menu item, step, side by side choice, day, time) is a soft tint with a border.
 - A button with only an icon is `b2 fd-ib`, with an `aria-label` and a `title`.
 - In Registration, Next is the solid one until the last step, and then Register and open OPD case is.
+- Outlines in the primary colour are subtle: `--p-l` on buttons and banners, `--p-200` on what is chosen or hovered. `--p-e` is only for keyboard focus and controls.
 
 ## The data
 
