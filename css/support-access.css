@@ -3,7 +3,7 @@
 
 /* The old list has no column headings, so they are only read out */
 .sup-t.t{table-layout:fixed;min-width:0}.sup-t thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.sup-c1{width:21%}.sup-c3{width:128px}.sup-c4{width:112px}.sup-c5{width:252px}
+.sup-c1{width:21%}.sup-c3{width:142px}.sup-c4{width:112px}.sup-c5{width:252px}
 /* The rows only inform. What can be done with one is at its end. */
 .cat .sup-t tbody tr{cursor:default}.cat .sup-t tbody tr:hover>*,.cat .sup-t tbody tr:focus-within>*{background:none}
 .sup-u{display:flex;align-items:center;gap:12px;min-width:0}.sup-u>div{flex:1;min-width:0}.sup-u b{display:block;font-size:14px;line-height:20px}
@@ -18,8 +18,9 @@
 .sup-s{display:flex;border:1px solid #CDD2E0;border-radius:10px;background:#fff;overflow:hidden;transition:border-color .2s,box-shadow .2s}.sup-s:focus-within{border-color:#4650C6;box-shadow:0 0 0 3px rgba(70,80,198,.18)}
 .sup-s span{display:flex;align-items:center;padding:0 13px;border-right:1px solid #E2E5EF;background:#F4F5FA;font-size:14px;font-weight:600;color:#4A5070}.sup-s input{flex:1;min-width:0;height:42px;box-sizing:border-box;padding:0 14px;border:0;outline:0;background:none;font:inherit;font-size:14px;color:#1B1F3B}
 
-/* A little less room: the columns move closer together */
-@container tw (max-width:1040px){.cat .sup-t tr>:not(:first-child){padding-left:8px}.cat .sup-t tr>:not(:last-child){padding-right:8px}.cat .sup-t tr>:last-child{padding-right:20px}.sup-c1{width:238px}.sup-c3{width:114px}.sup-c4{width:88px}.sup-c5{width:246px}}
+/* A little less room: the columns move closer together, so a line of text fits before it wraps */
+@container tw (max-width:1180px){.cat .sup-t tr>:not(:first-child){padding-left:8px}.cat .sup-t tr>:not(:last-child){padding-right:8px}.cat .sup-t tr>:last-child{padding-right:20px}.sup-c1{width:238px}.sup-c3{width:130px}.sup-c4{width:90px}.sup-c5{width:246px}}
+@container tw (max-width:1040px){.sup-c3{width:114px}.sup-c4{width:88px}}
 /* Narrow: each session becomes a small block, with its status beside the name */
 @container tw (max-width:860px){
 .sup-t,.sup-t tbody{display:block}.sup-t colgroup{display:none}
