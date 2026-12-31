@@ -65,7 +65,7 @@ Registered for the whole app, so a page needs no `components`. The props are in 
 | `<summary-card title :rows :badge>`, `<facts :rows>` | what is filled in so far |
 | `<clinician-pick v-model>`, `<time-pick :doctor v-model:date v-model:time>` | who and when |
 | `<banner kind title :on-close>`, slot `action` | a message on the page |
-| `<sheet title note side wide @close>`, slot `foot` | a dialog, or with `side` a drawer; `v-if` inside `<teleport to="#layer"><transition name="modal">` (`"pd"` for a drawer) |
+| `<sheet title note side wide @close>`, slot `foot` | a dialog, or with `side` a drawer; `v-if` inside `<teleport defer to="#layer"><transition name="modal">` (`"pd"` for a drawer) |
 | `<pill :s>`, `<pager v-model:page :total>`, `<icon n>`, `<info-tip about text>`, `<tog>` | small parts |
 
 Layout classes: `.fd-two` with `.fd-col` for a form beside its summary, `.fd-g` (and `.two`, `.full`) for fields, `.fd-acts` for buttons. From Hospital Admin: `.b1`, `.b2`, `.sm`, `.bad`, `.lnk`, `.f`, `.t` tables, `.kpis`, `.fb`, `.pl`, `.state`.
