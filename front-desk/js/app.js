@@ -80,6 +80,12 @@
     else if (e.key.toLowerCase() === 'p') P.open = !P.open;
   });
 
+  /* A button that leads to another menu goes away with its page: put the focus on the new page */
+  Vue.watch(() => S.page, () => [60, 500].forEach((ms) => setTimeout(() => {
+    const a = document.activeElement, m = document.getElementById('main-content');
+    if (m && (!a || a === document.body)) m.focus({ preventScroll: true });
+  }, ms)));
+
   PH.startRouter();
   const app = Vue.createApp(App);
   Object.keys(PH.shared).forEach((k) => app.component(k, PH.shared[k]));
