@@ -24,6 +24,8 @@ It also has the **Module Catalogue** flow, under Products in the side menu: the 
 
 **Orders and Quotes**, also under Commercial and Support, has online checkouts and sales quotes in one list, and the drawer that writes a quote. See [Orders and quotes](#orders-and-quotes).
 
+**Subscriptions**, also under Commercial and Support, shows what each provider pays PositiveHealth, and the plan catalogue. See [Subscriptions](#subscriptions).
+
 Every other menu in the sidebar opens a page that says its screen is still to be designed.
 
 ### Side menu
@@ -238,6 +240,23 @@ One page, at `#/orders`, under **Commercial and Support**. It carries the conten
 - “Paid this month” says November 2026, as the old screen does, although today is 2 December.
 - A read-only viewer sees the list without the buttons.
 
+## Subscriptions
+
+These screens carry the content of the old app’s screens and nothing else. Its two tabs are still tabs, because a side menu would squeeze the seven columns.
+
+| Address | Screen |
+| --- | --- |
+| `#/subscriptions` | Subscriptions: each provider’s plan, billing, recurring price, next invoice, contract end and what is outstanding |
+| `#/subscriptions/plan-catalogue` | Plan catalogue: the three plans, and **Edit draft** |
+
+- The filters show how many subscriptions each status has, among the ones the search finds. A status without any can’t be picked. Search looks at the provider’s name and the SUB and PRV numbers.
+- A column sorts up, then down, then goes back to the list’s own order. **Recurring** compares what each price comes to a month. Nothing outstanding stays at the end.
+- An overdue amount says so under the amount, with an icon, and whether the grace period still runs. The old screen had that note beside the status.
+- The old screens don’t show what a subscription opens, so the rows only inform.
+- **Edit draft** changes the monthly price and shows the three prices now and after. A quarter takes 5% off and a year 10%. **Publish** stays off until the price changes, then gives the plan its next version. The subscriptions keep their prices.
+- The plans come from `js/pricing.js`: name, version, price, users, facilities and setup. Beds, modules and support are only in the plan catalogue, as are the unlimited users and facilities of Enterprise.
+- A read-only viewer doesn’t see **Edit draft**.
+
 ## Prototype controls
 
 Click **Prototype controls** in the header, or press **P**, to open the panel. Pick a **Screen** and a **Scenario** from the two dropdowns; the screen changes live. The button beside Scenario restarts it.
@@ -267,6 +286,8 @@ Click **Prototype controls** in the header, or press **P**, to open the panel. P
 | Edit assessment form | The page · Preview open · Field added · Details missing · Draft · In review · Retiring, to confirm · Retired · Loading · Couldn’t load |
 | Licence register | The page · Cardiology · Dentistry · Nothing in the speciality · Search finds nothing · Loading · Couldn’t load |
 | Allergies, Medicines, Conditions, Safety and communication, under Clinical alerts | The page · Adding a term · Adding, details missing · Term added (Medicines) · Search finds nothing · Loading · Couldn’t load |
+| Subscriptions | Five subscriptions · Suspended only · Search finds nothing · Loading · Couldn’t load |
+| Plan catalogue, under Subscriptions | Three plans · Editing a draft · Editing, price changed · Editing, price missing · New version published · Loading · Couldn’t load |
 | Trials | 30 days, 10 users, 50 patients · five combinations with 14 days · A trial extended · Loading · Couldn’t load |
 | Module configuration | No draft · Draft, not published · Unsaved changes · Read-only · Loading · Couldn’t load |
 | Note templates, SOAP progress note v2.1 | Version 2.1 is a draft · Version 2.1 is in review · Read-only |
@@ -285,6 +306,7 @@ Finer controls:
 - **Masters and Terminology:** who is signed in.
 - **Plans and Pricing:** who is signed in.
 - **Clinical Content Library:** who is signed in.
+- **Subscriptions:** who is signed in.
 - **Trials:** who is signed in.
 - **Orders and Quotes:** who is signed in.
 - **Everywhere:** slow network and reduce motion.
@@ -331,6 +353,7 @@ Vue 3 and the fonts load from a CDN, so you need an internet connection.
 - `js/apps-channels.js`, `css/apps-channels.css`: Apps and Channels.
 - `js/content-library.js`, `css/content-library.css`: Clinical Content Library. `js/content-library-form.js` has the page that edits a form, and its preview.
 - `js/renewals.js`, `css/renewals.css`: Renewals.
+- `js/subscriptions.js`, `css/subscriptions.css`: Subscriptions. It reads the plans from `js/pricing.js`.
 - `js/trials.js`, `css/trials.css`: Trials.
 - `js/orders.js`, `css/orders.css`: Orders and Quotes.
 - `js/controls.js`: the prototype controls panel.

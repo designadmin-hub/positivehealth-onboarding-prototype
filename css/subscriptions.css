@@ -1,1 +1,56 @@
-/* Subscriptions: its own styles go here. Colours, buttons, fields, tables and the tinted band come from app.css and catalogue.css. */
+/* Subscriptions. Colours, buttons, fields, tables, the plan cards and the tinted band come from app.css and catalogue.css. */
+.sbs .h1-r>.inf{margin-top:3px}
+/* Two pages, so two tabs: a side menu would squeeze the seven columns */
+.sbs-n{display:flex;gap:28px;margin-bottom:-4px;border-bottom:1px solid var(--edge)}
+.sbs-n a{position:relative;display:flex;align-items:center;height:42px;border-radius:6px 6px 0 0;font-size:14.5px;font-weight:700;color:#4A5070;text-decoration:none;transition:color .15s}.sbs-n a:hover{color:#1B1F3B}
+.sbs-n a::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:#4650C6;transform:scaleX(0);transition:transform .22s var(--ease)}
+.sbs-n a[aria-current]{color:#2F379E}.sbs-n a[aria-current]::after{transform:none}
+
+/* ---------- The list ---------- */
+.sbs .tbar{padding:12px 20px}.sbs .tbar .search{flex:1 1 230px;max-width:320px}
+.sbs .tbar .fb:disabled{border-style:dashed;background:none;color:#5A6080;cursor:default;transform:none}
+.sbs-t{table-layout:fixed}.sbs-t th:nth-child(1){width:17.5%}.sbs-t th:nth-child(2){width:19.5%}.sbs-t th:nth-child(3){width:9.5%}.sbs-t th:nth-child(4){width:13.5%}.sbs-t th:nth-child(5){width:11%}.sbs-t th:nth-child(6){width:11%}
+.cat .sbs-t thead th{height:42px;font-size:12.5px;color:#4A5070}.sbs-t .th-b:disabled{cursor:default;background:none}
+/* The rows only inform, so nothing lights up under the pointer */
+.cat .sbs-t tbody tr{cursor:default}.sbs-t tbody tr:hover>*,.sbs-t tbody tr:focus-within>*{background:none}
+.cat .sbs-t tbody tr>*{padding-top:14px;padding-bottom:14px;vertical-align:top;font-size:13.5px;line-height:20px;font-variant-numeric:tabular-nums}
+.sbs-t tbody th b{display:block;font-size:14px}.sbs-t .st{margin-top:2px;font-size:12.5px;line-height:18px;color:#3A3F5C;gap:7px}
+.sbs-v{display:block;font-weight:600}.sbs-v>span{white-space:nowrap}.sbs-t .sub-t{margin-top:2px}.sbs-t .mono{font-size:12px;letter-spacing:-.01em}.sbs-t .mono>span{white-space:nowrap}
+.sbs-t td b{font-weight:700}.sbs-t td b.bad{color:var(--bad)}
+.sbs-o{display:flex;align-items:center;gap:5px;margin-top:2px;font-size:12.5px;line-height:18px;font-weight:700;color:var(--bad);white-space:nowrap}.sbs-o .ic{stroke-width:2.1}
+.sbs-t mark{border-radius:3px;background:#FFE9A8;color:inherit}
+.sbs .state>button{margin-top:8px}.sbs .state p+button{margin-top:0}
+/* Less room: the cells move closer together */
+@container tw (min-width:921px) and (max-width:1000px){.cat .sbs-t tr>:not(:first-child){padding-left:9px}.cat .sbs-t tr>:nth-child(n){padding-right:9px}.cat .sbs-t th:nth-child(1){width:18.4%}.cat .sbs-t th:nth-child(2){width:17.2%}.cat .sbs-t th:nth-child(3){width:8.6%}.cat .sbs-t th:nth-child(4){width:12.6%}.cat .sbs-t th:nth-child(5){width:11.5%}.cat .sbs-t th:nth-child(6){width:12%}.sbs-t .mono{font-size:11.5px}}
+/* Narrow: each row becomes a small block, with the column names beside the values */
+@container tw (max-width:920px){
+.sbs .tbar .search{order:-1;flex-basis:100%;max-width:none}.sbs .tbar .fb{padding:0 10px}
+.sbs-t,.sbs-t tbody,.sbs-t thead{display:block}
+.cat .sbs-t thead tr{display:flex;flex-wrap:wrap;gap:4px 18px;padding:9px 20px;background:#F7F8FC;border-bottom:1px solid #EDEFF4}
+.cat .sbs-t thead th:nth-child(n){width:auto;height:auto;padding:0;border:0;background:none;line-height:24px}.sbs-t .th-b:not(.on) .ic{display:none}
+.cat .sbs-t tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px;padding:16px 20px;border-bottom:1px solid #EDEFF4}.cat .sbs-t tbody tr:last-child{border-bottom:0}
+.cat .sbs-t tbody tr>:nth-child(n){width:auto;padding:0;border:0}.sbs-t tbody th{grid-column:1/-1}
+.sbs-t td[data-l]::before{content:attr(data-l);display:block;font-size:12px;line-height:17px;font-weight:500;color:#5A6080}
+}
+@container tw (max-width:540px){
+.sbs .tbar{padding:12px 16px}.sbs .tbar .search{height:44px}.sbs .tbar .search input{font-size:16px}
+.cat .sbs-t thead tr{padding:9px 16px}.cat .sbs-t tbody tr{grid-template-columns:repeat(2,minmax(0,1fr));padding:16px}.sbs-t .mono{font-size:11.5px;letter-spacing:-.03em}
+}
+
+/* ---------- The plan catalogue ---------- */
+.sbs-c{display:flex;flex-direction:column;gap:16px}.sbs-c .pr-c{border-color:var(--edge)}.sbs-c .pr-c .pr-t{padding-top:10px;padding-bottom:10px}.sbs-c .pr-h{min-height:28px}.sbs-c .pr-p b{margin-right:3px}
+.sbs-p{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid #E2E5EF;border-radius:12px}
+/* The plan cards list their terms in rows. These two sit side by side. */
+.pr-c dl.sbs-p{margin:0 0 14px}.pr-c dl.sbs-p>div{display:block;min-height:0;padding:9px 14px 10px;border-top:0}.pr-c dl.sbs-p>div+div{border-left:1px solid #E2E5EF}
+.pr-c .sbs-p dt{font-size:12.5px;line-height:18px}.pr-c .sbs-p dd{margin-top:1px;font-size:14.5px;line-height:21px;font-weight:700;font-variant-numeric:tabular-nums}
+.sbs-f{list-style:none;margin:0 0 16px;padding:0;font-size:13.5px;line-height:20px;color:#3A3F5C}.sbs-f li{display:flex;gap:9px;padding:3px 0}.sbs-f .ic{width:15px;height:15px;margin-top:3px;stroke-width:2.3;color:var(--ok)}
+.sbs-b{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:auto;padding-top:14px;border-top:1px solid #EEF0F6}.pr-c .sbs-b .b2{align-self:auto}
+.sbs-nb{margin:0;font-size:13.5px;line-height:20px;color:#4A5070}
+
+/* ---------- Edit draft ---------- */
+.sbs .sbs-dl{margin:0;font-size:13px;line-height:20px;color:#4A5070}.sbs-dl .tag{margin:0}
+.sbs-d{width:100%;border-collapse:collapse;font-size:14px;line-height:20px;font-variant-numeric:tabular-nums}
+.sbs-d th,.sbs-d td{padding:11px 16px;text-align:left;font-weight:500}.sbs-d thead{background:#F1F3FA}.sbs-d thead th{padding-top:9px;padding-bottom:9px;font-size:12.5px;font-weight:700;color:#4A5070}
+.sbs-d tbody tr>*{border-top:1px solid #E6E8F0}.sbs-d tbody th{color:#4A5070}.sbs-d th:last-child,.sbs-d td:last-child{background:#F4F5FE;font-weight:700}.sbs-d thead th:last-child{background:#E4E7FB;color:#2F379E}.sbs-d td.new{color:#2F379E}
+.sbs .pd .note{margin:0}
+@media (max-width:520px){.sbs-d th,.sbs-d td{padding-left:12px;padding-right:12px}.sbs #sbs-fee{font-size:16px}}
