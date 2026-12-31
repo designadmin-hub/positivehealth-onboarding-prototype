@@ -27,6 +27,15 @@ The hospital staff's workspace, as the front desk uses it: booking a patient, re
 - Scenarios of a menu: `PH.scenarios['waiting-room'] = [{ id, label, run() {} }]`. `run` gets fresh data to change.
 - Styles: class names start with the menu's prefix (`md-`, `rg-`, `pt-`, `cn-`, `wr-`, `pk-`, `ap-`). Colours are the variables from `theme.js` (`--p`, `--p-on`, `--p-h`, `--p-e` for borders and icons, `--p-t` and `--p-d` for text, `--p-50` to `--p-400`), never a fixed teal.
 
+## One main button
+
+A page or a dialog has one solid button (`b1`), its main action. Everything else is quieter:
+
+- An action on every row is `b2 fd-rb`: outlined, and solid on the row that is hovered or in use. A row's way to another page is a link, `fd-go`, with an arrow.
+- Tabs are text with an underline. What is chosen (menu item, step, side by side choice, day, time) is a soft tint with a border.
+- A button with only an icon is `b2 fd-ib`, with an `aria-label` and a `title`.
+- In Registration, Next is the solid one until the last step, and then Register and open OPD case is.
+
 ## The data
 
 `S.bookings`, one list for every menu:

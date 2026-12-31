@@ -6,10 +6,10 @@
   const S = PH.store;
 
   /* Tokens typed but not used yet, by booking, and the row that has just moved. Both lists share them, and a new scenario clears them. */
-  const tokens = reactive({}), moved = ref(null);
+  const tokens = reactive({}), adding = ref(null), moved = ref(null);
   let timer = 0;
   const mark = (id) => { moved.value = id; clearTimeout(timer); timer = setTimeout(() => { moved.value = null; }, 8000); };
-  watch(() => S.run, () => { Object.keys(tokens).forEach((k) => { delete tokens[k]; }); moved.value = null; });
+  watch(() => S.run, () => { Object.keys(tokens).forEach((k) => { delete tokens[k]; }); adding.value = null; moved.value = null; });
 
   /* The row that had the focus is gone, so the one that took its place gets it, or else the list's name. The row and not its button: a second Enter must not mark the next person. */
   const focusAfter = (e, at) => {
@@ -22,6 +22,7 @@
     setup() {
       const rows = computed(PH.expected);
       const arrive = (b, at, e) => {
+        adding.value = null;
         PH.markArrived(b.id, tokens[b.id]);
         delete tokens[b.id];
         mark(b.id);
@@ -33,7 +34,12 @@
           nextTick(() => { const row = document.querySelector('.wr-ex [data-id="' + x.id + '"]'); if (row) row.focus(); });
         } });
       };
-      return { rows, tokens, moved, arrive, who: PH.consultantOf, fee: PH.feeLabel, reg: (b) => PH.link('registration', '', { booking: b.id }) };
+      /* The token box opens on demand. It closes when the row is left or on Escape, and what was typed stays on the button. */
+      const say = (b) => (tokens[b.id] || '').trim();
+      const add = (b, e) => { const form = e.target.closest('form'); adding.value = b.id; nextTick(() => { const i = form.querySelector('input'); i.focus(); i.select(); }); };
+      const close = (e) => { const form = e.target.closest('form'); adding.value = null; nextTick(() => form.querySelector('.wr-tk').focus()); };
+      const left = (b, e) => { if (adding.value === b.id && !e.target.closest('.wr-tk') && !e.currentTarget.contains(e.relatedTarget)) adding.value = null; };
+      return { rows, tokens, adding, say, add, close, left, moved, arrive, who: PH.consultantOf, fee: PH.feeLabel, reg: (b) => PH.link('registration', '', { booking: b.id }) };
     },
     template: `<section class="card fd-pn flush wr-l wr-ex" aria-labelledby="wr-ex-h">
 <div class="fd-pn-h"><div><h3 id="wr-ex-h" tabindex="-1">Expected<span class="pl pl-ind">{{ rows.length }}</span></h3><p>Booked for today and not arrived yet</p></div></div>
@@ -44,8 +50,8 @@
 <th role="rowheader" scope="row" class="wr-who"><b>{{ b.name }}</b><span v-if="b.uhid">UHID {{ b.uhid }}</span><span v-else><em>Not registered yet</em><span><i aria-hidden="true"> · </i>Booking {{ b.ref }}</span></span></th>
 <td role="cell" class="wr-con">{{ who(b) }}</td>
 <td role="cell" class="wr-fee"><pill v-if="b.pay === 'due'" :s="fee(b)"></pill><template v-else>{{ fee(b) }}</template></td>
-<td role="cell" class="wr-act"><form v-if="b.uhid" @submit.prevent="arrive(b, i, $event)"><input class="f" type="text" v-model="tokens[b.id]" placeholder="Token (optional)" :aria-label="'Token for ' + b.name + ' (optional)'" autocomplete="off" spellcheck="false" maxlength="12"><button type="submit" class="b1" :aria-label="'Mark arrived: ' + b.name">Mark arrived</button></form>
-<a v-else class="b2" :href="reg(b)" :aria-label="'Register first: ' + b.name">Register first</a></td>
+<td role="cell" class="wr-act"><form v-if="b.uhid" @submit.prevent="arrive(b, i, $event)" @focusout="left(b, $event)"><button v-if="adding !== b.id" type="button" class="wr-tk" :aria-label="(say(b) ? 'Change token ' + say(b) : 'Add token') + ' for ' + b.name" @click="add(b, $event)"><icon v-if="!say(b)" n="plus" :size="15"></icon><span>{{ say(b) ? 'Token ' + say(b) : 'Add token' }}</span></button><input v-else @keydown.esc.stop.prevent="close" class="f" type="text" v-model="tokens[b.id]" placeholder="Token (optional)" :aria-label="'Token for ' + b.name + ' (optional)'" autocomplete="off" spellcheck="false" maxlength="12"><button type="submit" class="b2 fd-rb" :aria-label="'Mark arrived: ' + b.name">Mark arrived</button></form>
+<a v-else class="fd-go" :href="reg(b)" :aria-label="'Register first: ' + b.name">Register first<icon n="arrowR"></icon></a></td>
 </tr></tbody></table>
 <div v-else class="state"><span class="state-ic"><icon n="checkC" :size="22"></icon></span><h3>Nobody is expected</h3></div>
 </section>`

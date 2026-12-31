@@ -14,7 +14,7 @@
   PH.screens['my-day'] = {
     template: `
 <page-bar :title="'Hello, ' + me.f" text="Who to help next at the front desk"><template #actions>
-<button type="button" class="b2" :aria-busy="busy ? 'true' : null" @click="refresh"><icon n="refresh" :class="{'md-spin': busy}"></icon>Refresh</button>
+<button type="button" class="b2 fd-ib" aria-label="Refresh" title="Refresh" :aria-busy="busy ? 'true' : null" @click="refresh"><icon n="refresh" :class="{'md-spin': busy}"></icon></button>
 <button type="button" class="b1" @click="newPatient"><icon n="plus"></icon>New patient</button></template></page-bar>
 <dl class="kpis md-k"><div v-for="k in figures" :key="k.l" class="kpi"><dt class="kpi-l">{{ k.l }}</dt><dd class="kpi-v">{{ k.v }}</dd></div></dl>
 <div class="md-tabs" role="tablist" aria-label="My day" @keydown="keys"><button v-for="t in tabs" :key="t.id" type="button" role="tab" :id="'md-t-' + t.id" :aria-selected="t === tab ? 'true' : 'false'" aria-controls="md-panel" :tabindex="t === tab ? 0 : -1" @click="open(t)"><icon :n="t.i" :size="18"></icon>{{ t.l }}</button></div>

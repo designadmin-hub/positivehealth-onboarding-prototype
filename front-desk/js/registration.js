@@ -298,7 +298,7 @@
 <template v-else>
 <panel title="Documents · KYC" flush>
 <div class="rg-id"><field label="Photo ID type" v-slot="x"><pick v-bind="x" :options="L.idType" v-model="f.idType"></pick></field></div>
-<div class="rg-row" data-k="photo" tabindex="-1"><div class="rg-q"><b>Photo ID · {{ f.idType }}</b><span>{{ f.photo ? 'Original seen · no copy kept' : 'Required · check the original and scan it' }}</span></div><div class="rg-do"><pill :s="f.photo ? 'Done' : 'Required'"></pill><button v-if="!f.photo" type="button" class="b1 sm" @click="verify = true">Verify and scan</button></div><p v-if="err('photo')" class="ferr">{{ err('photo') }}</p></div>
+<div class="rg-row" data-k="photo" tabindex="-1"><div class="rg-q"><b>Photo ID · {{ f.idType }}</b><span>{{ f.photo ? 'Original seen · no copy kept' : 'Required · check the original and scan it' }}</span></div><div class="rg-do"><pill :s="f.photo ? 'Done' : 'Required'"></pill><button v-if="!f.photo" type="button" class="b2 sm" @click="verify = true">Verify and scan</button></div><p v-if="err('photo')" class="ferr">{{ err('photo') }}</p></div>
 <div class="rg-row"><div class="rg-q"><b>Referral letter</b><span>Not needed · self-referred walk-in</span></div><div class="rg-do"><pill s="Done"></pill></div></div></panel>
 
 <panel title="ABHA" note="Recorded only, not verified"><div class="rg-g2"><field label="ABHA number" v-slot="x"><input class="f" v-bind="x" v-model="f.abha" inputmode="numeric" autocomplete="off"></field></div></panel>
@@ -316,7 +316,7 @@
 <div v-if="at === 2" class="rg-md"><button type="button" class="b2 sm" :aria-expanded="more ? 'true' : 'false'" @click="more = !more">{{ more ? 'Hide details' : 'Show details' }}</button></div>
 <div class="card rg-foot"><button v-if="at > 0" type="button" class="b2" @click="open(STEPS[at - 1].id)"><icon n="chevL"></icon>Back</button><span>Step {{ at + 1 }} of 4 · {{ STEPS[at].l }}</span>
 <button v-if="at < 3" type="button" class="b1" @click="open(STEPS[at + 1].id)">Next · {{ STEPS[at + 1].l }}</button>
-<button v-else-if="!d.done" type="button" class="b1 rg-last" :disabled="d.saving" @click="register">{{ d.saving ? 'Saving' : 'Register and open OPD case' }}</button></div>
+<button v-else-if="!d.done" type="button" class="b2 rg-last" :disabled="d.saving" @click="register">{{ d.saving ? 'Saving' : 'Register and open OPD case' }}</button></div>
 </div>
 
 <summary-card title="Registration summary" :rows="rows" :badge="badge">
@@ -325,7 +325,7 @@
 <p v-if="extras.length && asked" class="rg-ex"><b>Also needed:</b> <template v-for="(x, i) in extras" :key="x.k"><button type="button" @click="goTo(x.k)">{{ x.l }}</button>{{ i < extras.length - 1 ? ', ' : '' }}</template></p>
 <p v-else-if="extras.length" class="rg-ex">{{ extras.length }} more in the form · press Register and open OPD case to see which</p>
 <div class="rg-fee"><div><b>Consultation fee</b><b>{{ fee }}</b></div><seg small hide-label label="When to collect the consultation fee" :options="O.fee" v-model="f.fee" :disabled="d.saving"></seg><p>{{ f.fee === 'Collect later' ? 'The fee goes to the worklist as Collect fee · it must be paid before the consultant review' : 'It must be paid before the consultant review' }}</p></div>
-<div class="rg-acts"><button type="button" class="b1" :disabled="d.saving" @click="register"><span v-if="d.saving" class="rg-sp" aria-hidden="true"></span>{{ d.saving ? 'Saving' : 'Register and open OPD case' }}</button><button type="button" class="b2" :disabled="d.saving" @click="cancel">Cancel</button><p v-if="f.fee === 'Collect later'">Next: the fee shows on the worklist to collect.</p></div>
+<div class="rg-acts"><button type="button" :class="at < 3 ? 'b2' : 'b1'" :disabled="d.saving" @click="register"><span v-if="d.saving" class="rg-sp" aria-hidden="true"></span>{{ d.saving ? 'Saving' : 'Register and open OPD case' }}</button><button type="button" class="b2" :disabled="d.saving" @click="cancel">Cancel</button><p v-if="f.fee === 'Collect later'">Next: the fee shows on the worklist to collect.</p></div>
 </template>
 <div v-else class="rg-acts"><button type="button" class="b2" disabled aria-describedby="rg-pay">Collect consultation fee</button><p id="rg-pay">Fee collection comes with the payments page.</p><button type="button" class="b1" @click="later">Collect later<icon n="arrowR"></icon></button><p>{{ today ? 'Next: mark them arrived in the Waiting room.' : 'Next: Appointments.' }}</p></div>
 </summary-card>
