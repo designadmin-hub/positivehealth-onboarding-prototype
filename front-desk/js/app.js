@@ -19,7 +19,7 @@
   };
 
   const App = {
-    components: { ProtoPanel },
+    components: { ProtoPanel, RoleSwitch: PH.RoleSwitch },
     template: `
 <div class="app fd" :class="{rm: P.reduce, 'pp-open': P.open}">
 <a class="skip" href="#main-content" @click.prevent="focusMain">Skip to content</a>
@@ -36,7 +36,7 @@
 
 <div class="col">
 <header class="hdr"><h1 class="fd-h1">{{ menu.l }}</h1>
-<div class="hdr-r"><button type="button" class="proto-btn" aria-label="Prototype controls" :aria-expanded="P.open ? 'true' : 'false'" @click="P.open = !P.open"><icon n="sliders"></icon><span>Prototype controls</span><kbd>P</kbd></button>
+<div class="hdr-r"><button type="button" class="proto-btn" aria-label="Prototype controls" :aria-expanded="P.open ? 'true' : 'false'" @click="P.open = !P.open"><icon n="sliders"></icon><span>Prototype controls</span><kbd>P</kbd></button><role-switch></role-switch>
 <div class="hdr-d"><b>{{ today }}</b><span>{{ S.time }} IST</span></div>
 <div class="fd-me"><span class="ua" aria-hidden="true">{{ initials(me) }}</span><span><b>{{ me.f }} {{ me.l }}</b><span>{{ me.role }} · {{ me.dept }}</span></span></div>
 <button type="button" class="fd-out" aria-label="Sign out" @click="signOut"><icon n="logout"></icon><span>Sign out</span></button></div></header>
@@ -66,7 +66,7 @@
         toggleNav: () => { tip.value = null; PH.setNavMin(!S.ui.navMin); },
         picked: () => { S.ui.nav = false; tip.value = null; },
         yes: () => { const d = S.ui.dialog; S.ui.dialog = null; d.run(); },
-        signOut: () => { location.href = '../hospital-admin/login.html'; },
+        signOut: () => { location.href = '../hospital-admin/login.html?as=front-desk'; },
         focusMain: () => document.getElementById('main-content').focus()
       };
     }

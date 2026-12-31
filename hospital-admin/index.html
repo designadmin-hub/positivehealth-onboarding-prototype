@@ -30,7 +30,7 @@ window.PH_CSS = Promise.all(['shell', 'pages'].map(function (f) {
 <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
 <script>
 window.PH_CSS.then(function () {
-  ['theme', 'components', 'store', 'pages', 'branding', 'app'].forEach(function (f) {
+  ['theme', 'components', 'roles', 'store', 'pages', 'branding', 'app'].forEach(function (f) {
     var s = document.createElement('script');
     s.src = 'js/' + f + '.js?v=' + window.PH_V;
     s.async = false;

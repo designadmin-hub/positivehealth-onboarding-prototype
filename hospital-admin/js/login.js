@@ -58,7 +58,7 @@
     $('tabs').innerHTML = X.nav ? L.map((x, k) => `<button type="button" class="dot" data-s="${k}" aria-label="Slide ${k + 1} of ${L.length}"><i></i></button>`).join('') : '';
     $('foot').hidden = !X.foot; $('by').hidden = !X.credit;
     document.body.classList.toggle('is3d', !!X.three); if (X.three) load(X.three);
-    history.replaceState(null, '', '?v=' + X.no);
+    history.replaceState(null, '', '?v=' + X.no + (desk ? '&as=front-desk' : ''));
     go(0, true); fit();
   }
   function setPlay(on) { playing = on; veil = 1; const b = $('play'); b.innerHTML = ic(on ? PAUSE : PLAY); b.setAttribute('aria-label', on ? 'Pause animation' : 'Play animation'); b.title = b.getAttribute('aria-label'); draw(); }
@@ -81,6 +81,7 @@
   }
 
   /* ---------- form ---------- */
+  const desk = new URLSearchParams(location.search).get('as') === 'front-desk'; /* The front desk's Sign out leads here, and signing in leads back */
   const form = $('form'), mail = $('email'), pass = $('pass'), eye = $('see');
   const say = (el, msg) => { $(el.id + '-e').textContent = msg; if (msg) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid'); return !msg; };
   const mailMsg = () => !mail.value.trim() ? 'Enter your email address.' : /^\S+@\S+\.\S+$/.test(mail.value.trim()) ? '' : 'Enter a valid email address.';
@@ -91,7 +92,7 @@
     e.preventDefault();
     const a = say(mail, mailMsg()), b = say(pass, pass.value ? '' : 'Enter your password.');
     if (!a) mail.focus(); else if (!b) pass.focus();
-    else location.href = './'; /* Prototype: nothing is checked or sent. */
+    else location.href = desk ? '../front-desk/' : './'; /* Prototype: nothing is checked or sent. */
   });
 
   setPlay(playing);

@@ -5,6 +5,7 @@ The hospital staff's workspace, as the front desk uses it: booking a patient, re
 - Served with the other prototypes, at `/front-desk/`. No build step. Vue 3 from a CDN.
 - The content follows a recording of the old app. The people, doctors, phone numbers and emails are made up. "Today" is Thursday 31 December 2026, 14:30.
 - A menu that has no page yet says "This screen isn't designed yet".
+- **The role dropdown** beside Prototype controls shows who is signed in, Hospital admin or Front desk, and opens the other role's app or any front desk screen. It is `../hospital-admin/js/roles.js`, shared by both apps. Signing out and in again keeps the role.
 - **Prototype controls** (or press P) switch the screen and the scenario. `?s=loading` or `?s=error` in the address opens one directly. `/` goes to the search on a page.
 
 ## Who edits what
@@ -14,7 +15,7 @@ The hospital staff's workspace, as the front desk uses it: booking a patient, re
 | `index.html`, `js/store.js`, `js/shared.js`, `js/app.js`, `css/shared.css`, this file | the Front desk session only |
 | `js/<menu>.js`, `css/<menu>.css` | that menu's session only |
 
-`../hospital-admin/` gives the look: `css/shell.css`, `css/pages.css`, `js/theme.js` (the colours) and `js/components.js` (icons, switch, help text). Nothing in it is changed from here.
+`../hospital-admin/` gives the look: `css/shell.css`, `css/pages.css`, `js/theme.js` (the colours) and `js/components.js` (icons, switch, help text). From here, only `js/roles.js` is changed.
 
 ## Making a page
 

@@ -20,7 +20,7 @@
   };
 
   const App = {
-    components: { OverviewPage: PH.OverviewPage, FacilitiesPage: PH.FacilitiesPage, DepartmentsPage: PH.DepartmentsPage, PeoplePage: PH.PeoplePage, BrandingPage: PH.BrandingPage, SoonPage: PH.SoonPage, ProtoPanel, Icon: PH.Icon },
+    components: { OverviewPage: PH.OverviewPage, FacilitiesPage: PH.FacilitiesPage, DepartmentsPage: PH.DepartmentsPage, PeoplePage: PH.PeoplePage, BrandingPage: PH.BrandingPage, SoonPage: PH.SoonPage, ProtoPanel, RoleSwitch: PH.RoleSwitch, Icon: PH.Icon },
     template: `
 <div class="app" :class="{rm: P.reduce, 'pp-open': P.open}">
 <a class="skip" href="#main-content" @click.prevent="focusMain">Skip to content</a>
@@ -44,7 +44,7 @@
 <div v-if="tip" class="nav-tip" aria-hidden="true" :style="{top: tip.y + 'px', left: tip.x + 'px'}">{{ tip.l }}</div>
 
 <div class="col">
-<header class="hdr"><button type="button" class="proto-btn" :aria-expanded="P.open ? 'true' : 'false'" @click="P.open = !P.open"><icon n="sliders"></icon>Prototype controls<kbd>P</kbd></button>
+<header class="hdr"><div class="hdr-p"><button type="button" class="proto-btn" aria-label="Prototype controls" :aria-expanded="P.open ? 'true' : 'false'" @click="P.open = !P.open"><icon n="sliders"></icon><span>Prototype controls</span><kbd>P</kbd></button><role-switch></role-switch></div>
 <div class="hdr-r"><div class="hdr-d"><b>Fri, {{ today }}</b><span>{{ S.time }} IST</span></div>
 <div class="anchor" data-pop><button type="button" class="um" aria-label="Your account" :aria-expanded="S.ui.menu ? 'true' : 'false'" @click="S.ui.menu = !S.ui.menu"><span class="ua" aria-hidden="true">{{ initials(me) }}</span><span style="font-size:13px;font-weight:700">{{ me.f }} {{ me.l }}</span><icon n="chevD" :size="14" class="chev" :class="{up: S.ui.menu}"></icon></button>
 <transition name="pop"><div v-if="S.ui.menu" class="popover menu"><div style="padding:8px 10px 10px;border-bottom:1px solid #EDEFF4;margin-bottom:4px"><div style="font-size:13px;font-weight:700;overflow-wrap:anywhere">{{ me.f }} {{ me.l }}</div><div style="font-size:12px;color:#5A6080;margin-top:2px">{{ me.role }}</div></div>

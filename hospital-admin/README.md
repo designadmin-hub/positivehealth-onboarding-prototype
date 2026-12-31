@@ -6,6 +6,7 @@ The hospital's own administration app. It has the same layout as Platform Admin,
 - The side menu follows the KD Hospitals screens; the page content follows the KN Hospitals screens, shown under the KD Hospitals name.
 - Built: Overview, Organisation & Facilities, Departments, Branding, and People & Access (the old "Staff and invitations"). Every other menu says it isn't designed yet.
 - **Sign-in page**: `login.html`, also opened by Sign out. The dropdown at the top of its left panel switches between eight designs, numbered 1, 4 and 7 to 12 (2, 3, 5 and 6 were removed); `login.html?v=7` opens one directly. Any email and password sign in, and nothing is sent.
+- **The role dropdown** beside Prototype controls switches between Hospital admin and the Front desk app, which has its screens listed there (`js/roles.js`, used by both apps).
 - **Prototype controls** (or press P) switches the screen and the scenario: **Team invited**, or **Just started**, which matches the old Overview with no departments yet.
 
 ## Files
