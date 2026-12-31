@@ -98,7 +98,7 @@
     setup: () => ({ plans: computed(() => PH.PRICING.PLANS.map((p) => Object.assign({ fit: FIT[p.l] }, p))), add: PH.inr(PH.PRICING.MODULE) }),
     template: `<ul class="mpls"><li v-for="p in plans" :key="p.l" class="mpl"><h3>{{ p.l }}</h3><span class="sub-t">{{ p.who }}</span><p class="mpl-p"><b>{{ p.price }}</b> a month</p>
 <span class="slots" aria-hidden="true"><i v-for="n in p.fit.n || 1" :key="n" :class="{on: n === 1}">${svg('<path d="M5 12l5 5 9-10" />')}</i></span><span class="mpl-f">{{ p.fit.l }}</span></li></ul>
-<div class="mpl-n"><p class="sub-t">Starter and Professional can also take it as an additional module at {{ add }} a month</p><p class="sub-t">Developed end to end for KD Hospital</p></div>`
+<div class="mpl-n"><p class="sub-t">Starter and Professional can also take it as an additional module at {{ add }} a month</p><p class="sub-t">Built end to end with the demo provider, KD Hospitals</p></div>`
   };
   /* One group of what the module can do. Every group looks the same. The tiles only tell, they don't open anything. */
   const Group = {
@@ -149,19 +149,19 @@
     })
   };
 
-  /* What a tile under Screen preview opens on the right */
+  /* What opens on the right when the old screens don’t show it: a tile under Screen preview, or a button on one of the other pages */
   const Drawer = {
     components: { SideDrawer: PH.SideDrawer, Icon: PH.Icon },
     template: `<side-drawer :title="x[0]" :close="close" :submit="close"><div class="state" data-fx><span class="state-ic"><icon n="form" :size="22"></icon></span><h3>{{ x[1] }}</h3><p>Not part of this redesign yet.</p></div>
 <template #foot><button type="button" class="b2" style="margin-left:auto" @click="close">Close</button></template></side-drawer>`,
     setup() {
       /* Fixed while it is open, so it doesn't change while it slides out */
-      const { id, from } = M().drawer;
-      return { x: SCREENS[id], close: () => { M().drawer = null; PH.catFocus('#' + from); } };
+      const { id, title, about, from } = M().drawer;
+      return { x: title ? [title, about] : SCREENS[id], close: () => { M().drawer = null; PH.catFocus('#' + from); } };
     }
   };
 
   /* What the catalogue's search looks through */
   const NAMES = [].concat(DISC, CARE, PLACES, VALUE).map((x) => x.l);
-  PH.MODP = { NAMES, PAGES, Overview, Limits, Drawer };
+  PH.MODP = { NAMES, PAGES, DISC, ICON, Pic, Overview, Limits, Drawer };
 })();
