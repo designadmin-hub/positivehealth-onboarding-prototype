@@ -1,1 +1,59 @@
-/* Hospital Administrators: its own styles go here. Colours, buttons, fields, tables and the tinted band come from app.css and catalogue.css. */
+/* Hospital Administrators. Colours, buttons, the status labels, the table and the drawer come from app.css and catalogue.css. */
+/* The tinted band of a card */
+.adm-h,.adm-ih{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;box-sizing:border-box;min-height:60px;padding:10px 20px;background:var(--head);border-bottom:1px solid var(--edge);border-radius:13px 13px 0 0}.adm-h h2,.adm-ih h2{margin:0;font-size:16px;line-height:24px;font-weight:800;outline:0}
+.adm-h .search{width:300px;margin-left:auto}.adm-h .search:not(:focus-within){border-color:#B9C2E4}.adm-h .b2{height:38px;padding:0 14px;border-color:var(--edge);font-size:13px}
+.adm-f{padding:14px 20px}.adm-f .fb:disabled{cursor:default}.adm .state>button{margin-top:8px}.adm-0{border-top:1px solid #EDEFF4}
+.adm mark{border-radius:3px;background:#FFE9A8;color:inherit}
+
+/* ---------- The table ---------- */
+.adm-t.t{table-layout:fixed}.adm-t th:nth-child(1){width:26.5%}.adm-t th:nth-child(2){width:33.5%}.adm-t th:nth-child(4){width:60px}
+.cat .adm-t thead th{height:42px;border-top:1px solid #EDEFF4;font-size:13px;color:#3A3F5C}.adm-t .th-b .ic{opacity:.6}.adm-t .th-b.on .ic{opacity:1}.adm-t .th-b:disabled{cursor:default;background:none}
+/* The rows only inform, so nothing lights up under the pointer. KD Hospitals has its invitations below the table. */
+.cat .adm-t tbody tr{cursor:default}.adm-t tbody tr:hover>*{background:none}.cat .adm-t tbody tr>*{padding-top:14px;padding-bottom:14px;vertical-align:top}
+.cat .adm-t tbody tr.now>*{background:#F4F5FE}.cat .adm-t tbody tr.now>:first-child{background:linear-gradient(#4650C6,#4650C6) 0 0/3px 100% no-repeat #F4F5FE}.cat .adm-t tbody tr:last-child>*{border-bottom:1px solid #E6E8F0}
+.adm-n{display:flex;flex-wrap:wrap;align-items:center;gap:3px 9px;min-height:22px;font-size:14px;line-height:20px}.adm-n b.z{font-weight:600}.adm-n .pl{padding:2px 9px;line-height:18px}
+.adm-t .pn{color:#1B1F3B}.adm-t .pn:hover{color:#3B44B0}
+.adm-p{position:relative}.adm-p>.adm-n,.adm-c{padding-right:38px}.adm-p .pib,.adm-x .pib{height:32px}.adm-p .pib{position:absolute;top:-5px;right:0}.adm-p .pib .ic{stroke-width:3}.adm-x{text-align:right!important}.adm-x .pib{margin:-5px -7px 0 0}
+.adm-c{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:3px;font-size:13px;line-height:20px;color:#3A3F5C}.adm-c>*{flex:0 0 100%;overflow-wrap:anywhere}
+.adm-l{margin-top:2px;font-size:12.5px;line-height:19px;font-weight:500;color:#5A6080}.adm-l>span,.adm-wh p>span{display:inline-block;max-width:100%;text-wrap:balance}.adm-l.ok,.adm-l.amb,.adm-l.bad{font-weight:600}.adm-l.ok{color:var(--ok)}.adm-l.amb{color:var(--amb)}.adm-l.bad{color:var(--bad)}
+.adm-g{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;box-sizing:border-box;padding:9px 20px;font-size:13px;line-height:20px;color:#5A6080}.adm-g>div{display:flex;gap:8px}.adm-g .ib:disabled{color:#8C93AE;background:#FAFBFD;cursor:default;transform:none}
+/* With room, the mobile number stands beside the email */
+@container tw (min-width:1240px){.adm-c>*{flex:0 0 auto}}
+
+/* ---------- The provider without a secondary administrator ---------- */
+.adm-a{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:12px 20px}.adm-a p{flex:1 1 300px;margin:0;font-size:14px;line-height:21px;color:#3A3F5C;text-wrap:pretty}
+
+/* ---------- KD Hospitals' invitations ---------- */
+.adm-i{container:adm/inline-size}.adm-ih{flex-wrap:nowrap;gap:14px;min-height:68px}.adm-ih .sub-t{color:#4A5070}.adm-ih .mono{font-size:12.5px}
+.adm-logo{flex:none;width:40px;height:40px;border:1px solid var(--edge);border-radius:10px;background:#fff;box-sizing:border-box;overflow:hidden}.adm-logo svg{display:block;width:100%;height:100%}
+.adm-ib{display:flex;flex-direction:column;gap:12px;padding:18px 20px}
+.adm-w{padding:14px 16px;border:1px solid #E2E5EF;border-radius:12px}
+.adm-wh{display:flex;align-items:center;justify-content:space-between;gap:12px 16px}.adm-wh>div{min-width:0}.adm-wh h3{margin:0;font-size:15px;line-height:22px;font-weight:700}.adm-wh h3 span{display:block;font-size:12.5px;line-height:18px;font-weight:600;color:#5A6080}.adm-wh p{margin:1px 0 0;font-size:13px;line-height:20px;color:#3A3F5C;overflow-wrap:anywhere}.adm-wh .pl{flex:none}
+/* What has happened so far, joined by a line */
+.adm-s{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;margin:14px 0 0;padding:14px 0 0;border-top:1px solid #EDEFF4}.adm-s li{position:relative;padding-right:12px}
+.adm-k{display:grid;place-items:center;width:24px;height:24px;margin-bottom:8px;border-radius:50%;background:#4650C6;color:#fff}.adm-k .ic{width:14px;height:14px;stroke-width:3}
+.adm-s li:not(:last-child)::after{content:'';position:absolute;top:11.25px;left:34px;right:10px;height:1.5px;background:#B5BBE8}.adm-s b{display:block;font-size:13.5px;line-height:20px;font-weight:700}
+.adm-z{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid #E6E8F0}
+
+/* ---------- Less room ---------- */
+/* Each provider becomes a small block, with its two administrators side by side, then one under the other */
+@container tw (max-width:880px){
+.adm-t,.adm-t tbody{display:block}.adm-t thead{display:block}.cat .adm-t thead tr{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 20px;background:#F7F8FC;border-top:1px solid #EDEFF4;border-bottom:1px solid #EDEFF4}.cat .adm-t thead th:nth-child(n){width:auto;height:auto;padding:0;border:0}.adm-t thead th:last-child{display:none}
+.cat .adm-t tbody tr{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;padding:16px 20px;border-bottom:1px solid #EDEFF4}.cat .adm-t tbody tr>:nth-child(n){display:block;width:auto;padding:0;border:0}.cat .adm-t tbody tr:last-child{border-bottom:1px solid #E6E8F0}
+.adm-t tbody th{grid-column:1/-1}.adm-t tbody th>div{padding-right:44px}
+.cat .adm-t tbody tr.now{background:linear-gradient(#4650C6,#4650C6) 0 0/3px 100% no-repeat #F4F5FE}.cat .adm-t tbody tr.now>:nth-child(n){background:none}
+.adm-t td[data-l]::before{content:attr(data-l);display:block;margin-bottom:2px;font-size:12px;line-height:17px;font-weight:500;color:#5A6080}
+.adm-t .adm-x{position:absolute;top:16px;right:20px}.cat .adm-t .skr td:last-child{display:none}
+}
+@container tw (max-width:560px){
+.cat .adm-t tbody tr{grid-template-columns:minmax(0,1fr);padding:16px}.cat .adm-t thead tr{padding:10px 16px}.adm-t .adm-x{right:16px}.adm-t tbody td[data-l]{border-top:1px solid #E6E8F0!important;padding-top:12px!important}
+.adm-h{padding:12px 16px}.adm-h .b2{margin-left:auto}.adm-h .search{order:1;width:100%;height:44px;margin:0}.adm-h .search input{font-size:16px}.adm-h .search input::placeholder{font-size:14px}.adm-f{padding:12px 16px}.adm-f .fb{height:40px}.adm-g{padding:9px 16px}.adm-g .ib{width:44px;height:44px}
+.adm-p .pib,.adm-x .pib{width:44px;height:44px}.adm-p .pib{top:-12px;right:-8px}.adm-x .pib{margin:-11px -13px 0 0}
+}
+/* Phones: the steps one under another, the line down the side */
+@container adm (max-width:620px){
+.adm-ih{padding:12px 16px}.adm-ib{padding:12px}.adm-w{padding:14px 12px}.adm-z{padding:14px 16px}.adm-z>*{flex:1 1 auto;height:44px}
+.adm-wh{display:block;position:relative}.adm-wh .pl{position:absolute;top:0;right:0}.adm-wh h3{padding-right:76px}.adm-s{grid-template-columns:minmax(0,1fr);gap:14px}.adm-s li{padding:0 0 0 36px}.adm-k{position:absolute;left:0;top:0;margin:0}
+.adm-s li:not(:last-child)::after{top:28px;bottom:-10px;left:11.25px;right:auto;width:1.5px;height:auto}
+}
+@media (max-width:560px){.adm-a{padding:14px 16px}.adm-a .b2{flex:1 1 100%;height:44px}}
