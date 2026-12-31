@@ -19,6 +19,7 @@
     { h: 'Module', items: [['overview', 'Module overview'], ['limits', 'Configure this module', LIMITS.map((x) => [x.id, x.l])], ['features', 'Features and capabilities'], ['assignments', 'Provider assignments', 3, 'providers']] },
     { h: 'Configuration', items: [['providers-configure', 'What providers configure'], ['template', 'Platform template'], ['configure', 'Module configuration'], ['lib', 'Rehab library', X.LIB.map((x) => [x.id, x.l, x.n])], ['front-desk', 'Front desk features'], ['how', 'How configuration works']] },
     { h: 'Build', items: [['workflows', 'Workflows'], ['fields', 'Fields and forms'], ['rules', 'Rules'], ['roles', 'Roles'], ['dependencies', 'Dependencies'], ['preview', 'Preview and test'], ['versions', 'Publish and versions']] },
+    { h: 'Rehabilitation', items: [['feature-catalogue', 'Feature catalogue'], ['release', 'Release features'], ['role-menus', 'Role menus']] },
     { h: 'Operations', items: [['usage', 'Usage and adoption'], ['releases', 'Releases']] }
   ];
   /* Every page in the menu, those under a main item included */

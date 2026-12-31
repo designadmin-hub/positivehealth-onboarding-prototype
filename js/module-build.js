@@ -28,7 +28,7 @@
   };
   const Versions = {
     props: { h: String, by: String }, setup: base(),
-    template: `<section class="blk" aria-labelledby="vs-h"><div class="blk-h"><h3 id="vs-h">{{ h }}</h3><span class="by">{{ by }}</span></div>
+    template: `<section class="blk" aria-labelledby="vs-h"><div class="blk-h"><h3 id="vs-h">{{ h }}</h3><span class="by wr">{{ by }}</span></div>
 <div class="tw"><table class="t dt lm mx-ve"><thead><tr><th scope="col">Version</th><th scope="col">Date</th><th scope="col">By</th><th scope="col">Note</th></tr></thead><tbody><tr v-for="x in B.versions" :key="x.v"><th scope="row"><b>{{ x.v }}</b></th><td data-l="Date">{{ x.date }}</td><td data-l="By">{{ x.by }}</td><td data-l="Note">{{ x.note }}</td></tr></tbody></table></div></section>`
   };
   const newRule = (from) => X.open('rule', from, { f: { name: '', field: 'at', value: 'Care plan signed', and: '', act: ACTIONS[0], who: PEOPLE[0], says: '', may: true, on: true }, errs: {} });
@@ -130,7 +130,7 @@
     components: parts,
     setup: base(() => ({ FIELDS, runs: computed(() => live().concat(B().test === 'draft' ? B().draft : []).filter((r) => r.on && r.if.every(([f, v]) => B().rec[f] === v))) })),
     template: head('Preview and test', 'Try a sample record against the draft or the published rules.') +
-`<section class="blk" aria-labelledby="pt-h"><div class="blk-h"><h3 id="pt-h">Try a record</h3><span class="mx-c">{{ B.test === 'draft' ? 'Draft' : 'Published v' + B.live.v }}, platform defaults</span><span class="by">Pick values for a sample record. The rules that would run are listed below. Nothing is saved.</span></div>
+`<section class="blk" aria-labelledby="pt-h"><div class="blk-h"><h3 id="pt-h">Try a record</h3><span class="mx-c">{{ B.test === 'draft' ? 'Draft' : 'Published v' + B.live.v }}, platform defaults</span><span class="by wr">Pick values for a sample record. The rules that would run are listed below. Nothing is saved.</span></div>
 <div class="mx-try"><div v-if="B.draft.length"><label class="lb" for="tr-w">Rules</label><select class="f" id="tr-w" v-model="B.test"><option value="live">Published v{{ B.live.v }}</option><option value="draft">Draft</option></select></div><div v-for="x in FIELDS" :key="x.id"><label class="lb" :for="'tr-' + x.id">{{ x.name }}</label><select class="f" :id="'tr-' + x.id" v-model="B.rec[x.id]"><option v-for="o in x.of" :key="o">{{ o }}</option></select></div></div></section>
 <section class="blk" aria-labelledby="wh-h"><div class="blk-h"><h3 id="wh-h">What happens</h3><span class="mx-c" role="status">{{ runs.length }} {{ runs.length === 1 ? 'rule' : 'rules' }} run</span><span class="by">In this order, on the record</span></div>
 <div v-if="runs.length" class="tw"><table class="t dt lm mx-t2"><thead><tr><th scope="col">Rule</th><th scope="col">Result</th></tr></thead><tbody><tr v-for="r in runs" :key="r.id"><th scope="row"><b>{{ r.name }}</b><span class="sub-t">{{ r.id }}</span></th><td data-l="Result">{{ r.then }}</td></tr></tbody></table></div>
