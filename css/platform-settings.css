@@ -1,10 +1,12 @@
 /* Platform Settings. Colours, the page, buttons and status labels come from app.css and catalogue.css. */
 
 /* ---------- Ready to sell: the line of text, and how many of the cards are ready ---------- */
-.pst-r{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 32px;padding:16px 20px}
+.pst-r{container:band/inline-size;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 32px;padding:16px 20px}
 .pst-rt{flex:1 1 320px;min-width:0}.pst-r h2{margin:0;font-size:17px;line-height:24px;font-weight:800}.pst-r p{margin:2px 0 0;font-size:13.5px;line-height:20px;color:#5A6080}
 .pst-p{flex:0 1 240px;min-width:0}.pst-p b{display:block;margin-bottom:8px;font-size:13.5px;line-height:20px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}.pst-p .sk{margin-left:auto!important}
 .pst-p .bar{display:block}.pst-p .bar>i{transition:width .5s var(--ease)}
+/* No room beside the text: the count goes under it, from the left */
+@container band (max-width:591px){.pst-p{flex:1 1 100%}.pst-p b{text-align:left}.pst-p .sk{margin-left:0!important}}
 
 /* ---------- The five cards. The button takes the place of a row ---------- */
 .pst-w{container:pst/inline-size}
@@ -28,5 +30,5 @@
 @container pst (max-width:759px){.pst-g{grid-template-columns:minmax(0,1fr)}}
 /* Narrow: the label stands above its value */
 @container pst (max-width:460px){.pst-c dl>div{grid-template-columns:minmax(0,1fr);gap:0;padding:10px 0}.pst-c dt{font-size:12.5px;line-height:18px}}
-@media (max-width:640px){.pst-p{flex:1 1 100%}.pst-p b{text-align:left}.pst-p .sk{margin-left:0!important}.pst-f{padding:10px 0 12px}.pst-f .b2{height:40px;font-size:14px}}
+@media (max-width:640px){.pst-f{padding:10px 0 12px}.pst-f .b2{height:40px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){.pst-p .bar>i{transition:none}}
