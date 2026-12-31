@@ -56,7 +56,7 @@
   /* screen names a page in js/pages.js. A menu without one opens a page that says it is still to be designed. */
   PH.NAV = [
     ['Start', [['Overview', 'grid', 'OverviewPage'], ['Hospital setup', 'tick']]],
-    ['Organisation', [['Organisation & Facilities', 'building', 'FacilitiesPage'], ['Departments', 'box', 'DepartmentsPage'], ['Branding', 'palette'], ['Domains', 'globe'], ['Hosting and deployment', 'server']]],
+    ['Organisation', [['Organisation & Facilities', 'building', 'FacilitiesPage'], ['Departments', 'box', 'DepartmentsPage'], ['Branding', 'palette', 'BrandingPage'], ['Domains', 'globe'], ['Hosting and deployment', 'server']]],
     ['Modules', [['Rehabilitation', 'pulse'], ['Appointments & Scheduling', 'cal'], ['Finance & Billing', 'card'], ['Patient registration', 'form'], ['Qline', 'lines'], ['Patient Engagement', 'heart'], ['Patient app', 'phone'], ['Pharmacy', 'pill'], ['Laboratory', 'flask'], ['Radiology & diagnostics', 'scan'], ['Supply chain', 'truck']]],
     ['People', [['People & Access', 'people', 'PeoplePage'], ['Roles and permissions', 'key']]],
     ['Governance', [['Approvals', 'shield'], ['Data and privacy', 'lock', null, 1], ['Reports & Change History', 'clock'], ['Support', 'help']]],

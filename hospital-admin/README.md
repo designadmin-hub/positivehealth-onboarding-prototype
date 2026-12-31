@@ -1,10 +1,10 @@
 # PositiveHealth · Hospital Admin prototype
 
-The hospital's own administration app. It has the same layout as Platform Admin, in teal instead of indigo, with the KD Hospitals logo.
+The hospital's own administration app. It has the same layout as Platform Admin, in teal instead of indigo unless other colours are picked under Branding, with the KD Hospitals logo.
 
 - Served with the Platform Admin prototype, at `/hospital-admin/`. No build step.
 - The side menu follows the KD Hospitals screens; the page content follows the KN Hospitals screens, shown under the KD Hospitals name.
-- Built: Overview, Organisation & Facilities, Departments, and People & Access (the old "Staff and invitations"). Every other menu says it isn't designed yet.
+- Built: Overview, Organisation & Facilities, Departments, Branding, and People & Access (the old "Staff and invitations"). Every other menu says it isn't designed yet.
 - **Sign-in page**: `login.html`, also opened by Sign out. The dropdown at the top of its left panel switches between eight designs, numbered 1, 4 and 7 to 12 (2, 3, 5 and 6 were removed); `login.html?v=7` opens one directly. Any email and password sign in, and nothing is sent.
 - **Prototype controls** (or press P) switches the screen and the scenario: **Team invited**, or **Just started**, which matches the old Overview with no departments yet.
 
@@ -12,6 +12,7 @@ The hospital's own administration app. It has the same layout as Platform Admin,
 
 - `js/store.js`: sample data, the side menu, state and routing.
 - `js/pages.js`: the pages and their drawers.
+- `js/branding.js`: the Branding page, where the primary, header and sidebar colours are picked, ready-made or custom. `js/theme.js` works out every shade from those three, keeps text readable on them, and remembers them in the browser.
 - `js/app.js`: the shell. `js/components.js`: icons and small shared parts.
 - `login.html`, `css/login.css`: the sign-in page. `js/login-art.js`: its illustrations, drawn in code, and all the wording. `js/login-3d.js`: what the 3D scenes share and variation 8, with Three.js from a CDN; `js/login-3d-world.js` is variation 9 and `js/login-3d-motion.js` variation 10. Variations 11 (`js/login-3d-glass.js`) and 12 (`js/login-3d-mocap.js`) share the anatomical figure in `js/login-figure.js`; its model is `models/figure.bin`, under CC BY 4.0, so the credit on the page must stay (`models/CREDITS.txt`). `js/login.js`: the slides, the dropdown and the form.
 - `css/shell.css`: copied from Platform Admin's `app.css` and recoloured. `css/pages.css`: what these pages add.

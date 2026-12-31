@@ -12,6 +12,8 @@
 <nav aria-label="Breadcrumb" class="crumbs"><ol><li>{{ it.group }}</li><li><icon n="chevR" :size="13" style="color:#8C93AE"></icon><span aria-current="page" style="color:#3A3F5C">{{ it.l }}</span></li></ol></nav></div><slot></slot></div>`
   };
 
+  PH.PageHead = PageHead;
+
   /* ---------- Overview ---------- */
   PH.OverviewPage = {
     components: { PageHead, Pill, Icon: PH.Icon, CountUp: PH.CountUp, InfoTip: PH.InfoTip },

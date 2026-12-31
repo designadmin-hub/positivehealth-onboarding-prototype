@@ -20,7 +20,7 @@
   };
 
   const App = {
-    components: { OverviewPage: PH.OverviewPage, FacilitiesPage: PH.FacilitiesPage, DepartmentsPage: PH.DepartmentsPage, PeoplePage: PH.PeoplePage, SoonPage: PH.SoonPage, ProtoPanel, Icon: PH.Icon },
+    components: { OverviewPage: PH.OverviewPage, FacilitiesPage: PH.FacilitiesPage, DepartmentsPage: PH.DepartmentsPage, PeoplePage: PH.PeoplePage, BrandingPage: PH.BrandingPage, SoonPage: PH.SoonPage, ProtoPanel, Icon: PH.Icon },
     template: `
 <div class="app" :class="{rm: P.reduce, 'pp-open': P.open}">
 <a class="skip" href="#main-content" @click.prevent="focusMain">Skip to content</a>
