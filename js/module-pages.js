@@ -16,6 +16,15 @@
     href: (page) => '#/modules/rehabilitation/' + page, cfg: (sec) => PH.cfgHash(PH.CAT.KD, sec)
   };
 
+  /* A short question in the middle of the screen */
+  X.Ask = {
+    props: { title: String, close: Function, busy: Boolean, big: Boolean },
+    mounted() { this.back = document.activeElement; this.$nextTick(() => { const el = this.$el.querySelector('.m-foot button:last-child'); if (el) el.focus(); }); },
+    unmounted() { if (this.back && this.back.isConnected) this.back.focus({ preventScroll: true }); },
+    methods: { trap: PH.trapTab, shut() { if (!this.busy) this.close(); } },
+    template: `<div class="mback" @keydown.tab="trap" @mousedown.self="shut"><div class="modal md" :class="{big}" role="dialog" aria-modal="true" aria-labelledby="cd-t"><div class="md-h"><h2 id="cd-t">{{ title }}</h2><button type="button" class="pp-x" data-esc aria-label="Close" :disabled="busy" @click="shut"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></div><slot></slot><div class="m-foot"><slot name="foot"></slot></div></div></div>`
+  };
+
   Object.assign(ICON, {
     intake: '<path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6M12 4v11M8 11l4 4 4-4"/>', loop: '<path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/>',
     leave: '<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M9 12h10"/>', receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',

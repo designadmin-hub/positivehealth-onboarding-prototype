@@ -9,13 +9,7 @@
   const WARN = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17h.01" /></svg>';
 
   /* ---------- Parts ---------- */
-  const AskDialog = {
-    props: { title: String, close: Function, busy: Boolean, big: Boolean },
-    mounted() { this.back = document.activeElement; this.$nextTick(() => { const el = this.$el.querySelector('.m-foot button:last-child'); if (el) el.focus(); }); },
-    unmounted() { if (this.back && this.back.isConnected) this.back.focus({ preventScroll: true }); },
-    methods: { trap: PH.trapTab, shut() { if (!this.busy) this.close(); } },
-    template: `<div class="mback" @keydown.tab="trap" @mousedown.self="shut"><div class="modal md" :class="{big}" role="dialog" aria-modal="true" aria-labelledby="cd-t"><div class="md-h"><h2 id="cd-t">{{ title }}</h2><button type="button" class="pp-x" data-esc aria-label="Close" :disabled="busy" @click="shut"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></div><slot></slot><div class="m-foot"><slot name="foot"></slot></div></div></div>`
-  };
+  const AskDialog = PH.MODX.Ask;
 
   /* ---------- Everything that is only switched on or off ---------- */
   const TABLES = {

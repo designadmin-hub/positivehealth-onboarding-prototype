@@ -18,7 +18,7 @@
   const PAGES = [
     { h: 'Module', items: [['overview', 'Module overview'], ['limits', 'Configure this module', LIMITS.map((x) => [x.id, x.l])], ['features', 'Features and capabilities'], ['assignments', 'Provider assignments', 3, 'providers']] },
     { h: 'Configuration', items: [['providers-configure', 'What providers configure'], ['template', 'Platform template'], ['configure', 'Module configuration'], ['lib', 'Rehab library', X.LIB.map((x) => [x.id, x.l, x.n])], ['front-desk', 'Front desk features'], ['how', 'How configuration works']] },
-    { h: 'Build', items: [['workflows', 'Workflows'], ['fields', 'Fields and forms'], ['rules', 'Rules'], ['roles', 'Roles']] },
+    { h: 'Build', items: [['workflows', 'Workflows'], ['fields', 'Fields and forms'], ['rules', 'Rules'], ['roles', 'Roles'], ['dependencies', 'Dependencies'], ['preview', 'Preview and test'], ['versions', 'Publish and versions']] },
     { h: 'Operations', items: [['usage', 'Usage and adoption'], ['releases', 'Releases']] }
   ];
   /* Every page in the menu, those under a main item included */
@@ -210,12 +210,14 @@
 <div class="split-m pad" v-else :key="M.page"><div class="hb"><h2>{{ pageName }}</h2></div><div class="state" data-fx><span class="state-ic"><icon n="form" :size="22"></icon></span><p>This page isn’t part of this redesign yet.</p></div></div>
 </div>
 </section>
-<transition name="pd"><component v-if="M.drawer" :is="side"></component></transition>
+<transition :name="anim"><component v-if="M.drawer" :is="side"></component></transition>
 </main>`,
     setup() {
       const M = C.mod, m = computed(() => PH.modOf(M.id) || PH.modOf('rehabilitation')), pageName = computed(() => ALL.find((x) => x[0] === M.page)[1]);
+      const anim = Vue.ref('pd');
+      Vue.watch(() => M.drawer, (d) => { if (d) anim.value = d.dialog ? 'modal' : 'pd'; }, { flush: 'sync', immediate: true });
       return {
-        M, m, pageName, isLimit, body: computed(() => X.PAGES[M.page]), side: computed(() => X.DRAWERS[M.drawer.kind] || Drawer), trail: computed(() => [['Products'], ['Module Catalogue', '#/modules']].concat(M.page === 'overview' ? [[m.value.name]] : [[m.value.name, '#/modules/' + M.id]].concat(inLib(M.page) ? [['Rehab library']] : [], [[pageName.value]]))),
+        M, m, anim, pageName, isLimit, body: computed(() => X.PAGES[M.page]), side: computed(() => X.DRAWERS[M.drawer.kind] || Drawer), trail: computed(() => [['Products'], ['Module Catalogue', '#/modules']].concat(M.page === 'overview' ? [[m.value.name]] : [[m.value.name, '#/modules/' + M.id]].concat(inLib(M.page) ? [['Rehab library']] : [], [[pageName.value]]))),
         goPage: (id) => PH.go(id === 'configure' ? cfgHash(KD) : '#/modules/' + M.id + (id === 'overview' ? '' : '/' + id)),
         pages: PAGES.map((g) => ({ h: g.h, items: g.items.map((x) => (Array.isArray(x[2]) ? { id: x[0], l: x[1], kids: x[2].map((k) => ({ id: k[0], l: k[1], n: k[2] })) } : { id: x[0], l: x[1], n: x[2], nl: x[3] })) })),
         retry: () => { M.retrying = true; PH.later(PH.delay(900), () => { Object.assign(M, { retrying: false, status: 'ready', scenario: 'default' }); setUrl(''); }); }
