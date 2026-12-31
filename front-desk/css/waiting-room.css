@@ -1,1 +1,46 @@
-/* The page of this menu. Class names start with wr-. Only this menu's session edits this file. */
+/* Waiting room, and the Expected list that My day shows too. Class names start with wr-. Only this menu's session edits this file. */
+.wr-l{container:wr / inline-size}
+.wr-l h3{display:flex;align-items:center;gap:8px;outline:0}
+.wr-t.t{min-width:0;table-layout:fixed}
+.wr-t.t th,.wr-t.t td{box-sizing:border-box;padding:10px 12px;font-size:14px}.wr-t.t thead th{font-size:12px}
+.wr-t.t th:first-child,.wr-t.t td:first-child{padding-left:20px}.wr-t.t th:last-child,.wr-t.t td:last-child{padding-right:20px}
+.wr-t.t .wr-end,.wr-t.t .wr-act{text-align:right}
+.wr-t.t .wr-time{font-weight:700;font-variant-numeric:tabular-nums}
+.wr-who b{display:block;font-weight:700;overflow-wrap:anywhere}.wr-who>span{display:block;font-size:13px;line-height:1.45;color:#5A6080}.wr-who em{font-style:normal;white-space:nowrap;font-weight:700;color:#7A5200}.wr-who>span:not(:has(em)),.wr-who em+span{white-space:nowrap}
+.wr-t tbody tr:focus{outline:0}.wr-t tbody tr:focus-visible{outline:2px solid var(--p-e);outline-offset:-2px}
+.wr-t.t tbody tr.wr-new>*{background:var(--p-50)}.wr-t.t tbody tr.wr-new>:first-child{box-shadow:inset 3px 0 0 var(--p-e)}
+.wr-act form{display:flex;justify-content:flex-end;gap:8px;margin:0}.wr-act .f{flex:0 1 150px;min-width:0;height:40px}.wr-act a.b2:hover{text-decoration:none}
+.wr-con .sel{width:100%;height:40px;font-size:14px;text-overflow:ellipsis}
+.wr-st>span:last-child:not(.pl){display:block;margin-top:3px;font-size:13px;font-weight:700;color:#7A5200}
+.wr-arr b{display:block;font-weight:700;overflow-wrap:anywhere}
+.wr-lb{display:none}.wr-yn{display:inline-flex;vertical-align:bottom;align-items:center;gap:4px}.wr-yn.yes{font-weight:700;color:#12704B}
+/* Counts in the page band */
+.wr-who i{font-style:normal}
+.wr-jump b{min-width:22px;padding:2px 7px;box-sizing:border-box;border-radius:999px;background:var(--p-100);color:var(--p-t);font-size:12px;text-align:center}
+
+@container wr (min-width:900px){
+.wr-t th:nth-child(1){width:76px}
+.wr-ex th:nth-child(3){width:17%}.wr-ex th:nth-child(4){width:116px}.wr-ex th:nth-child(5){width:308px}
+.wr-hr th:nth-child(3){width:22%}.wr-hr th:nth-child(4){width:130px}.wr-hr th:nth-child(5){width:118px}.wr-hr th:nth-child(6){width:98px}.wr-hr th:nth-child(7){width:158px}
+}
+/* Narrow: each person is a block */
+@container wr (max-width:899px){
+.wr-t.t,.wr-t tbody{display:block}
+.wr-t thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.wr-t.t tbody tr{display:grid;gap:10px 12px;align-items:center;padding:14px 20px;border-bottom:1px solid #EDEFF4}.wr-t.t tbody tr:last-child{border-bottom:0}
+.wr-t.t tbody tr>*,.wr-t.t tbody tr>:first-child,.wr-t.t tbody tr>:last-child{display:block;min-width:0;padding:0;border:0}
+.wr-t.t tbody tr:hover>*{background:none}
+.wr-t.t tbody tr.wr-new{background:var(--p-50);box-shadow:inset 3px 0 0 var(--p-e)}.wr-t.t tbody tr.wr-new>*,.wr-t.t tbody tr.wr-new>:first-child{background:none;box-shadow:none}
+.wr-time{grid-area:time;align-self:start}.wr-who{grid-area:who;align-self:start}.wr-con{grid-area:con}.wr-fee{grid-area:fee;align-self:start}.wr-act{grid-area:act}.wr-st{grid-area:st;align-self:start}.wr-arr{grid-area:arr;align-self:start}.wr-vit{grid-area:vit;white-space:nowrap}
+.wr-t.t .wr-fee,.wr-t.t .wr-st{text-align:right}
+.wr-lb{display:inline;color:#5A6080}
+.wr-ex .wr-t tbody tr{grid-template:"time who fee" ". con act" / 48px minmax(0,1fr) auto}
+.wr-hr .wr-t tbody tr{grid-template:"time who arr st" ". con vit act" / 48px minmax(0,1fr) 150px 134px}
+}
+@container wr (max-width:559px){
+.wr-t.t tbody tr{padding:14px 16px}
+.wr-ex .wr-t tbody tr{grid-template:"time who fee" ". con con" "act act act" / 48px minmax(0,1fr) auto}
+.wr-hr .wr-t tbody tr{grid-template:"time who st" ". con con" ". arr act" ". vit act" / 48px minmax(0,1fr) auto;row-gap:8px}
+.wr-act .f{flex:1 1 0;height:44px}.wr-act .b1,.wr-act .b2,.wr-act .b2.sm{height:44px}.wr-act a.b2{width:100%}.wr-con .sel{height:44px}
+.wr-who em+span{display:block}.wr-who em+span i{display:none}
+}
