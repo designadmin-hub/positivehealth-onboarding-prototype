@@ -112,3 +112,6 @@
 /* Loading */
 .fd-ld{padding:6px 20px}.fd-ld>div{display:flex;align-items:center;gap:14px;padding:14px 0}.fd-ld>div+div{border-top:1px solid #EDEFF4}.fd-ld>div>.sk{width:40px;height:40px;border-radius:50%;flex:none}.fd-ld>div>div{flex:1;display:flex;flex-direction:column;gap:10px}
 .fd-pg-b{display:flex;gap:8px}
+
+/* On a phone a short page leaves the menu bar at its own height */
+@media (max-width:819px){.app.fd{align-content:flex-start}}
