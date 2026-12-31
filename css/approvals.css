@@ -1,1 +1,31 @@
-/* Approvals: its own styles go here. Colours, buttons, fields, tables and the tinted band come from app.css and catalogue.css. */
+/* Approvals. Colours, buttons, tags, the drawer and the cards come from app.css and catalogue.css. */
+/* The band of each group: its name, how many are in it, and help when it has any */
+.apv-h{display:flex;align-items:center;gap:8px;min-height:50px;box-sizing:border-box;padding:8px 20px;background:var(--head);border-bottom:1px solid var(--edge);border-radius:13px 13px 0 0}
+.apv-h h2{display:flex;align-items:center;gap:10px;margin:0;font-size:16px;line-height:24px;font-weight:800;outline:0}
+.apv-n{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;box-sizing:border-box;padding:0 6px;border:1px solid var(--edge);border-radius:11px;background:#fff;color:#3A3F5C;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}.apv-n.hot{border-color:#4650C6;background:#4650C6;color:#fff}
+.apv .state>.b1{margin-top:8px}
+
+/* One layout for all three groups, so the names, dates and buttons line up down the page */
+.apv-l{list-style:none;margin:0;padding:0}
+.apv-r{display:grid;grid-template-columns:minmax(0,1fr) 184px 296px;align-items:center;gap:4px 24px;padding:15px 20px}.apv-r+.apv-r{border-top:1px solid #EDEFF4}.apv-r:last-child{border-radius:0 0 13px 13px}
+.apv-m h3{margin:0;font-size:14.5px;line-height:21px;font-weight:700}.apv-d{margin:1px 0 0;font-size:13.5px;line-height:20px;font-weight:500;color:#3A3F5C}.apv-m .sub-t{margin-top:2px}
+/* The second part of a reason moves to the next line whole */
+.apv-w{display:inline-block}
+.apv-by{margin:0;font-size:13px;line-height:19px;color:#5A6080}.apv-by>span{display:block}.apv-by b{font-weight:700;color:#1B1F3B}.apv-by .sub-t{margin-top:1px;font-variant-numeric:tabular-nums}
+.apv-x{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.apv-no{color:var(--bad)}.apv-no:hover{background:#FDF3F2;border-color:#EBC4BF}
+.apv-re{min-width:94px}.apv .apv-re.sent{border-color:transparent;opacity:1;background:#F1F3FA;color:#4A5070;cursor:default;transform:none}
+.apv-0{margin:0;padding:18px 20px;font-size:13.5px;line-height:20px;color:#5A6080}
+.apv-r.fresh{animation:apv-new 1.6s ease}@keyframes apv-new{0%,45%{background:#EEF0FD}}
+.apv-kv>div{grid-template-columns:104px minmax(0,1fr)}.apv-kv{font-size:13.5px;line-height:20px}
+
+/* Less room: who raised it goes under the request, and the buttons stay at the end */
+@container tw (max-width:900px){
+.apv-r{grid-template-columns:minmax(0,1fr) auto}.apv-x{grid-area:1/2/span 2}
+.apv-by>span{display:inline}.apv-by .sub-t::before{content:'\00a0· '}
+}
+/* Phones: the buttons take the full width at the bottom */
+@container tw (max-width:620px){
+.apv-r{grid-template-columns:minmax(0,1fr);padding:16px}.apv-x{grid-area:auto;margin-top:8px;justify-content:flex-start;flex-wrap:wrap}
+.apv-h,.apv-0{padding-left:16px;padding-right:16px}.apv .apv-x>button{height:40px}.apv-by>.sub-t{display:block}.apv-by>.sub-t::before{content:none}.apv-x>button:not(.apv-re){flex:1 1 0}.apv-re{margin-left:auto}
+}

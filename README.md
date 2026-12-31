@@ -99,6 +99,16 @@ All data is made up. "Today" is Wednesday 2 December 2026.
 - Creating the provider can't be undone. It takes the provider off the onboarding list.
 - The page reads the other steps as they are now. One that was never opened counts as it would open for that provider.
 
+## Approvals
+
+One page, at `#/approvals`, under **Overview**, with three groups in one layout: **Needs your approval**, **Raised by you** and **History**. It carries the content of the old app’s screen and nothing else.
+
+- **Approve** and **Reject** move the request to the top of History, marked with the signed-in person’s name. The counts and the number beside Approvals in the side menu follow. **Undo** in the message puts it back.
+- **Open** shows the same request in a drawer, with Reject and Approve at the bottom.
+- **Remind** says the reminder was sent, and the button then reads **Reminded**.
+- The old recording doesn’t show what these buttons or the info icon lead to, so each does only what its name says.
+- What you decide stays until you restart the scenario or reset the prototype. The other menus keep their own data, so approving SR-2317 here doesn’t change Support Access.
+
 ## Module catalogue
 
 These screens carry the content of the old app’s screens and nothing else. What the old screens don’t show says it isn’t part of the redesign yet.
@@ -315,6 +325,7 @@ Click **Prototype controls** in the header, or press **P**, to open the panel. P
 | Module Catalogue | All modules · One category · Filters combined · Modules in beta · Search finds nothing · Loading · Couldn’t load |
 | Module overview, and the pages under Configure this module | The page · Loading · Couldn’t load |
 | Plans and Pricing | The page · Editing a plan · Editing, details missing · New version published · Loading · Couldn’t load |
+| Approvals | Three to approve · A request open · One approved · Nothing left to approve · Loading · Couldn’t load |
 | Renewals | Four subscriptions · Loading · Couldn’t load |
 | Orders and Quotes | A quote to send · Editing a quote · New quote · New quote, details missing · Quote sent · Loading · Couldn’t load |
 | Module Entitlements | Five providers · A module switched off · Loading · Couldn’t load |
@@ -396,6 +407,7 @@ Vue 3 and the fonts load from a CDN, so you need an internet connection.
 - `js/module-config-ops.js`: the pages from Scheduling to Publish history.
 - `js/module-config-pages.js`: the other pages of that workspace, and the workspace itself.
 - `css/catalogue.css`: styles for the Module Catalogue flow, and the cards of Plans and Pricing.
+- `js/approvals.js`, `css/approvals.css`: Approvals.
 - `js/entitlements.js`, `css/entitlements.css`: Module Entitlements.
 - `js/masters.js`, `css/masters.css`: Masters and Terminology.
 - `js/apps-channels.js`, `css/apps-channels.css`: Apps and Channels.
