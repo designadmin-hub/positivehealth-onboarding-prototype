@@ -6,13 +6,13 @@
 .ren-n{display:flex;align-items:center;min-height:34px;margin:2px 0!important;font-size:26px;line-height:34px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 
 .ren-h{display:flex;align-items:center;min-height:52px;box-sizing:border-box;padding:10px 20px;background:var(--head);border-bottom:1px solid var(--edge);border-radius:13px 13px 0 0}.ren-h h2{margin:0;font-size:16px;line-height:24px;font-weight:800;outline:0}.ren .state>button{margin-top:8px}
-.ren-t{table-layout:fixed;min-width:0}.ren-t th:nth-child(1){width:21%}.ren-t th:nth-child(2){width:19%}.ren-t th:nth-child(3){width:15%}.ren-t th:nth-child(4){width:18%}
+.ren-t{table-layout:fixed;min-width:0}.ren-t th:nth-child(1){width:19%}.ren-t th:nth-child(2){width:18%}.ren-t th:nth-child(3){width:14%}.ren-t th:nth-child(4){width:18%}
 .cat .ren-t thead th{height:40px;box-sizing:border-box;font-size:13px;color:#3A3F5C}
 /* The rows only inform. Their links are the names and the quote. */
 .cat .ren-t tbody tr{cursor:default}.ren-t tbody tr:hover>*,.ren-t tbody tr:focus-within>*{background:none}
-.cat .ren-t tbody td{font-size:13.5px;line-height:20px}.ren-t tbody tr:last-child>*{border-bottom:0}.ren-t td:nth-child(3){white-space:nowrap}
+.cat .ren-t tbody td{font-size:13.5px;line-height:20px}.ren-t tbody tr:last-child>*{border-bottom:0}.ren-t td:nth-child(3){white-space:nowrap}.ren-t td:last-child{text-wrap:balance}
 .ren-t th a{font-size:14px;line-height:20px;font-weight:700}.ren-t th .mono{display:block;margin-top:1px;font-size:12px;line-height:18px;font-weight:500;color:#5A6080}
-.ren-t a,.ren-f a{color:#3B44B0;text-decoration:none}.ren-t td a,.ren-f a{font-weight:700}.ren-t a:hover,.ren-f a:hover{color:#2A318A;text-decoration:underline}
+.ren-t a,.ren-f a{color:#3B44B0;text-decoration:none}.ren-t td a,.ren-f a{font-weight:700;white-space:nowrap}.ren-t a:hover,.ren-f a:hover{color:#2A318A;text-decoration:underline}
 .ren-f{margin:0;padding:14px 20px;border-top:1px solid var(--edge);font-size:13.5px;line-height:20px;color:#3A3F5C}
 
 /* Figures: two by two when there is no room for four in a row */
