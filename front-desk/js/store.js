@@ -141,7 +141,7 @@
     time: '14:30', patients: [], bookings: [], next: { apt: 1089, prv: 522, uhid: 27, caseNo: 542 },
     banner: null, handoff: null,
     proto: { open: false, reduce: window.matchMedia('(prefers-reduced-motion: reduce)').matches },
-    ui: { nav: false, navMin, toasts: [], dialog: null }
+    ui: { nav: false, menu: false, navMin, toasts: [], dialog: null }
   });
   PH.setNavMin = (v) => { S.ui.navMin = v; try { localStorage.setItem('ph-frontdesk-nav', v ? 'min' : 'full'); } catch (e) { /* storage is off */ } };
 

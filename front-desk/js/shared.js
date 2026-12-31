@@ -20,10 +20,11 @@
   const C = PH.shared = {};
   C.Icon = PH.Icon; C.Tog = PH.Tog; C.InfoTip = PH.InfoTip; C.CountUp = PH.CountUp;
 
-  /* The tinted band at the top of a page. The page's name is in the header already, so this holds a line about the page, its tabs and its actions. */
+  /* What a page adds to its heading. The shell shows the name and the breadcrumb, as Hospital Admin does; the actions go beside them,
+     and a line about the page, its Back and its tabs come right under. */
   C.PageBar = {
     props: { title: String, text: String, back: String, backLabel: { type: String, default: 'Back' } },
-    template: `<div class="fd-bar"><div class="fd-bar-t"><a v-if="back" class="fd-back" :href="back"><icon n="chevL"></icon>{{ backLabel }}</a><h2 v-if="title">{{ title }}</h2><p v-if="text">{{ text }}</p><slot></slot></div><div v-if="$slots.actions" class="fd-bar-a"><slot name="actions"></slot></div></div>`
+    template: `<teleport v-if="$slots.actions" defer to="#ph-a"><slot name="actions"></slot></teleport><div v-if="title || text || back || $slots.default" class="fd-bar"><a v-if="back" class="fd-back" :href="back"><icon n="chevL"></icon>{{ backLabel }}</a><h2 v-if="title">{{ title }}</h2><p v-if="text">{{ text }}</p><slot></slot></div>`
   };
 
   /* A white card with a heading */

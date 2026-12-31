@@ -19,7 +19,7 @@ The hospital staff's workspace, as the front desk uses it: booking a patient, re
 
 ## Making a page
 
-`js/<menu>.js` sets `PH.screens['<menu>'] = component`. The menus are `my-day`, `registration`, `patients`, `calendar`, `waiting-room`, `packages-and-payments` (its files are called `packages-payments`) and `appointments`. The shell shows the menu's name as the page's `h1`, the loading and error states, and the green message, so a page starts with a `<page-bar>` and has no `<main>` or name of its own. Its root elements sit 20px apart.
+`js/<menu>.js` sets `PH.screens['<menu>'] = component`. The menus are `my-day`, `registration`, `patients`, `calendar`, `waiting-room`, `packages-and-payments` (its files are called `packages-payments`) and `appointments`. The shell shows the menu's name as the page's `h1`, the loading and error states, and the green message, so a page starts with a `<page-bar>` and has no `<main>` or name of its own. Header, menu search, page name and breadcrumb are laid out as in Hospital Admin. The page bar's `#actions` go beside the page name; its text, Back and tabs come under it. A page inside a menu gets its name and its last breadcrumb from `SUBS` in `js/app.js`. Its root elements sit 20px apart.
 
 - Address: `#/<menu>/<sub>?key=value`. Read `S.page`, `S.sub` and `S.query` (`const S = PH.store`). Write with `PH.go(menu, sub, query)` or, for an `href`, `PH.link(menu, sub, query)`. A page is not made again when only `sub` or `query` changes, so watch them.
 - `#/registration?booking=APT-26-1089` registers the person of a booking.
@@ -56,7 +56,7 @@ Registered for the whole app, so a page needs no `components`. The props are in 
 
 | | |
 |---|---|
-| `<page-bar title text back back-label>`, slot `actions` | the tinted band at the top |
+| `<page-bar title text back back-label>`, slot `actions` | the page's buttons beside its name, and the line under it |
 | `<panel title note flush>`, slot `side` | a white card |
 | `<field label hint error optional v-slot="f">` | around one input: `<input class="f" v-bind="f" v-model="x">` |
 | `<seg label options v-model error small hide-label>` | one of a few, side by side |
