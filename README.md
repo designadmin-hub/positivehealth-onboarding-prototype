@@ -36,6 +36,8 @@ It also has the **Module Catalogue** flow, under Products in the side menu: the 
 
 **Domains and Deployments**, under Healthcare Providers, shows the web address and hosting each provider uses. See [Domains and deployments](#domains-and-deployments).
 
+**Providers**, under Healthcare Providers, lists every hospital and clinic on the platform, with what each one needs from us. See [Providers](#providers).
+
 Every other menu in the sidebar opens a page that says its screen is still to be designed.
 
 ### Side menu
@@ -332,6 +334,17 @@ One page, at `#/domains`, under **Healthcare Providers**. It carries the content
 - The next maintenance is Tue 1 Dec 2026, as the old screen says, although today is 2 December.
 - Addresses are plain text, never links.
 
+## Providers
+
+- One page, at `#/providers`, under Healthcare Providers. It carries the content of the old app’s screen and nothing else.
+- The old screen had **Add a provider** in a card of its own above the table. Here it is a button beside **Onboard provider**, and the card’s note is at the top of the drawer it opens.
+- The filters count every provider. **Onboarding** can’t be picked until there is one. Search looks at the name and the ID.
+- Provider, Onboarded, Contract end and Status sort, as on the old screen: up, down, then back to the list’s own order.
+- Under each name is what the provider needs from us. **Renew contract** leads to Renewals, and the overdue amounts and the bank transfer to Platform Billing. The old screens don’t show what **Finish go-live** opens, or what is behind +1 and +2.
+- A contract that ends within 90 days is marked, and so is a provider that uses at least 80% of its users.
+- Only the name is needed to create a provider, because that is the only message the old screen shows. The new provider joins the list as Onboarding, with a dash for what isn’t known yet. Provider types come from the Organisation step, and packages from `js/pricing.js`.
+- The old screen counts two closed providers but doesn’t show them, so **Closed** and **Show closed providers** say they aren’t part of the redesign yet. So does the “…” button.
+
 ## Prototype controls
 
 Click **Prototype controls** in the header, or press **P**, to open the panel. Pick a **Screen** and a **Scenario** from the two dropdowns; the screen changes live. The button beside Scenario restarts it.
@@ -345,6 +358,7 @@ Click **Prototype controls** in the header, or press **P**, to open the panel. P
 | Plan and billing step | In progress · Just started · More than the plan includes · Enterprise, custom contract · All fields correct · All sections complete · Validation errors · Submitted (read-only) |
 | KYC step | In progress · Just started · Document sent back · Documents verified · Waiting for signature · Ready to countersign · Signing declined · Signing link expired · Plan not finished · All complete · Submitted (read-only) |
 | Final review | Steps still to finish · Ready to submit · Waiting for the reviewer · What the reviewer sees · Changes requested · Approved · Provider created |
+| Providers | Five providers · Adding a provider · Adding, name missing · Provider created · Closed providers · Search finds nothing · Loading · Couldn’t load |
 | Module Catalogue | All modules · One category · Filters combined · Modules in beta · Search finds nothing · Loading · Couldn’t load |
 | Module overview, and the pages under Configure this module | The page · Loading · Couldn’t load |
 | Plans and Pricing | The page · Editing a plan · Editing, details missing · New version published · Loading · Couldn’t load |

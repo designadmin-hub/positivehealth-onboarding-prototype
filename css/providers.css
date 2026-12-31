@@ -1,1 +1,71 @@
-/* Providers: its own styles go here. Colours, buttons, fields, tables and the tinted band come from app.css and catalogue.css. */
+/* Providers. Colours, buttons, fields, tables, the drawer and the tinted band come from app.css and catalogue.css. */
+.prv-top{display:flex;flex-wrap:wrap;gap:10px}.prv-top .ic{margin:0 -1px 0 -3px;stroke-width:2.4}.prv-top .b2{border-color:var(--edge)}
+.prv .tbar{padding:12px 20px}.prv .tbar .search{flex:1 1 230px;max-width:320px}
+.prv .tbar .fb:disabled{border-style:dashed;background:none;color:#5A6080;cursor:default;transform:none}.prv .fb .dot{background:#C27803}
+.prv mark{border-radius:3px;background:#FFE9A8;color:inherit}
+.prv .state h2{font-size:17px}.prv .state>button{margin-top:8px}.prv .state p+button{margin-top:0}
+
+/* ---------- The table ---------- */
+.prv-t.t{table-layout:fixed}.prv-t th:nth-child(2){width:9.2%}.prv-t th:nth-child(3){width:7.8%}.prv-t th:nth-child(4){width:7.8%}.prv-t th:nth-child(5){width:9.4%}.prv-t th:nth-child(6){width:11.2%}.prv-t th:nth-child(7){width:12.2%}.prv-t th:nth-child(8){width:9.4%}.prv-t th:nth-child(9){width:62px}
+.prv-t td[data-l=Onboarded],.prv-t td[data-l='Contract end'],.prv-t td[data-l='Last active']{white-space:nowrap}
+.cat .prv-t thead th{height:42px;font-size:12.5px;color:#4A5070}.prv-h{display:inline-flex;align-items:center;gap:7px}
+/* Only some columns sort, so those keep their arrows in sight */
+.prv-t .th-b .ic{opacity:.6}.prv-t .th-b.on .ic{opacity:1}.prv-t .th-b:disabled{cursor:default;background:none}
+/* The rows only inform, so nothing lights up under the pointer */
+.cat .prv-t tbody tr{cursor:default}.cat .prv-t tbody tr:hover>*,.cat .prv-t tbody tr:focus-within>*{background:none}
+.cat .prv-t tbody tr>*{padding-top:15px;padding-bottom:15px;vertical-align:top;font-size:13.5px;line-height:22px;font-variant-numeric:tabular-nums}
+.prv-n{display:flex;flex-wrap:wrap;align-items:center;gap:2px 9px;min-height:22px}.prv-n b{font-size:14.5px}.prv-n .pl{padding:2px 9px;line-height:17px}.prv-n .inf{margin-left:-4px}
+.prv-ok{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:var(--ok)}.prv-ok .ic{width:13px;height:13px;stroke-width:2.8}
+.prv-id{margin-top:2px;line-height:19px}.prv-id .mono{font-size:12px;letter-spacing:-.01em}.prv-id>span{white-space:nowrap}
+/* What the provider needs from us. The icon in front marks what is late or about to end. */
+.prv-a{display:inline-flex;align-items:center;gap:5px;margin:5px 0 0 -6px;padding:2px 6px;border:0;border-radius:7px;background:none;font:inherit;font-size:13px;line-height:20px;font-weight:700;text-align:left;color:var(--amb);cursor:pointer;transition:background .15s}
+.prv-a .ic{stroke-width:2.2}.prv-a>.ic:last-child{width:13px;transition:transform .15s var(--ease)}.prv-a:hover{color:var(--amb);background:#FFF6DB;text-decoration:none}.prv-a:hover>.ic:last-child{transform:translateX(2px)}
+.prv-a.hot,.prv-a.hot:hover{color:var(--bad)}.prv-a.hot:hover{background:#FDECEA}
+.prv-t td b{font-weight:600}.prv-t td .sub-t{line-height:19px}
+.prv-u{display:block;font-weight:600;white-space:nowrap}.prv-u.near{font-weight:800;color:var(--amb)}
+.prv-m{display:block;width:56px;max-width:100%;height:4px;margin-top:6px;border-radius:2px;background:#E6E8F2;overflow:hidden}.prv-m i{display:block;height:100%;border-radius:2px;background:#8C93D8}.prv-m.near i{background:#C27803}
+.prv-t .dot.on{background:#2E9E6A}.prv-t .dot.off{background:#C27803}.prv-t .dot.part{background:linear-gradient(90deg,#4650C6 50%,transparent 50%);box-shadow:inset 0 0 0 1.5px #4650C6}
+.prv-e{font-weight:700;color:var(--bad)}.prv-d{display:block;font-size:12.5px;line-height:19px;font-weight:600;color:var(--bad)}
+.prv-t td>.pl{line-height:16px}
+.cat .prv-t .prv-mo{padding-left:0;text-align:right}.prv-mo .pib{margin:-6px -6px -6px 0}.prv-mo .pib .ic{stroke-width:3}
+.cat .prv-t .fresh>*{animation:prv-new 2.4s ease}@keyframes prv-new{0%,45%{background:#E8EAFC}to{background:transparent}}
+
+/* ---------- The closed ones, under the table ---------- */
+.prv-c{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:11px 20px;border-top:1px solid #E6E8F0;border-radius:0 0 13px 13px;background:#F7F8FC}
+.prv-cb{display:inline-flex;align-items:center;gap:7px;margin-left:-8px;padding:5px 8px;border:0;border-radius:8px;background:none;font:inherit;font-size:13.5px;line-height:20px;font-weight:700;color:#1B1F3B;cursor:pointer;transition:background .15s}.prv-cb:hover{background:#ECEEF6}
+.prv-cb .ic{color:#5A6080;stroke-width:2.2;transform:rotate(-90deg);transition:transform .22s var(--ease)}.prv-cb[aria-expanded=true] .ic{transform:none}.prv-cb .fb-n{font-size:13px}
+.prv-c p{flex:1 1 100%;margin:0;padding:2px 0 5px 21px;font-size:13.5px;line-height:20px;color:#4A5070}
+
+.prv-p{margin:0;font-size:13.5px;line-height:21px;color:#4A5070}
+
+/* ---------- Less room ---------- */
+/* The cells move closer together */
+@container tw (min-width:901px) and (max-width:1200px){
+.cat .prv-t tr>:not(:first-child){padding-left:9px}.cat .prv-t tr>:not(:last-child){padding-right:9px}
+.prv-t th:nth-child(2){width:108px}.prv-t th:nth-child(3){width:80px}.prv-t th:nth-child(4){width:86px}.prv-t th:nth-child(5){width:104px}.prv-t th:nth-child(6){width:132px}.prv-t th:nth-child(7){width:142px}.prv-t th:nth-child(8){width:106px}.prv-t th:nth-child(9){width:46px}
+.cat .prv-t tr>:last-child{padding-right:16px}
+}
+@container tw (min-width:901px) and (max-width:1060px){
+.cat .prv-t tr>:not(:first-child){padding-left:6px}.cat .prv-t tr>:not(:last-child){padding-right:6px}
+.prv-t th:nth-child(2){width:94px}.prv-t th:nth-child(3){width:68px}.prv-t th:nth-child(4){width:74px}.prv-t th:nth-child(5){width:90px}.prv-t th:nth-child(6){width:118px}.prv-t th:nth-child(7){width:126px}.prv-t th:nth-child(8){width:96px}.prv-t th:nth-child(9){width:40px}
+.cat .prv-t tbody tr>td{font-size:13px}.cat .prv-t tr>:last-child{padding-right:14px}.prv-h{gap:5px}.prv-id .mono{font-size:11.5px}
+}
+/* Narrow: each provider becomes a small block, with the column names beside the values */
+@container tw (max-width:900px){
+.prv .tbar .search{order:-1;flex-basis:100%;max-width:none}.prv .tbar .fb{padding:0 10px}
+.prv-t,.prv-t tbody,.prv-t thead{display:block}
+/* The columns that sort stay, so the list can still be sorted */
+.cat .prv-t thead tr{display:flex;flex-wrap:wrap;gap:4px 18px;padding:9px 20px;background:#F7F8FC;border-bottom:1px solid #EDEFF4}
+.cat .prv-t thead th:nth-child(n){width:auto;height:auto;padding:0;border:0;background:none;line-height:24px}.prv-t thead th:not(:has(button)){display:none}
+.cat .prv-t tbody tr{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 16px;padding:16px 20px;border-bottom:1px solid #EDEFF4}.cat .prv-t tbody tr:last-child{border-bottom:0}
+.cat .prv-t tbody tr>:nth-child(n){width:auto;padding:0;border:0}.cat .prv-t tbody th{grid-column:1/-1;padding-right:44px!important}
+.prv-t td[data-l]::before{content:attr(data-l);display:block;margin-bottom:1px;font-size:12px;line-height:17px;font-weight:500;color:#5A6080}
+.cat .prv-t .prv-mo{position:absolute;top:16px;right:20px}.prv-t .skr td:nth-child(n+6){display:none}
+}
+@container tw (max-width:620px){.cat .prv-t tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container tw (max-width:540px){
+.prv .tbar{padding:12px 16px}.prv .tbar .search{height:44px}.prv .tbar .search input{font-size:16px}.prv .tbar .fb{height:40px}
+.cat .prv-t thead tr{padding:9px 16px}.cat .prv-t tbody tr{padding:16px}.cat .prv-t .prv-mo{right:16px}.prv-a{padding-top:6px;padding-bottom:6px;margin-top:3px}.prv-c{padding:11px 16px}
+}
+@media (max-width:560px){.prv-top{flex:1 1 100%;flex-wrap:nowrap;gap:8px}.prv-top>*{flex:1 1 auto;height:44px;padding:0 8px;gap:6px;font-size:13.5px}.prv-top .ic{margin:0}.prv .pd .f{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.cat .prv-t .fresh>*{animation:none;background:#F4F5FE}}
