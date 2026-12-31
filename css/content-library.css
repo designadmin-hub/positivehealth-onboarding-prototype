@@ -30,6 +30,26 @@
 .lib-m .lib-up{margin-top:24px;gap:10px}
 .lib-f{display:flex;align-items:center;gap:12px;padding:11px 16px;border:1px solid #E2E5EF;border-radius:12px;font-size:13.5px;line-height:20px}.lib-f>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.lib-f b{font-weight:600}.lib-f>.ic{flex:none;color:#3B44B0}
 
+/* ---------- Editing a form ---------- */
+/* The form on the left, publishing on the right. Both bands are one row, so they are equally tall. */
+.lib-bk{display:inline-flex;align-items:center;gap:7px;margin-top:6px;font-size:13px;line-height:22px;font-weight:700;color:#3B44B0;text-decoration:none}.lib-bk:hover{text-decoration:underline}.lib-bk .ic{width:15px;height:15px;stroke-width:2.2}
+.lib-e{display:grid;grid-template:auto 1fr/minmax(0,1fr) 316px}.lib-e>.lib-eh{grid-area:1/1}.lib-e>.lib-em{grid-area:2/1;border-left:0}.lib-e>.lib-ph{grid-area:1/2}.lib-e>.lib-ep{grid-area:2/2}
+.lib-e>.hb{min-height:66px;margin:0}.lib-e>.lib-eh{border-radius:13px 0 0}.lib-e>.lib-ph{gap:7px;padding:8px 22px;border-left:1px solid var(--edge)}
+.lib-ep{display:flex;flex-direction:column;gap:18px;padding:22px 22px 26px;border-left:1px solid var(--edge)}.lib-ep>.blk{margin:6px 0 0}
+.lib-pb{display:flex;flex-direction:column;gap:10px}.lib-pb>*{padding:0 10px}.lib-pb .rt{color:var(--bad)}.lib-pb .rt:hover:not(:disabled){background:#FDF3F2;border-color:#E5B5B0}
+.lib-vh{list-style:none;margin:0;padding:0 14px;border:1px solid #E2E5EF;border-radius:12px;font-size:13.5px;line-height:20px}.lib-vh li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;padding:11px 0}.lib-vh li+li{border-top:1px solid #EEF0F6}
+.lib-d{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px}.lib-d>:first-child{grid-column:1/-1}.lib-d select.f{width:100%}
+.lib-fs{margin-top:26px}.lib-fs .blk-h{gap:4px 8px}
+.lib-ft.t{table-layout:fixed}.lib-ft th:nth-child(2){width:138px}.lib-ft th:nth-child(3){width:142px}.lib-ft th:nth-child(4){width:138px}
+.cat .lib-ft th,.cat .lib-ft td{padding-left:8px;padding-right:8px}.cat .lib-ft th:first-child{padding-left:16px}.cat .lib-ft tr>:last-child{padding-right:16px}.cat .lib-ft tbody tr>*{padding-top:10px;padding-bottom:10px;vertical-align:top}.cat .lib-ft tbody tr:hover>*{background:none}
+.lib-ft .f,.cat .lib-ft .sel{height:40px;font-size:13.5px;font-weight:500}.lib-ft .f{padding:0 12px;border-radius:9px}.lib-ft th .f:first-child{font-weight:600}.lib-ft .sel{width:100%}
+.lib-ft .tog,.lib-lk{display:inline-flex;gap:8px;min-height:40px;font-size:13px}.lib-lk{color:#3A3F5C;font-weight:600}.lib-ft .nf-m{text-align:right}.lib-ft .nf-m button{margin-top:4px}.lib-ft .nf-m .rm:hover{border-color:#E5B5B0;background:#FDF3F2;color:var(--bad)}
+/* A locked field has no remove button. Its arrows stay under the others. */
+.lib-ft .nf-m>:nth-child(2):last-child{margin-right:38px}
+.lib-ch{display:flex;align-items:center;gap:10px;margin-top:8px}.lib-ch label{flex:none;font-size:12.5px;font-weight:600;color:#5A6080}
+.lib-ad{display:flex;flex-wrap:wrap;gap:10px}.lib-ad .ic{margin-left:-3px;stroke-width:2.4}
+.pd-b p.hn{margin-bottom:0}.lib-pn{margin-bottom:-4px;font-size:15px;line-height:22px}.pd .lib-pe{margin:0;padding-top:16px;border-top:1px solid #EEF0F6;line-height:18px}.lib-rd{margin:12px 0 0;font-size:14px;line-height:21px;color:#3A3F5C}.lib-rd b{display:block;margin-bottom:4px;color:#1B1F3B}
+
 /* Less room: the values keep their line, the names wrap */
 @container split (max-width:980px){.lib-g{grid-template-columns:216px minmax(0,1fr)}}
 @container tw (min-width:561px) and (max-width:790px){.cat .lib-t th:not(:first-child),.cat .lib-t td{padding-left:8px}.cat .lib-t th:not(:last-child),.cat .lib-t td:not(:last-child){padding-right:8px}.lib-tpl th:nth-child(1),.lib-lic thead th:nth-child(1){width:auto}.lib-tpl th:nth-child(2){width:60px}.lib-tpl th:nth-child(3){width:96px}.lib-tpl th:nth-child(4){width:23.5%}.lib-tpl thead th:nth-child(5){width:114px}.lib-a{gap:10px}.lib-lic thead th:nth-child(2){width:23.5%}.lib-lic thead th:nth-child(3){width:170px}.lib-lic thead th:nth-child(4){width:52px}.cat .lib-lic thead th{white-space:normal}}
@@ -40,6 +60,17 @@
 }
 @container split (max-width:560px){.lib-g{grid-template-columns:minmax(0,1fr)}.lib-g>.lib-sp{grid-area:1/1}.lib-g>.sn{grid-area:2/1}.lib-g>.lib-hb{grid-area:3/1}.lib-g>.lib-m{grid-area:4/1}.lib-sp{padding:14px 16px 0}.lib .sn{padding:10px 16px 14px}.lib-hb{padding:12px 16px}.lib-h{flex-basis:100%}.lib-hb .tgs{margin-left:0}.lib-hb .b1,.lib-hb .b2{height:40px}.lib .split-m.pad{padding:16px 16px 22px}}
 @container main (max-width:560px){.lib-s .search{width:100%;height:44px}.lib-s .search input{font-size:16px}.lib-s .fb{height:40px}}
+@container split (max-width:859px){.lib-e{grid-template:none/minmax(0,1fr)}.lib-e>.hb,.lib-e>.split-m,.lib-e>.lib-ep{grid-area:auto;border-left:0}.lib-e>.hb{border-radius:0}.lib-e>.lib-ph{padding:8px 24px;border-top:1px solid var(--edge)}.lib-ep{padding:22px 24px 26px}.lib-pb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container split (max-width:560px){.lib-e>.hb{padding:12px 16px}.lib-eh .tgs{width:100%;justify-content:space-between}.lib-eh .b2{height:40px}.lib-e>.lib-ph{min-height:56px}.lib-ep{padding:16px 16px 22px}.lib-pb{grid-template-columns:minmax(0,1fr)}.lib-pb>*{height:44px}.lib-d{grid-template-columns:minmax(0,1fr)}.lib-e .f,.cat .lib-ft .sel{height:44px;font-size:16px}.lib-pb .b1{font-size:13.5px}.lib-ad>*{flex:1 1 auto;height:40px}}
+@container tw (max-width:700px){.lib-ch{flex-direction:column;align-items:stretch;gap:3px}}
+/* Phones: each field is a small block, its arrows beside what is required */
+@container tw (max-width:560px){
+.lib-ft thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.lib-ft,.lib-ft tbody{display:block}
+.cat .lib-ft tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:14px 12px;border-bottom:1px solid #EDEFF4}.cat .lib-ft tbody tr:last-child{border-bottom:0}
+.cat .lib-ft tbody tr>*{display:block;width:auto;padding:0!important;border:0}.cat .lib-ft tbody th,.cat .lib-ft tbody td:nth-child(2){grid-column:1/-1}.lib-ft .nf-m button{width:36px;height:36px;margin-top:0}.lib-ft .nf-m button+button{margin-left:4px}.lib-ft .nf-m>:nth-child(2):last-child{margin-right:40px}
+}
+@container split (max-width:300px){.lib-pb .b1{font-size:13px}}
+@container tw (max-width:265px){.cat .lib-ft tbody tr{grid-template-columns:minmax(0,1fr)}.lib-ft .nf-m{text-align:left}}
 /* Phones: each row is a small block. The catalogue's rules put the column's name over each value. */
 @container tw (max-width:560px){
 .cat .lib-t.dt .gh{display:block!important;padding:0!important;border:0}.cat .lib-t.dt .gh>th{display:block;padding:9px 16px!important;border-bottom:1px solid #E6E8F0}.lib-t .gh .sub-t{display:block}

@@ -1,12 +1,18 @@
 /* Clinical Content Library, under Products: the master assessment forms, goal sets and care plan templates, the licence register and the clinical alert lists.
-   The tabs of the old app are the menu here, and its four alert cards are the sub menus of Clinical alerts. Everything the pages say comes from its screens. */
+   The tabs of the old app are the menu here, and its four alert cards are the sub menus of Clinical alerts. Everything the pages say comes from its screens.
+   js/content-library-form.js has the page that edits a form, and its preview. */
 (function () {
   const { computed } = Vue;
-  const KD = 'KD Hospitals';
+  const KD = 'KD Hospitals', { FORMS: OPEN, STATE, scenarios: FORM_SCENARIOS, saved, copyOf, blank, FormPreview, LibraryFormScreen } = PH.LIB;
+
+  /* ---------- Specialities ---------- */
+  /* The forms, goal sets, care plans and instruments belong to one. The clinical alerts are the same for all of them. */
+  const SPECS = [['rehabilitation', 'Rehabilitation'], ['cardiology', 'Cardiology'], ['dentistry', 'Dentistry'], ['orthopaedics', 'Orthopaedics'], ['neurology', 'Neurology'], ['ophthalmology', 'Ophthalmology'], ['general-medicine', 'General Medicine']];
+  const REHAB = SPECS[0][0], CARDIO = { sp: 'cardiology', used: false }, DENTAL = { sp: 'dentistry', used: false };
 
   /* ---------- Forms, goal sets and care plans ---------- */
   /* ID, name, what it is for. used: a provider works with it. lic: [what the old screen says, tone]. A licensed instrument can be viewed, not edited. */
-  const t = (id, name, meta, x) => Object.assign({ id, name, meta, used: true, lic: null, view: false }, x);
+  const t = (id, name, meta, x) => Object.assign({ id, name, meta, sp: REHAB, used: true, lic: null, view: false }, x);
   const lic = (text, tone, used) => ({ lic: [text, tone], used: used !== false, view: true });
   const FORMS = [
     t('P-A01', 'Physiotherapy initial · neurological', 'Physiotherapy · Neurological · 4 fields'),
@@ -22,25 +28,29 @@
     t('P-A11', 'SF-36v2 · health-related quality of life', 'Any discipline · 2 fields', lic('Licence needed', 'bad', false)),
     t('P-A12', 'Oswestry Disability Index', 'Physiotherapy · Musculoskeletal · 1 field', lic('Expired 31 Oct 2026', 'bad', false)),
     t('P-A13', 'EQ-5D-5L · health status', 'Any discipline · 2 fields', lic('Licensed to 31 Aug 2027')),
-    t('P-A14', 'Fugl-Meyer · upper extremity', 'Occupational therapy · Neurological · 1 field')
+    t('P-A14', 'Fugl-Meyer · upper extremity', 'Occupational therapy · Neurological · 1 field'),
+    t('P-CA01', 'Cardiology OPD assessment', '6 fields', CARDIO), t('P-CA02', 'Cardiac rehab entry assessment', '4 fields', CARDIO),
+    t('P-DA01', 'Dental examination', '5 fields', DENTAL), t('P-DA02', 'Orthodontic assessment', '3 fields', DENTAL)
   ];
   const GOALS = [
     t('P-G01', 'Stroke · mobility', 'Stroke · 4 goals'), t('P-G02', 'Stroke · arm and hand', 'Stroke · 3 goals'),
     t('P-G03', 'Knee replacement · return to walking', 'Knee replacement · 3 goals'), t('P-G04', 'Low back pain · function', 'Low back pain · 3 goals'),
-    t('P-G05', 'Cardiac rehab · phase II', 'Cardiac · 2 goals'), t('P-G06', 'Swallowing · safe oral intake', 'Dysphagia · 2 goals')
+    t('P-G05', 'Cardiac rehab · phase II', 'Cardiac · 2 goals'), t('P-G06', 'Swallowing · safe oral intake', 'Dysphagia · 2 goals'),
+    t('P-CG01', 'After a heart attack · cardiac rehab', 'Post-MI · 3 goals', CARDIO), t('P-DG01', 'Gum health', 'Gingivitis · 2 goals', DENTAL)
   ];
   const PLANS = [
     t('P-C01', 'Stroke · right side', 'Stroke · Physiotherapy, Occupational therapy, Speech therapy · 12 sessions over 4 weeks'),
     t('P-C02', 'Knee replacement · after surgery', 'Knee replacement · Physiotherapy · 18 sessions over 6 weeks'),
     t('P-C03', 'Low back pain', 'Low back pain · Physiotherapy · 8 sessions over 4 weeks'),
-    t('P-C04', 'Cardiac rehab · phase II', 'Cardiac · Physiotherapy, Nutrition · 24 sessions over 8 weeks')
+    t('P-C04', 'Cardiac rehab · phase II', 'Cardiac · Physiotherapy, Nutrition · 24 sessions over 8 weeks'),
+    t('P-CC01', 'Cardiac rehab phase II · 12 weeks', 'Post-MI · 24 sessions over 12 weeks', CARDIO), t('P-DC01', 'Root canal treatment · 3 sittings', 'Irreversible pulpitis · 3 sessions over 3 weeks', DENTAL)
   ];
   const STATUS = [['all', 'All'], ['published', 'Published'], ['draft', 'Draft'], ['review', 'In review'], ['retired', 'Retired']];
 
   /* ---------- Licence register ---------- */
   /* The first seven need a licence. Their holder's terms are to be confirmed before go-live, which the page says once for all of them. */
   const HELD = { l: KD + ' licensed', dot: '#4650C6' }, NONE = { l: 'No provider licence', dot: '#8C93AE' }, FREE = { l: 'Free to use', dot: '#2E9E6A' };
-  const i = (name, by, langs, type, st, raters) => ({ id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name, by, langs, type, st, raters: !!raters });
+  const i = (name, by, langs, type, st, raters, sp) => ({ id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name, by, langs, type, st, raters: !!raters, sp: sp || REHAB });
   const REGISTER = [
     { id: 'paid', l: 'Needs a licence', note: 'Confirm current terms with the licence holder before go-live', items: [
       i('FIM instrument', 'UDS-MR', 'English', 'Per site', HELD, true), i('MoCA', 'MoCA Cognition', 'English, Hindi', 'Per rater', HELD, true),
@@ -51,7 +61,8 @@
       i('Berg Balance Scale', '', 'English, Hindi, Gujarati', 'Free', FREE), i('Fugl-Meyer Assessment', 'University of Gothenburg', 'English', 'Free · registration', FREE),
       i('Barthel Index', '', 'English, Hindi', 'Free', FREE), i('PHQ-9', '', 'English, Hindi, Gujarati', 'Free', FREE),
       i('Lower Extremity Functional Scale', '', 'English', 'Free', FREE), i('Functional Oral Intake Scale', '', 'English', 'Free', FREE),
-      i('MUST', 'BAPEN', 'English', 'Free · attribution', FREE)] }
+      i('MUST', 'BAPEN', 'English', 'Free · attribution', FREE),
+      i('NYHA functional class', 'Public classification', 'English', 'Free', FREE, false, 'cardiology'), i('DMFT index', 'Public index', 'English', 'Free', FREE, false, 'dentistry')] }
   ];
 
   /* ---------- Clinical alerts ---------- */
@@ -101,24 +112,33 @@
     { id: 'safety', kind: 'alert', l: 'Safety and communication', by: 'PositiveHealth fixed list · v1.2', rows: SAFETY, one: 'term', many: 'terms', add: 'Add term', miss: 'Allergy', uploads: true }
   ];
   const find = (id) => PAGES.find((x) => x.id === id) || PAGES[0];
-  const href = (id) => '#/content-library' + (id === PAGES[0].id ? '' : '/' + id);
+  const href = (id) => '#/content-library' + (id === PAGES[0].id ? '' : '/' + id), formHref = (id) => '#/content-library/' + PAGES[0].id + '/' + id;
 
   /* ---------- State ---------- */
-  /* more: the terms added to each alert list. add: the drawer for a new one. later: the drawer of something this redesign doesn't cover yet. fresh: the term to light up. */
-  const pageStart = () => ({ status: 'ready', retrying: false, q: '', tab: 'all', add: null, later: null, fresh: '' });
-  const start = () => Object.assign({ ready: false, page: PAGES[0].id, scenario: 'default', more: {} }, pageStart());
+  /* more: the terms added to each alert list. add: the drawer for a new one. later: the drawer of something this redesign doesn't cover yet. fresh: the term to light up.
+     sp: the speciality. form: the form being edited. forms: what was saved of each. view: the form in the preview. */
+  const pageStart = () => ({ status: 'ready', retrying: false, q: '', tab: 'all', add: null, later: null, view: null, fresh: '' });
+  const start = () => Object.assign({ ready: false, page: PAGES[0].id, scenario: 'default', sp: REHAB, form: null, forms: {}, more: {} }, pageStart());
   const L = PH.store.lib = Vue.reactive(Object.assign({ role: 'admin' }, start()));
   const termsOf = (p) => p.rows.concat(L.more[p.id] || []);
+  /* A form that was changed here shows its new name, what it is for and its status */
+  const now = (x) => { if (!OPEN[x.id]) return Object.assign({ st: 'published' }, x); const f = saved(x.id), n = f.fields.length; return Object.assign({}, x, { name: f.name, st: f.st, meta: [f.disc, f.group, n + (n === 1 ? ' field' : ' fields')].join(' · ') }); };
+  const rowsOf = (p, sp) => (p.kind === 'alert' ? termsOf(p) : p.rows.filter((x) => x.sp === (sp || L.sp)));
   const newTerm = () => ({ term: '', code: '', group: '', tried: false });
 
+  const BY_SP = { cardiology: 'cardiology', dentistry: 'dentistry', empty: 'orthopaedics' };
   const scenariosOf = (p) => [{ id: 'default', label: p.l }]
+    .concat(p.kind === 'alert' ? [] : [{ id: 'cardiology', label: 'Cardiology' }, { id: 'dentistry', label: 'Dentistry' }, { id: 'empty', label: 'Nothing in the speciality' }])
     .concat(p.kind === 'tpl' ? [{ id: 'draft', label: 'No drafts' }] : p.kind === 'alert' ? [{ id: 'add', label: 'Adding a term' }, { id: 'missing', label: 'Adding, details missing' }] : [])
     .concat(p.eg ? [{ id: 'added', label: 'Term added' }] : [], [{ id: 'nomatch', label: 'Search finds nothing' }, { id: 'loading', label: 'Loading' }, { id: 'error', label: 'Couldn’t load' }]);
+  /* The scenario that goes with the speciality that is picked */
+  const natural = (p) => (p.kind === 'alert' || L.sp === REHAB ? 'default' : BY_SP[L.sp] || 'empty');
   let turn = 0;
   const apply = (id, s, first) => {
     PH.bumpGen();
     const p = find(id), n = ++turn;
-    Object.assign(L, pageStart(), { ready: true, page: p.id, scenario: s, status: 'loading' });
+    Object.assign(L, pageStart(), { ready: true, page: p.id, scenario: s, status: 'loading', form: null, forms: {} });
+    if (p.kind !== 'alert') L.sp = BY_SP[s] || REHAB;
     L.more = Object.assign({}, L.more, { [p.id]: s === 'added' ? [[p.eg[0], '', '', '', p.eg[1]]] : [] });
     if (s === 'nomatch') L.q = p.miss;
     if (s === 'draft') L.tab = 'draft';
@@ -129,7 +149,28 @@
       if (s === 'add' || s === 'missing') L.add = Object.assign(newTerm(), { tried: s === 'missing' });
     });
   };
+  /* The page that edits a form. Without a scenario it opens the way it was left. */
+  const applyForm = (id, s, first) => {
+    PH.bumpGen();
+    const n = ++turn;
+    if (s) { L.form = null; L.forms = Object.assign({}, L.forms, { [id]: STATE[s] ? { st: s } : {} }); }
+    if (!L.form || L.form.id !== id) L.form = copyOf(id);
+    L.form.ask = false;
+    Object.assign(L, pageStart(), { ready: true, page: PAGES[0].id, scenario: s || (L.form.st === 'published' ? 'default' : L.form.st), status: 'loading' });
+    if (s === 'loading') return;
+    PH.later(PH.delay(first ? 600 : 320), () => {
+      if (n !== turn) return;
+      L.status = s === 'error' ? 'error' : 'ready';
+      if (s === 'preview') L.view = id;
+      if (s === 'retire') L.form.ask = true;
+      if (s === 'field' || s === 'missing') L.form.fields.push(blank());
+      if (s === 'missing') L.form.tried = true;
+    });
+  };
   const setUrl = (s) => { L.scenario = s; history.replaceState(null, '', location.hash.split('?')[0] + (s === 'default' ? '' : '?s=' + s)); PH.store.route.s = s === 'default' ? null : s; };
+
+  const retry = (what) => { const k = turn; L.retrying = true; PH.later(PH.delay(900), () => { if (k !== turn) return; Object.assign(L, { retrying: false, status: 'ready' }); setUrl('default'); PH.toast(what + ' loaded.', 'success'); }); };
+  Object.assign(PH.LIB, { setUrl, retry });
 
   /* ---------- Parts ---------- */
   const words = (q) => q.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -148,7 +189,7 @@
 
   const LibraryScreen = {
     name: 'LibraryScreen',
-    components: { Icon: PH.Icon, Crumbs: PH.Crumbs, InfoTip: PH.InfoTip, SideDrawer: PH.SideDrawer, LibNav, Hit },
+    components: { Icon: PH.Icon, Crumbs: PH.Crumbs, InfoTip: PH.InfoTip, SideDrawer: PH.SideDrawer, LibNav, Hit, FormPreview },
     template: `
 <main class="page cat lib" style="padding:20px 28px 40px;display:flex;flex-direction:column;gap:20px;box-sizing:border-box;width:100%;max-width:1440px">
 <div class="ph"><div style="min-width:0">
@@ -158,7 +199,7 @@
 </div></div>
 <section class="card split-c" aria-label="Clinical content">
 <div class="lib-g">
-<label class="lib-sp"><span>Speciality</span><select class="sel"><option>Rehabilitation · 24</option></select></label>
+<label class="lib-sp"><span>Speciality</span><select class="sel" id="lib-sp" :value="L.sp" @change="pick($event.target.value)"><option v-for="x in specs" :key="x.id" :value="x.id">{{ x.l }}</option></select></label>
 <lib-nav label="Library pages" :groups="menu" :at="p.id" @go="go"></lib-nav>
 <div class="hb lib-hb" :key="'h' + p.id">
 <div class="lib-h"><h2>{{ p.l }}</h2><p v-if="p.by" class="sub-t">{{ p.by }}</p></div>
@@ -175,7 +216,7 @@
 <label class="search"><icon n="search"></icon><span class="sr">Search {{ p.l }}</span><input type="search" v-model="L.q" :placeholder="ph" :disabled="busy" @keydown.esc="L.q = ''"><button v-if="L.q" type="button" class="clr" aria-label="Clear search" @click="clear"><icon n="x" :size="14"></icon></button></label>
 </div>
 <div class="tw">
-<div v-if="!busy && !n" class="state" data-fx><span class="state-ic"><icon :n="w.length ? 'searchX' : 'inbox'" :size="22"></icon></span><h3>{{ none }}</h3><button type="button" class="b2" @click="clear">{{ w.length ? 'Clear search' : 'Show all' }}</button></div>
+<div v-if="!busy && !n" class="state" data-fx><span class="state-ic"><icon :n="has && w.length ? 'searchX' : 'inbox'" :size="22"></icon></span><h3>{{ none }}</h3><button v-if="has" type="button" class="b2" @click="clear">{{ w.length ? 'Clear search' : 'Show all' }}</button></div>
 <table v-else class="t dt pt lib-t" :class="'lib-' + p.kind" :aria-label="p.l">
 <thead><tr><th v-for="h in heads" :key="h" scope="col"><span v-if="h === 'Actions'" class="sr">Actions</span><template v-else>{{ h }}</template></th></tr></thead>
 <tbody v-if="busy" aria-busy="true"><tr v-for="k in 6" :key="k" class="skr"><th scope="row"><span class="sk" :style="{width: 72 - k * 5 + '%', height: '13px'}"></span><span class="sk" style="width:52%;margin-top:9px"></span></th><td v-for="c in heads.length - 1" :key="c"><span class="sk" :style="{width: 74 - c * 8 + '%'}"></span></td></tr></tbody>
@@ -184,9 +225,9 @@
 <tr v-for="r in rows" :key="r.id">
 <th scope="row"><b><hit :t="r.name" :w="w"></hit></b><span class="sub-t"><hit :t="r.meta" :w="w"></hit> · <span class="lib-id"><hit :t="r.id" :w="w"></hit></span></span></th>
 <td data-l="Version">v1.0</td>
-<td data-l="Status"><span class="st"><span class="dot" style="background:#2E9E6A"></span>Published</span></td>
+<td data-l="Status"><span class="st"><span class="dot" :style="{background: STATE[r.st][1]}"></span>{{ STATE[r.st][0] }}</span></td>
 <td data-l="Providers"><span :class="{z: !r.used}">{{ r.used ? KD : 'Not adopted yet' }}</span><span v-if="r.lic" class="sub-t" :class="r.lic[1]">{{ r.lic[0] }}</span></td>
-<td><div class="lib-a"><button type="button" class="lnk" :id="'pv-' + r.id" :aria-label="'Preview ' + r.name" @click="later('Preview', r.name, '#pv-' + r.id)">Preview</button><button v-if="can || r.view" type="button" class="lnk" :id="'ed-' + r.id" :aria-label="(r.view ? 'View ' : 'Edit ') + r.name" @click="later(r.view ? 'View' : 'Edit', r.name, '#ed-' + r.id)">{{ r.view ? 'View' : 'Edit' }}</button></div></td>
+<td><div class="lib-a"><button type="button" class="lnk" :id="'pv-' + r.id" :aria-label="'Preview ' + r.name" @click="preview(r)">Preview</button><a v-if="can && OPEN[r.id]" class="lnk" :href="formHref(r.id)" :aria-label="'Edit ' + r.name">Edit</a><button v-else-if="can || r.view" type="button" class="lnk" :id="'ed-' + r.id" :aria-label="(r.view ? 'View ' : 'Edit ') + r.name" @click="later(r.view ? 'View' : 'Edit', r.name, '#ed-' + r.id)">{{ r.view ? 'View' : 'Edit' }}</button></div></td>
 </tr></transition-group>
 
 <template v-else-if="p.kind === 'lic'"><tbody v-for="g in groups" :key="g.id">
@@ -219,6 +260,7 @@
 <div><label class="lb" for="lib-gr">Group</label><input class="f" id="lib-gr" autocomplete="off" list="lib-gl" :placeholder="p.eg ? 'e.g. ' + p.eg[1] : ''" :class="{bad: errs.group}" :aria-invalid="errs.group ? 'true' : null" :aria-describedby="errs.group ? 'lib-ge' : null" v-model="L.add.group"><datalist id="lib-gl"><option v-for="g in known" :key="g" :value="g"></option></datalist><div v-if="errs.group" class="ferr" id="lib-ge" data-fx>{{ errs.group }}</div></div>
 <template #foot><button type="button" class="lnk" @click="shut">Cancel</button><button type="submit" class="b1">Add to the platform list</button></template>
 </side-drawer></transition>
+<transition name="pd"><form-preview v-if="L.view" :form="saved(L.view)" :close="shut"></form-preview></transition>
 <transition name="pd"><side-drawer v-if="L.later" :title="L.later.t" :close="shut" :submit="shut">
 <div class="state" data-fx><span class="state-ic"><icon n="form" :size="22"></icon></span><h3>{{ L.later.what || 'Not part of this redesign yet' }}</h3><p v-if="L.later.what">Not part of this redesign yet.</p></div>
 <template #foot><button type="button" class="b2" style="margin-left:auto" @click="shut">Close</button></template>
@@ -226,13 +268,12 @@
 </main>`,
     setup() {
       const p = computed(() => find(L.page)), w = computed(() => words(L.q)), busy = computed(() => L.status === 'loading'), can = computed(() => L.role !== 'viewer');
-      const all = computed(() => (p.value.kind === 'alert' ? termsOf(p.value) : p.value.rows));
-      const groups = computed(() => REGISTER.map((g) => Object.assign({}, g, { items: g.items.filter((r) => hits([r.name, r.by, r.langs, r.type, r.st.l].join(' '), w.value)) })).filter((g) => g.items.length));
-      /* Every master is published for now, so the other three filters come up empty */
+      const all = computed(() => (p.value.kind === 'tpl' ? rowsOf(p.value).map(now) : rowsOf(p.value))), has = computed(() => all.value.length > 0);
+      const groups = computed(() => REGISTER.map((g) => Object.assign({}, g, { items: g.items.filter((r) => r.sp === L.sp && hits([r.name, r.by, r.langs, r.type, r.st.l].join(' '), w.value)) })).filter((g) => g.items.length));
       const rows = computed(() => {
         if (p.value.kind === 'lic') return groups.value.reduce((a, g) => a.concat(g.items), []);
         if (p.value.kind === 'alert') return all.value.filter((r) => hits(r.join(' '), w.value));
-        return L.tab === 'all' || L.tab === 'published' ? all.value.filter((r) => hits([r.name, r.meta, r.id].join(' '), w.value)) : [];
+        return all.value.filter((r) => (L.tab === 'all' || L.tab === r.st) && hits([r.name, r.meta, r.id].join(' '), w.value));
       });
       const n = computed(() => rows.value.length);
       const name = (k) => (k === 1 ? p.value.one : p.value.many);
@@ -247,23 +288,27 @@
         return e;
       });
       let back = '#lib-new';
-      const shut = () => { L.add = L.later = null; if (L.scenario === 'add' || L.scenario === 'missing') setUrl('default'); PH.catFocus(back); };
+      const shut = () => { L.add = L.later = L.view = null; if (L.scenario === 'add' || L.scenario === 'missing') setUrl('default'); PH.catFocus(back); };
       const later = (what, of, from) => { back = from; L.later = { t: what, what: of }; };
       return {
-        L, p, w, n, KD, busy, can, rows, groups, errs, known, shut, later,
+        L, p, w, n, KD, OPEN, STATE, has, saved, formHref, busy, can, rows, groups, errs, known, shut, later,
         trail: computed(() => [['Products']].concat(p.value === PAGES[0] ? [['Clinical Content Library']] : [['Clinical Content Library', href(PAGES[0].id)]], p.value === PAGES[0] ? [] : p.value.kind === 'alert' ? [['Clinical alerts'], [p.value.l]] : [[p.value.l]])),
         menu: computed(() => {
-          const item = (x) => ({ id: x.id, l: x.l, n: x.kind === 'alert' ? termsOf(x).length : x.rows.length, nl: x.many });
+          const item = (x) => ({ id: x.id, l: x.l, n: rowsOf(x).length, nl: x.many });
           return [{ items: PAGES.filter((x) => x.kind !== 'alert').map(item).concat({ id: 'clinical-alerts', l: 'Clinical alerts', kids: PAGES.filter((x) => x.kind === 'alert').map(item) }) }];
         }),
-        tabs: computed(() => STATUS.map((s) => ({ id: s[0], l: s[1], n: s[0] === 'all' || s[0] === 'published' ? p.value.rows.length : 0 }))),
+        tabs: computed(() => STATUS.map((s) => ({ id: s[0], l: s[1], n: all.value.filter((r) => s[0] === 'all' || s[0] === r.st).length }))),
+        /* The number is the forms, goal sets and care plans together, as in the old app */
+        specs: computed(() => SPECS.map((x) => ({ id: x[0], l: x[1] + ' · ' + PAGES.reduce((k, o) => k + (o.kind === 'tpl' ? rowsOf(o, x[0]).length : 0), 0) }))),
+        pick: (id) => { Object.assign(L, { sp: id, q: '', tab: 'all' }); if (L.status === 'ready') setUrl(natural(p.value)); },
+        preview: (r) => { back = '#pv-' + r.id; if (OPEN[r.id]) L.view = r.id; else later('Preview', r.name, back); },
         ph: computed(() => ({ tpl: 'Search name, ID, condition or discipline', lic: 'Search instrument or licence holder', alert: 'Search term, synonym or code' })[p.value.kind]),
         heads: computed(() => ({ tpl: ['Template', 'Version', 'Status', 'Providers', 'Actions'], lic: ['Instrument', 'Licence type and raters', 'Status and usage'].concat(can.value ? ['Actions'] : []), alert: ['Term', 'Shows as', 'Code', 'Group'] })[p.value.kind]),
         count: computed(() => { const k = all.value.length, of = (p.value.kind === 'alert' ? ' platform ' : ' ') + name(k); return (w.value.length ? n.value + ' of ' + k : k) + of; }),
         found: computed(() => n.value + ' ' + name(n.value) + ' found'),
-        none: computed(() => (w.value.length ? 'No ' + p.value.many + ' match “' + L.q.trim() + '”' : 'No ' + p.value.many + ({ draft: ' in draft', review: ' in review', retired: ' retired' })[L.tab])),
+        none: computed(() => (!has.value ? 'No ' + p.value.many + ' in ' + SPECS.find((x) => x[0] === L.sp)[1] + ' yet' : w.value.length ? 'No ' + p.value.many + ' match “' + L.q.trim() + '”' : 'No ' + p.value.many + ({ draft: ' in draft', review: ' in review', retired: ' retired' })[L.tab])),
         go: (id) => PH.go(href(id)),
-        clear: () => { if (w.value.length || L.q) L.q = ''; else L.tab = 'all'; if (L.scenario === 'nomatch' || L.scenario === 'draft') setUrl('default'); PH.catFocus('.lib .search input'); },
+        clear: () => { if (w.value.length || L.q) L.q = ''; else L.tab = 'all'; if (L.scenario === 'nomatch' || L.scenario === 'draft') setUrl(natural(p.value)); PH.catFocus('.lib .search input'); },
         create: () => { back = '#lib-new'; if (p.value.kind === 'alert') { L.add = newTerm(); return; } later(p.value.add, '', '#lib-new'); },
         save: () => {
           L.add.tried = true;
@@ -276,7 +321,7 @@
           PH.catFocus('#lib-new');
           Vue.nextTick(() => { const el = document.querySelector('.lib-t .fresh'); if (el) el.scrollIntoView({ block: 'center', behavior: PH.store.proto.reduce ? 'auto' : 'smooth' }); });
         },
-        retry: () => { const k = turn; L.retrying = true; PH.later(PH.delay(900), () => { if (k !== turn) return; Object.assign(L, { retrying: false, status: 'ready' }); setUrl('default'); PH.toast(p.value.l + ' loaded.', 'success'); }); }
+        retry: () => retry(p.value.l)
       };
     }
   };
@@ -289,24 +334,25 @@
 
   PH.defineFlow({
     id: 'content-library', menu: 'clinical-content-library', path: 'content-library',
-    screens: { LibraryScreen },
-    title: (r) => find(r.page).l + ' · Clinical Content Library',
-    parse: (x) => ({ step: 'list', page: find(x[1]).id }),
-    screen: () => 'LibraryScreen',
-    key: () => 'content-library',
+    screens: { LibraryScreen, LibraryFormScreen },
+    title: (r) => (r.form ? 'Edit assessment form' : find(r.page).l) + ' · Clinical Content Library',
+    parse: (x) => { const form = x[1] === PAGES[0].id && OPEN[x[2]] ? x[2] : ''; return { step: form ? 'form' : 'list', page: find(x[1]).id, form }; },
+    screen: (r) => (r.form ? 'LibraryFormScreen' : 'LibraryScreen'),
+    key: (r) => 'content-library' + (r.form ? ':' + r.form : ''),
     roleName: () => (L.role === 'viewer' ? 'Read-only viewer' : ''),
     enter(r, entered) {
-      const asked = scenariosOf(find(r.page)).some((x) => x.id === r.s);
-      if (!L.ready || asked) apply(r.page, asked ? r.s : 'default', true);
-      else { turn++; Object.assign(L, pageStart(), { page: r.page, scenario: 'default' }); }
+      const asked = this.scenarios(r).some((x) => x.id === r.s);
+      if (r.form) applyForm(r.form, asked ? r.s : null, !L.ready);
+      else if (!L.ready || asked) apply(r.page, asked ? r.s : 'default', true);
+      else { turn++; Object.assign(L, pageStart(), { page: r.page, scenario: natural(find(r.page)) }); }
       if (!entered) window.scrollTo(0, 0);
     },
-    scenarios: (r) => scenariosOf(find(r.page)),
+    scenarios: (r) => (r.form ? FORM_SCENARIOS : scenariosOf(find(r.page))),
     scenario: () => L.scenario,
-    setScenario(s, r) { apply(r.page, s); setUrl(s); },
-    restart(r) { apply(r.page, L.scenario); },
+    setScenario(s, r) { if (r.form) applyForm(r.form, s); else apply(r.page, s); setUrl(s); },
+    restart(r) { this.setScenario(L.scenario, r); },
     reset() { Object.assign(L, start(), { role: 'admin' }); },
-    proto: { name: 'Clinical Content Library', items: PAGES.map((x) => ({ id: 'lib-' + x.id, label: (x.kind === 'alert' ? 'Clinical alerts, ' : '') + x.l, hash: () => href(x.id), match: (r) => r.name === 'content-library' && r.page === x.id })) },
+    proto: { name: 'Clinical Content Library', items: PAGES.map((x) => ({ id: 'lib-' + x.id, label: (x.kind === 'alert' ? 'Clinical alerts, ' : '') + x.l, hash: () => href(x.id), match: (r) => r.name === 'content-library' && r.page === x.id && !r.form })).concat({ id: 'lib-form', label: 'Edit assessment form', hash: () => formHref('P-A01'), match: (r) => r.name === 'content-library' && !!r.form }) },
     Controls
   });
 })();

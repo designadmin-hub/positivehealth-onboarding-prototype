@@ -193,9 +193,11 @@ Open it at `#/content-library`, or from **Clinical Content Library** in the side
 
 - The tabs of the old app are the menu: `#/content-library` (assessment forms), `goal-sets`, `care-plan-templates` and `licence-register`. Its four alert cards are the sub menus of **Clinical alerts**: `allergies`, `medicines`, `conditions` and `safety`. The content is the old app’s and nothing else.
 - What was the same on every row is said once: the owner under the page’s name, and “Confirm current terms with the licence holder before go-live” above the seven instruments that need a licence.
-- **Speciality** has the one choice the old screens show.
+- **Speciality** changes the forms, goal sets, care plans and instruments. Rehabilitation, Cardiology and Dentistry have some, the other four are empty. The clinical alerts are the same for all.
+- **Edit** on *Physiotherapy initial · neurological* opens `#/content-library/assessment-forms/P-A01`: its name, discipline, condition group and fields, with publishing and the version history beside them. A locked field can be moved but not removed. **Save draft**, **Send for clinical review**, **Approve and publish** and **Retire** change the status here and in the list.
+- **Preview** on that form shows it as it is filled in, over the list or over the page that edits it. It follows the changes, also those not saved yet.
 - **Add term** opens a drawer with the term, its code and its group. The new term joins the list until you restart the scenario.
-- **Preview**, **Edit**, **View**, **Upload masters** and the other **New** and **Add** buttons say they aren’t part of the redesign yet, because there is no old screen for them.
+- **Preview** and **Edit** on the other rows, **View**, **Upload masters**, **Add outcome measure** and the **New** and **Add instrument** buttons say they aren’t part of the redesign yet, because there is no old screen for them.
 
 ## Prototype controls
 
@@ -220,8 +222,9 @@ Click **Prototype controls** in the header, or press **P**, to open the panel. P
 | Rehabilitation masters | Template · Search finds nothing · Loading · Couldn’t load |
 | Tenants, Releases, Operations and Hospital overrides, under Apps and Channels | The page · Loading · Couldn’t load |
 | Branded requests, under Apps and Channels | No requests · Loading · Couldn’t load |
-| Assessment forms, Goal sets and Care plan templates | The page · No drafts · Search finds nothing · Loading · Couldn’t load |
-| Licence register | The page · Search finds nothing · Loading · Couldn’t load |
+| Assessment forms, Goal sets and Care plan templates | The page · Cardiology · Dentistry · Nothing in the speciality · No drafts · Search finds nothing · Loading · Couldn’t load |
+| Edit assessment form | The page · Preview open · Field added · Details missing · Draft · In review · Retiring, to confirm · Retired · Loading · Couldn’t load |
+| Licence register | The page · Cardiology · Dentistry · Nothing in the speciality · Search finds nothing · Loading · Couldn’t load |
 | Allergies, Medicines, Conditions, Safety and communication, under Clinical alerts | The page · Adding a term · Adding, details missing · Term added (Medicines) · Search finds nothing · Loading · Couldn’t load |
 | Module configuration | No draft · Draft, not published · Unsaved changes · Read-only · Loading · Couldn’t load |
 | Note templates, SOAP progress note v2.1 | Version 2.1 is a draft · Version 2.1 is in review · Read-only |
@@ -281,7 +284,7 @@ Vue 3 and the fonts load from a CDN, so you need an internet connection.
 - `js/entitlements.js`, `css/entitlements.css`: Module Entitlements.
 - `js/masters.js`, `css/masters.css`: Masters and Terminology.
 - `js/apps-channels.js`, `css/apps-channels.css`: Apps and Channels.
-- `js/content-library.js`, `css/content-library.css`: Clinical Content Library.
+- `js/content-library.js`, `css/content-library.css`: Clinical Content Library. `js/content-library-form.js` has the page that edits a form, and its preview.
 - `js/controls.js`: the prototype controls panel.
 - `js/app.js`: the shell (sidebar and its menus, header, modal, toasts).
 
