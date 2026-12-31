@@ -18,7 +18,7 @@
   });
 
   const C = PH.shared = {};
-  C.Icon = PH.Icon; C.Tog = PH.Tog; C.InfoTip = PH.InfoTip; C.CountUp = PH.CountUp;
+  C.Icon = PH.Icon; C.Tog = PH.Tog; C.InfoTip = PH.InfoTip; C.CountUp = PH.CountUp; C.Ico = PH.Ico;
 
   /* What a page adds to its heading. The shell shows the name and the breadcrumb, as Hospital Admin does; the actions go beside them,
      and a line about the page, its Back and its tabs come right under. */
@@ -29,9 +29,9 @@
 
   /* A white card with a heading */
   C.Panel = {
-    props: { title: String, note: String, flush: Boolean },
+    props: { title: String, note: String, flush: Boolean, ico: String },
     setup: () => ({ id: uid('pn') }),
-    template: `<section class="card fd-pn" :class="{flush}" :aria-labelledby="title ? id : null"><div v-if="title" class="fd-pn-h"><div><h3 :id="id">{{ title }}</h3><p v-if="note">{{ note }}</p></div><slot name="side"></slot></div><div class="fd-pn-b"><slot></slot></div></section>`
+    template: `<section class="card fd-pn" :class="{flush}" :aria-labelledby="title ? id : null"><div v-if="title" class="fd-pn-h"><ico v-if="ico" :i="ico"></ico><div><h3 :id="id">{{ title }}</h3><p v-if="note">{{ note }}</p></div><slot name="side"></slot></div><div class="fd-pn-b"><slot></slot></div></section>`
   };
 
   /* Label, help and error around one input: <field label="Mobile" :error="e.mobile" v-slot="f"><input class="f" v-bind="f" v-model="x"></field> */
@@ -184,8 +184,8 @@
 
   /* A menu without a page yet */
   C.SoonPage = {
-    props: { slug: String }, setup: (p) => ({ it: PH.menu(p.slug) }),
-    template: `<section class="card state"><span class="state-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px" v-html="it.i"></svg></span><h3>This screen isn’t designed yet</h3></section>`
+    props: { slug: String }, setup: (p) => ({ it: PH.menu(p.slug), toneOf: PH.toneOf }),
+    template: `<section class="card state"><span class="state-ic" :class="toneOf(slug)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px" v-html="it.i"></svg></span><h3>This screen isn’t designed yet</h3></section>`
   };
   C.LoadingPage = { template: `<section class="card fd-ld" role="status"><span class="sr">Loading</span><div v-for="i in 6" :key="i" aria-hidden="true"><span class="sk"></span><div><span class="sk"></span><span class="sk" style="width:40%"></span></div></div></section>` };
   C.ErrorPage = {

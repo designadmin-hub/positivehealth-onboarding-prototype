@@ -73,7 +73,7 @@
       };
     },
     template: `<main class="page pg-main"><page-head slug="branding"></page-head>
-<section class="card" aria-labelledby="br-h"><div class="c-h"><h2 id="br-h">Colours</h2><button v-if="!fresh" type="button" class="lnk" style="margin-left:auto" @click="reset">Reset to teal</button></div>
+<section class="card" aria-labelledby="br-h"><div class="c-h"><ico i="palette rose"></ico><h2 id="br-h">Colours</h2><button v-if="!fresh" type="button" class="lnk" style="margin-left:auto" @click="reset">Reset to teal</button></div>
 <div v-for="r in rows" :key="r.k" class="cr"><div class="two"><b :id="'cr-' + r.k">{{ r.l }}</b><span :data-now="r.k">{{ r.name }} · <span class="mono">{{ now[r.k] }}</span></span></div>
 <div class="cr-b"><div class="sws"><div class="sws" role="radiogroup" :aria-labelledby="'cr-' + r.k">
 <label v-if="r.auto" class="sw auto" data-l="Match primary"><input type="radio" :name="'sw-' + r.k" aria-label="Match primary" :checked="!d[r.k]" @change="pick(r.k, null)"><span :style="{background: r.auto, color: r.ink}"><icon n="link" :size="16"></icon></span></label>

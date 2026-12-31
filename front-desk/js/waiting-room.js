@@ -42,7 +42,7 @@
       return { rows, tokens, adding, say, add, close, left, moved, arrive, who: PH.consultantOf, fee: PH.feeLabel, reg: (b) => PH.link('registration', '', { booking: b.id }) };
     },
     template: `<section class="card fd-pn flush wr-l wr-ex" aria-labelledby="wr-ex-h">
-<div class="fd-pn-h"><div><h3 id="wr-ex-h" tabindex="-1">Expected<span class="pl pl-ind">{{ rows.length }}</span></h3><p>Booked for today and not arrived yet</p></div></div>
+<div class="fd-pn-h"><ico i="cal blue"></ico><div><h3 id="wr-ex-h" tabindex="-1">Expected<span class="pl pl-ind">{{ rows.length }}</span></h3><p>Booked for today and not arrived yet</p></div></div>
 <table v-if="rows.length" class="t plain wr-t" role="table" aria-labelledby="wr-ex-h">
 <thead role="rowgroup"><tr role="row"><th role="columnheader">Time</th><th role="columnheader">Patient</th><th role="columnheader">Consultant</th><th role="columnheader">Fee</th><th role="columnheader" class="wr-end">Action</th></tr></thead>
 <tbody role="rowgroup"><tr v-for="(b, i) in rows" :key="b.id" role="row" :data-id="b.id" tabindex="-1" :class="{'wr-new': moved === b.id}">
@@ -53,7 +53,7 @@
 <td role="cell" class="wr-act"><form v-if="b.uhid" @submit.prevent="arrive(b, i, $event)" @focusout="left(b, $event)"><button v-if="adding !== b.id" type="button" class="wr-tk" :aria-label="(say(b) ? 'Change token ' + say(b) : 'Add token') + ' for ' + b.name" @click="add(b, $event)"><icon v-if="!say(b)" n="plus" :size="15"></icon><span>{{ say(b) ? 'Token ' + say(b) : 'Add token' }}</span></button><input v-else @keydown.esc.stop.prevent="close" class="f" type="text" v-model="tokens[b.id]" placeholder="Token (optional)" :aria-label="'Token for ' + b.name + ' (optional)'" autocomplete="off" spellcheck="false" maxlength="12"><button type="submit" class="b2 fd-rb" :aria-label="'Mark arrived: ' + b.name">Mark arrived</button></form>
 <a v-else class="fd-go" :href="reg(b)" :aria-label="'Register first: ' + b.name">Register first<icon n="arrowR"></icon></a></td>
 </tr></tbody></table>
-<div v-else class="state"><span class="state-ic"><icon n="checkC" :size="22"></icon></span><h3>Nobody is expected</h3></div>
+<div v-else class="state"><span class="state-ic tn-green"><icon n="checkC" :size="22"></icon></span><h3>Nobody is expected</h3></div>
 </section>`
   };
   PH.parts = PH.parts || {};
@@ -73,7 +73,7 @@
       return { rows, docs, moved, undo, setWho, who: PH.consultantOf };
     },
     template: `<section class="card fd-pn flush wr-l wr-hr" aria-labelledby="wr-hr-h">
-<div class="fd-pn-h"><div><h3 id="wr-hr-h" tabindex="-1">Here<span class="pl pl-ind">{{ rows.length }}</span></h3><p>Patients who have arrived. Anyone rebooked for today is listed first until they arrive.</p></div></div>
+<div class="fd-pn-h"><ico i="checkC green"></ico><div><h3 id="wr-hr-h" tabindex="-1">Here<span class="pl pl-ind">{{ rows.length }}</span></h3><p>Patients who have arrived. Anyone rebooked for today is listed first until they arrive.</p></div></div>
 <table v-if="rows.length" class="t plain wr-t" role="table" aria-labelledby="wr-hr-h">
 <thead role="rowgroup"><tr role="row"><th role="columnheader">Time</th><th role="columnheader">Patient</th><th role="columnheader">Consultant</th><th role="columnheader">Status</th><th role="columnheader">Arrival</th><th role="columnheader">Vitals done</th><th role="columnheader" class="wr-end">Action</th></tr></thead>
 <tbody role="rowgroup"><tr v-for="(b, i) in rows" :key="b.id" role="row" :data-id="b.id" tabindex="-1" :class="{'wr-new': moved === b.id}">
@@ -85,7 +85,7 @@
 <td role="cell" class="wr-vit"><span class="wr-lb" aria-hidden="true">Vitals done </span><span class="wr-yn" :class="{yes: b.arrival.vitals}"><icon v-if="b.arrival.vitals" n="check" :size="15"></icon>{{ b.arrival.vitals ? 'Yes' : 'No' }}</span></td>
 <td role="cell" class="wr-act"><button v-if="b.arrival.state === 'Waiting'" type="button" class="b2 sm" :aria-label="'Undo arrival: ' + b.name" @click="undo(b, i, $event)"><icon n="undo" :size="15"></icon>Undo arrival</button></td>
 </tr></tbody></table>
-<div v-else class="state"><span class="state-ic"><icon n="clock" :size="22"></icon></span><h3>Nobody is here yet</h3></div>
+<div v-else class="state"><span class="state-ic tn-amber"><icon n="clock" :size="22"></icon></span><h3>Nobody is here yet</h3></div>
 </section>`
   };
 

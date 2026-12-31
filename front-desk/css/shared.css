@@ -32,7 +32,7 @@
 .fd-acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 
 /* Card */
-.fd-pn-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid #EDEFF4}.fd-pn-h h3{margin:0;font-size:16px;font-weight:800}.fd-pn-h p{margin-top:2px;font-size:13px;color:#5A6080}
+.fd-pn-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid #EDEFF4}.fd-pn-h>.ico+div{margin-right:auto;min-width:0}.fd-pn-h h3{margin:0;font-size:16px;font-weight:800}.fd-pn-h p{margin-top:2px;font-size:13px;color:#5A6080}
 .fd-pn-b{padding:20px}.fd-pn.flush>.fd-pn-b{padding:0}
 @media (max-width:560px){.fd-pn-h{padding:14px 16px}.fd-pn-b{padding:16px}}
 

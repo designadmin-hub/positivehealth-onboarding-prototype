@@ -16,7 +16,7 @@
 
   /* ---------- Overview ---------- */
   PH.OverviewPage = {
-    components: { PageHead, Pill, Icon: PH.Icon, CountUp: PH.CountUp, InfoTip: PH.InfoTip },
+    components: { PageHead, Pill, Icon: PH.Icon, CountUp: PH.CountUp, InfoTip: PH.InfoTip, Ico: PH.Ico },
     setup() {
       const steps = computed(() => {
         const staff = PH.staff();
@@ -33,37 +33,37 @@
       const kpis = computed(() => {
         const staff = PH.staff(), n = S.departments.length;
         return [
-          { l: 'Facilities', v: 1, s: 'From onboarding', to: '#/organisation-facilities' },
-          { l: 'Departments', v: n, s: n ? S.departments.map((d) => d.name).slice(0, 2).join(', ') + (n > 2 ? ' +' + (n - 2) : '') : 'None yet', to: '#/departments' },
-          { l: 'Staff active', v: staff.filter((p) => p.status === 'Active').length, s: 'of ' + staff.length + ' invited', to: '#/people-access' },
-          { l: 'Modules', v: 6, s: 'Enabled by PositiveHealth' }
+          { l: 'Facilities', i: 'building cyan', v: 1, s: 'From onboarding', to: '#/organisation-facilities' },
+          { l: 'Departments', i: 'cube orange', v: n, s: n ? S.departments.map((d) => d.name).slice(0, 2).join(', ') + (n > 2 ? ' +' + (n - 2) : '') : 'None yet', to: '#/departments' },
+          { l: 'Staff active', i: 'users violet', v: staff.filter((p) => p.status === 'Active').length, s: 'of ' + staff.length + ' invited', to: '#/people-access' },
+          { l: 'Modules', i: 'grid blue', v: 6, s: 'Enabled by PositiveHealth' }
         ];
       });
       const admins = computed(() => S.people.filter((p) => p.rank).sort((a, b) => (a.rank > b.rank ? 1 : -1)));
-      return { steps, done, kpis, admins, soon: PH.soon, go: PH.go, initials: PH.initials };
+      return { steps, done, kpis, admins, soon: PH.soon, go: PH.go, initials: PH.initials, toneOf: PH.toneOf };
     },
     template: `<main class="page pg-main"><page-head slug="overview"></page-head>
-<div class="kpis"><component v-for="k in kpis" :key="k.l" :is="k.to ? 'a' : 'div'" class="kpi" :href="k.to"><span class="kpi-l">{{ k.l }}</span><span class="kpi-v"><count-up :value="k.v"></count-up></span><span class="kpi-s">{{ k.s }}</span></component></div>
+<div class="kpis"><component v-for="k in kpis" :key="k.l" :is="k.to ? 'a' : 'div'" class="kpi" :href="k.to"><ico :i="k.i"></ico><span class="kpi-l">{{ k.l }}</span><span class="kpi-v"><count-up :value="k.v"></count-up></span><span class="kpi-s">{{ k.s }}</span></component></div>
 <div class="ov">
-<section class="card" aria-labelledby="ov-s"><div class="c-h" style="border:0"><h2 id="ov-s">Set-up checklist</h2><span class="z">{{ done }} of {{ steps.length }} done</span></div>
+<section class="card" aria-labelledby="ov-s"><div class="c-h" style="border:0"><ico i="list green"></ico><h2 id="ov-s">Set-up checklist</h2><span class="z">{{ done }} of {{ steps.length }} done</span></div>
 <div class="c-bar" aria-hidden="true"><i :style="{width: done / steps.length * 100 + '%'}"></i></div>
 <ol class="steps"><li v-for="(x, i) in steps" :key="x.l" :class="x.s.toLowerCase()"><span class="s-n" aria-hidden="true"><icon v-if="x.done" n="check" :size="15"></icon><template v-else>{{ i + 1 }}</template></span>
 <div class="two"><b>{{ x.l }}</b><span>{{ x.d }}</span></div><pill :s="x.s"></pill><button v-if="x.s === 'Next' && x.act" type="button" class="b1 sm" @click="x.run">{{ x.act }}</button></li></ol></section>
 <div class="stack">
-<section class="card" aria-labelledby="ov-a"><div class="c-h"><h2 id="ov-a">Approvals</h2></div>
+<section class="card" aria-labelledby="ov-a"><div class="c-h"><ico i="shield amber"></ico><h2 id="ov-a">Approvals</h2></div>
 <div class="adm"><div class="two"><b>Nothing waiting for you</b><span>Major actions need both administrators</span></div><button type="button" class="b2 sm" @click="go('approvals')">Review</button></div></section>
-<section class="card" aria-labelledby="ov-d"><div class="c-h"><h2 id="ov-d">Administrators</h2><info-tip about="administrators" :parts="[['Two-person approval', 'Starts when your secondary administrator activates.'], ['Lost access', 'PositiveHealth recovery with identity checks.']]"></info-tip></div>
-<div v-for="p in admins" :key="p.id" class="adm"><span class="av" aria-hidden="true">{{ initials(p) }}</span><div class="two"><b>{{ p.f }} {{ p.l }}</b><span>Managing Director · {{ p.rank }}{{ p.rank === 'Primary' ? ' · you' : '' }}</span></div><pill :s="p.status"></pill></div>
+<section class="card" aria-labelledby="ov-d"><div class="c-h"><ico i="users violet"></ico><h2 id="ov-d">Administrators</h2><info-tip about="administrators" :parts="[['Two-person approval', 'Starts when your secondary administrator activates.'], ['Lost access', 'PositiveHealth recovery with identity checks.']]"></info-tip></div>
+<div v-for="p in admins" :key="p.id" class="adm"><span class="av" :class="toneOf(p.f + p.l)" aria-hidden="true">{{ initials(p) }}</span><div class="two"><b>{{ p.f }} {{ p.l }}</b><span>Managing Director · {{ p.rank }}{{ p.rank === 'Primary' ? ' · you' : '' }}</span></div><pill :s="p.status"></pill></div>
 <div class="c-f"><button type="button" class="b2 sm" @click="soon('Switch roles')">Switch roles</button><button type="button" class="b2 sm" @click="soon('Replace administrator')">Replace administrator</button></div></section>
 </div></div></main>`
   };
 
   /* ---------- Organisation & Facilities ---------- */
   PH.FacilitiesPage = {
-    components: { PageHead },
+    components: { PageHead, Ico: PH.Ico },
     setup: () => ({ f: PH.FACILITY, S, soon: PH.soon }),
     template: `<main class="page pg-main"><page-head slug="organisation-facilities"></page-head>
-<section class="card tcard" aria-labelledby="fa-h"><div class="c-h"><h2 id="fa-h">Facilities</h2><span class="z">1 facility</span></div>
+<section class="card tcard" aria-labelledby="fa-h"><div class="c-h"><ico i="building cyan"></ico><h2 id="fa-h">Facilities</h2><span class="z">1 facility</span></div>
 <div class="tscroll"><table class="t plain"><thead><tr><th scope="col">Facility</th><th scope="col">Type</th><th scope="col">Location</th><th scope="col">Departments</th><th scope="col">Facility administrator</th></tr></thead>
 <tbody><tr><th scope="row"><div class="pcell"><span class="pn">{{ f.name }}</span><span class="pid mono">{{ f.code }}</span></div></th><td>{{ f.type }}</td><td>{{ f.location }}</td><td><a href="#/departments" style="font-weight:700">{{ S.departments.length }}</a></td><td><button type="button" class="bo" @click="soon('Assigning a facility administrator')">Assign</button></td></tr></tbody></table></div></section></main>`
   };
@@ -115,16 +115,16 @@
 </drawer>`
   };
   PH.DepartmentsPage = {
-    components: { PageHead, DeptDrawer, Icon: PH.Icon },
+    components: { PageHead, DeptDrawer, Icon: PH.Icon, Ico: PH.Ico },
     setup() {
       const q = ref('');
       const rows = computed(() => { const w = q.value.trim().toLowerCase(); return S.departments.filter((d) => !w || (d.name + ' ' + PH.FACILITY.name + ' ' + d.services.join(' ')).toLowerCase().includes(w)); });
       return { S, q, rows, f: PH.FACILITY, add: () => { S.drawer = { kind: 'dept' }; }, edit: (item) => { S.drawer = { kind: 'dept', item }; } };
     },
     template: `<main class="page pg-main"><page-head slug="departments"><button v-if="S.departments.length" type="button" class="b1" @click="add"><icon n="plus"></icon>Create department</button></page-head>
-<section v-if="!S.departments.length" class="card state"><span class="state-ic"><icon n="inbox" :size="22"></icon></span><h3>No departments yet</h3><p></p><button type="button" class="b1" @click="add"><icon n="plus"></icon>Create department</button></section>
-<section v-else class="card tcard" aria-labelledby="de-h"><div class="c-h"><h2 id="de-h">Departments</h2><label class="search" style="margin-left:auto"><icon n="search"></icon><input type="search" v-model="q" placeholder="Search" aria-label="Search departments"><button v-if="q" type="button" class="clr" aria-label="Clear search" @click="q = ''"><icon n="x" :size="13"></icon></button></label></div>
-<div v-if="!rows.length" class="state"><span class="state-ic"><icon n="searchX" :size="22"></icon></span><h3>No match for “{{ q.trim() }}”</h3><p></p><button type="button" class="b2" @click="q = ''">Clear search</button></div>
+<section v-if="!S.departments.length" class="card state"><span class="state-ic tn-orange"><icon n="inbox" :size="22"></icon></span><h3>No departments yet</h3><p></p><button type="button" class="b1" @click="add"><icon n="plus"></icon>Create department</button></section>
+<section v-else class="card tcard" aria-labelledby="de-h"><div class="c-h"><ico i="cube orange"></ico><h2 id="de-h">Departments</h2><label class="search" style="margin-left:auto"><icon n="search"></icon><input type="search" v-model="q" placeholder="Search" aria-label="Search departments"><button v-if="q" type="button" class="clr" aria-label="Clear search" @click="q = ''"><icon n="x" :size="13"></icon></button></label></div>
+<div v-if="!rows.length" class="state"><span class="state-ic tn-amber"><icon n="searchX" :size="22"></icon></span><h3>No match for “{{ q.trim() }}”</h3><p></p><button type="button" class="b2" @click="q = ''">Clear search</button></div>
 <div v-else class="tscroll"><table class="t plain"><thead><tr><th scope="col">Department</th><th scope="col">Facility</th><th scope="col">Services</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
 <tbody><tr v-for="d in rows" :key="d.id"><th scope="row"><span class="pn">{{ d.name }}</span></th><td>{{ f.name }}</td><td><div v-if="d.services.length" class="chips"><span v-for="s in d.services" :key="s">{{ s }}</span></div><span v-else class="z">–</span></td><td class="acts"><button type="button" class="pib" data-t="Edit" :aria-label="'Edit ' + d.name" @click="edit(d)"><icon n="pencil"></icon></button></td></tr></tbody></table></div></section>
 <teleport defer to="#layer"><transition name="pd"><dept-drawer v-if="S.drawer && S.drawer.kind === 'dept'"></dept-drawer></transition></teleport></main>`
@@ -177,13 +177,13 @@
       const rows = computed(() => S.people.filter((p) => tab.value === 'All' || p.status === tab.value));
       const resend = (p) => { p.when = 'Sent ' + PH.TODAY + ', ' + S.time; PH.toast('Invitation sent again to ' + p.f + ' ' + p.l + '.', 'success'); };
       const revoke = (p) => { S.ui.modal = { title: 'Revoke this invitation?', body: p.f + ' ' + p.l + ' won’t be able to join with it.', confirm: 'Revoke', run: () => { p.status = 'Revoked'; p.when = 'Withdrawn ' + PH.TODAY; PH.toast('Invitation revoked.', 'success'); } }; };
-      return { S, tab, tabs, rows, resend, revoke, initials: PH.initials, add: () => { S.drawer = { kind: 'person' }; }, edit: (item) => { S.drawer = { kind: 'person', item }; } };
+      return { S, tab, tabs, rows, resend, revoke, initials: PH.initials, toneOf: PH.toneOf, add: () => { S.drawer = { kind: 'person' }; }, edit: (item) => { S.drawer = { kind: 'person', item }; } };
     },
     template: `<main class="page pg-main"><page-head slug="people-access"><button type="button" class="b1" @click="add"><icon n="plus"></icon>Invite staff member</button></page-head>
 <section class="card tcard" aria-label="Staff and invitations"><div class="tbar"><div class="tabs" role="group" aria-label="Filter by status"><button v-for="t in tabs" :key="t.l" type="button" class="fb" :aria-pressed="tab === t.l ? 'true' : 'false'" @click="tab = t.l">{{ t.l }} <span class="fb-n">{{ t.n }}</span></button></div></div>
-<div v-if="!rows.length" class="state"><span class="state-ic"><icon n="inbox" :size="22"></icon></span><h3>No {{ tab.toLowerCase() }} invitations</h3></div>
+<div v-if="!rows.length" class="state"><span class="state-ic tn-violet"><icon n="inbox" :size="22"></icon></span><h3>No {{ tab.toLowerCase() }} invitations</h3></div>
 <div v-else class="tscroll"><table class="t plain people"><thead><tr><th scope="col">Person</th><th scope="col">Role</th><th scope="col">Service scope</th><th scope="col">Skills</th><th scope="col">Status</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
-<tbody><tr v-for="p in rows" :key="p.id" :class="{off: p.status === 'Revoked'}"><th scope="row"><div class="who"><span class="av" aria-hidden="true">{{ initials(p) }}</span><div class="two"><b>{{ p.f }} {{ p.l }}</b><span>{{ p.email }}</span></div></div></th>
+<tbody><tr v-for="p in rows" :key="p.id" :class="{off: p.status === 'Revoked'}"><th scope="row"><div class="who"><span class="av" :class="toneOf(p.f + p.l)" aria-hidden="true">{{ initials(p) }}</span><div class="two"><b>{{ p.f }} {{ p.l }}</b><span>{{ p.email }}</span></div></div></th>
 <td>{{ p.role }}</td><td><template v-if="p.scope.length">{{ p.scope.join(', ') }}</template><span v-else class="z">–</span></td><td><div v-if="p.skills.length" class="chips"><span v-for="s in p.skills" :key="s">{{ s }}</span></div><span v-else class="z">–</span></td>
 <td><pill :s="p.status"></pill><div v-if="p.when" class="when">{{ p.when }}</div></td>
 <td class="acts"><div v-if="p.status !== 'Revoked'"><button v-if="p.status !== 'Active'" type="button" class="bo" style="margin-right:4px" :aria-label="'Resend invitation to ' + p.f + ' ' + p.l" @click="resend(p)">Resend</button><button type="button" class="pib" data-t="Edit details" :aria-label="'Edit details of ' + p.f + ' ' + p.l" @click="edit(p)"><icon n="pencil"></icon></button><button v-if="p.status !== 'Active' && !p.rank" type="button" class="pib del" data-t="Revoke" :aria-label="'Revoke invitation of ' + p.f + ' ' + p.l" @click="revoke(p)"><icon n="ban"></icon></button><span v-else style="width:32px" aria-hidden="true"></span></div></td></tr></tbody></table></div></section>
@@ -193,7 +193,7 @@
   /* ---------- Menus still to be designed ---------- */
   PH.SoonPage = {
     props: { slug: String }, components: { PageHead },
-    setup: (p) => ({ it: PH.menu(p.slug) }),
-    template: `<main class="page pg-main"><page-head :slug="slug"></page-head><section class="card state"><span class="state-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px" v-html="it.i"></svg></span><h3>This screen isn’t designed yet</h3></section></main>`
+    setup: (p) => ({ it: PH.menu(p.slug), toneOf: PH.toneOf }),
+    template: `<main class="page pg-main"><page-head :slug="slug"></page-head><section class="card state"><span class="state-ic" :class="toneOf(slug)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px" v-html="it.i"></svg></span><h3>This screen isn’t designed yet</h3></section></main>`
   };
 })();

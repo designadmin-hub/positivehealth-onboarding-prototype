@@ -11,11 +11,11 @@
 /* Four figures: they only inform */
 .ap-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0}
 .ap-k>div{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid #E2E5EF;border-radius:14px;background:#fff}
-.ap-k-i{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border-radius:11px;background:var(--p-75);color:var(--p-t)}
+.ap-k .ico{width:40px;height:40px;border-radius:12px}
 .ap-k dt{flex:1;min-width:0;font-size:14px;font-weight:700;line-height:1.35}.ap-k small{display:block;font-size:12.5px;font-weight:500;color:#5A6080}
 .ap-k dd{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 @media (max-width:1100px){.ap-k{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
-@media (max-width:480px){.ap-k{gap:8px}.ap-k>div{padding:10px 12px}.ap-k-i{display:none}.ap-k dt{font-size:13px}.ap-k dd{font-size:22px}}
+@media (max-width:480px){.ap-k{gap:8px}.ap-k>div{padding:10px 12px}.ap-k .ico{display:none}.ap-k dt{font-size:13px}.ap-k dd{font-size:22px}}
 
 /* The list */
 .ap-l-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:16px 20px 0}.ap-l-h h2{margin:0;font-size:17px;font-weight:800;outline:0;scroll-margin-top:20px}.ap-l-h h2 span{font-variant-numeric:tabular-nums}.ap-l-h p{font-size:13px;color:#5A6080}

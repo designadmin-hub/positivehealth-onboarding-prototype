@@ -129,6 +129,31 @@
     pencil: '<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>',
     ban: '<circle cx="12" cy="12" r="9"/><path d="M5.8 5.8l12.4 12.4"/>',
     lock: '<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
-    check: '<path d="M5 12l5 5 9-10"/>'
+    check: '<path d="M5 12l5 5 9-10"/>',
+    cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+    building: '<path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M3 21h18M8 7h4M8 11h4M8 15h4"/>',
+    cube: '<path d="M12 3l8 4.5v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>',
+    users: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.7-3.600 3.200-5.500 6.500-5.500s5.800 1.900 6.500 5.500M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.900c1.900.8 3.100 2.500 3.500 5.100"/>',
+    grid: '<rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/>',
+    shield: '<path d="M12 3l8 3v5.500c0 4.600-3.200 8-8 9.500-4.800-1.500-8-4.900-8-9.500V6zM8.500 12l2.500 2.500 4.500-5"/>',
+    palette: '<path d="M12 3a9 9 0 0 0 0 18c1.300 0 2-.8 2-1.800 0-1.300-1-1.600-1-2.700 0-.9.700-1.500 1.700-1.500H17a4 4 0 0 0 4-4c0-4.500-4-8-9-8z"/><path d="M7.500 12h.01M9.500 7.800h.01M14.500 7.800h.01"/>',
+    pin: '<path d="M12 21c4.500-4.700 7-8.200 7-11.200A7 7 0 0 0 5 9.800C5 12.800 7.500 16.300 12 21z"/><circle cx="12" cy="9.800" r="2.500"/>',
+    wallet: '<path d="M18 7V5a1 1 0 0 0-1-1H5.500a2 2 0 0 0 0 4H19a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5.500a2 2 0 0 1-2-2V6M16 14h.01"/>',
+    heart: '<path d="M12 20S4 15.200 4 9.300A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.300C20 15.200 12 20 12 20z"/>',
+    mega: '<path d="M4 10v4a1 1 0 0 0 1 1h3l9 4.500v-15L8 9H5a1 1 0 0 0-1 1zM8 15l1.500 5M20 10.500v3"/>',
+    steth: '<path d="M6 3.500H4.500v5a4.500 4.500 0 0 0 9 0v-5H12M9 13v2.500a5 5 0 0 0 10 0V13"/><circle cx="19" cy="11" r="2"/>',
+    sign: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M8.500 16.500c1.200-2.500 2-2.500 2.300-.8.3 1.500 1 1.300 1.700.3.600 1 1.500 1 3 .5"/>'
   });
+
+  /* A coloured icon on a pale tile. "name tone", like "users violet". The tones are in shell.css and never follow the primary colour.
+     One meaning, one tone: people violet, appointments blue, waiting amber, facilities cyan, departments orange, arrived or clinical green, money and safety rose. */
+  PH.TONES = ['blue', 'violet', 'amber', 'green', 'rose', 'cyan', 'orange'];
+  PH.Ico = {
+    props: { i: String, size: { type: Number, default: 20 } }, components: { Icon: PH.Icon },
+    template: '<span class="ico" :class="\'tn-\' + i.split(\' \')[1]" aria-hidden="true"><icon :n="i.split(\' \')[0]" :size="size"></icon></span>'
+  };
+  /* The same person or menu always gets the same tone */
+  const MENU_TONE = { calendar: 'blue', appointments: 'blue', 'appointments-scheduling': 'blue', patients: 'violet', 'waiting-room': 'amber', 'packages-and-payments': 'rose', 'finance-billing': 'rose', registration: 'violet', 'patient-registration': 'violet', rehabilitation: 'green', approvals: 'amber', 'roles-and-permissions': 'violet' };
+  PH.toneOf = (key) => 'tn-' + (MENU_TONE[key] || PH.TONES[[...String(key)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7) % PH.TONES.length]);
 })();

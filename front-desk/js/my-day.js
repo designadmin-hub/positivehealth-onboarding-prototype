@@ -16,7 +16,7 @@
 <page-bar :title="'Hello, ' + me.f" text="Who to help next at the front desk"><template #actions>
 <button type="button" class="b2 fd-ib" aria-label="Refresh" title="Refresh" :aria-busy="busy ? 'true' : null" @click="refresh"><icon n="refresh" :class="{'md-spin': busy}"></icon></button>
 <button type="button" class="b1" @click="newPatient"><icon n="plus"></icon>New patient</button></template></page-bar>
-<dl class="kpis md-k"><div v-for="k in figures" :key="k.l" class="kpi"><dt class="kpi-l">{{ k.l }}</dt><dd class="kpi-v">{{ k.v }}</dd></div></dl>
+<dl class="kpis md-k"><div v-for="k in figures" :key="k.l" class="kpi"><ico :i="k.i"></ico><dt class="kpi-l">{{ k.l }}</dt><dd class="kpi-v">{{ k.v }}</dd></div></dl>
 <div class="md-tabs" role="tablist" aria-label="My day" @keydown="keys"><button v-for="t in tabs" :key="t.id" type="button" role="tab" :id="'md-t-' + t.id" :aria-selected="t === tab ? 'true' : 'false'" aria-controls="md-panel" :tabindex="t === tab ? 0 : -1" @click="open(t)"><icon :n="t.i" :size="18"></icon>{{ t.l }}</button></div>
 <div id="md-panel" class="md-panel" role="tabpanel" :aria-labelledby="'md-t-' + tab.id"><component v-if="tab.id === 'arrivals' && list" :is="list"></component><soon-page v-else slug="my-day"></soon-page></div>`,
     setup() {
@@ -26,7 +26,7 @@
       onBeforeUnmount(() => clearTimeout(timer));
       return {
         tabs: TABS, tab, open, busy, me: PH.ME, list: computed(() => (PH.parts || {}).ExpectedList),
-        figures: computed(() => [{ l: 'Expected', v: PH.expected().length }, { l: 'Arrived', v: PH.here().length }, { l: 'Ready to schedule', v: READY }]),
+        figures: computed(() => [{ l: 'Expected', i: 'cal blue', v: PH.expected().length }, { l: 'Arrived', i: 'checkC green', v: PH.here().length }, { l: 'Ready to schedule', i: 'mdPlan violet', v: READY }]),
         newPatient: () => PH.go('registration'),
         refresh: () => { if (busy.value) return; busy.value = true; timer = setTimeout(() => { busy.value = false; PH.toast('My day is up to date.', 'success'); }, 600); },
         keys: (e) => {

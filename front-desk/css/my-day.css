@@ -7,4 +7,4 @@
 .md-panel{display:flex;flex-direction:column;gap:20px;min-width:0}
 .md-spin{animation:md-turn .6s linear infinite}@keyframes md-turn{to{transform:rotate(360deg)}}
 .rm .md-spin{animation:none}@media (prefers-reduced-motion:reduce){.md-spin{animation:none}}
-@media (max-width:560px){.md-k{gap:8px}.md-k .kpi{justify-content:space-between;padding:12px}.md-tabs{gap:4px}.md-tabs button{flex:1 1 0;gap:5px;padding:6px 4px;font-size:13px;line-height:1.3}}
+@media (max-width:560px){.md-k .ico{display:none}.md-k{gap:8px}.md-k .kpi{justify-content:space-between;padding:12px}.md-tabs{gap:4px}.md-tabs button{flex:1 1 0;gap:5px;padding:6px 4px;font-size:13px;line-height:1.3}}

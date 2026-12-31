@@ -36,6 +36,7 @@ A page or a dialog has one solid button (`b1`), its main action. Everything else
 - A button with only an icon is `b2 fd-ib`, with an `aria-label` and a `title`.
 - In Registration, Next is the solid one until the last step, and then Register and open OPD case is.
 - Outlines in the primary colour are subtle: `--p-l` on buttons and banners, `--p-200` on what is chosen or hovered. `--p-e` is only for keyboard focus and controls.
+- A panel takes `ico="user violet"` for a coloured icon beside its title. The tones and what they mean are in Hospital Admin's README.
 
 ## The data
 

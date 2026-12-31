@@ -81,15 +81,15 @@
         shown: computed(() => rows.value.slice((page.value - 1) * 20, page.value * 20)),
         count: (r) => (r === 'date' ? null : PH.count(r)),
         figures: computed(() => [
-          { l: 'Today', v: PH.count('today'), s: 'all departments', i: 'cal' }, { l: 'Upcoming', v: PH.count('upcoming'), s: 'next days', i: 'clock' },
-          { l: 'Booked by phone', v: phone.value, s: 'this week', i: 'phone' }, { l: 'Departments', v: PH.DEPARTMENTS.filter((d) => d.on).length, s: PH.DOCTORS.length + ' doctors', i: 'building' }
+          { l: 'Today', v: PH.count('today'), s: 'all departments', i: 'cal blue' }, { l: 'Upcoming', v: PH.count('upcoming'), s: 'next days', i: 'clock amber' },
+          { l: 'Booked by phone', v: phone.value, s: 'this week', i: 'phone green' }, { l: 'Departments', v: PH.DEPARTMENTS.filter((d) => d.on).length, s: PH.DOCTORS.length + ' doctors', i: 'building orange' }
         ]),
         elsewhere: computed(() => (!q.value.trim() || rows.value.length ? [] : ['today', 'upcoming', 'week'].filter((r) => r !== when.value).map((r) => ({ id: r, l: RANGES.find((x) => x.id === r).l, n: inRange(r).length })).filter((x) => x.n))),
         withWhom: PH.withWhom, payLine: PH.payLine, day: (b) => PH.day(b.date), href: (b) => PH.link(HERE, '', query({ id: b.id })),
         rowClick: (e, b) => { if (!e.target.closest('a') && !String(window.getSelection())) openBooking(b.id); }
       };
     },
-    template: `<dl class="ap-k"><div v-for="k in figures" :key="k.l"><span class="ap-k-i"><icon :n="k.i" :size="20"></icon></span><dt>{{ k.l }}<small>{{ k.s }}</small></dt><dd><count-up :value="k.v"></count-up></dd></div></dl>
+    template: `<dl class="ap-k"><div v-for="k in figures" :key="k.l"><ico :i="k.i"></ico><dt>{{ k.l }}<small>{{ k.s }}</small></dt><dd><count-up :value="k.v"></count-up></dd></div></dl>
 <section class="card ap-l" aria-labelledby="ap-l-h">
 <div class="ap-l-h"><h2 id="ap-l-h" ref="top" tabindex="-1">Appointments <span>· {{ rows.length }}</span></h2><p>Every department in one list · Rehabilitation appointments are managed in the Rehab Workspace</p></div>
 <div class="ap-bar" ref="bar"><div class="ap-r" role="group" aria-label="When"><button v-for="r in ranges" :key="r.id" type="button" :aria-pressed="when === r.id ? 'true' : 'false'" @click="pick(r.id)"><icon :n="r.i"></icon>{{ r.l }}<span v-if="count(r.id) !== null">{{ count(r.id) }}</span></button></div>
@@ -106,7 +106,7 @@
 <td role="cell" class="ap-s">{{ b.source || '—' }}<small>{{ payLine(b) }}</small></td>
 <td role="cell" class="ap-st"><pill :s="b.status"></pill></td>
 <td role="cell" class="ap-m">Rehab Workspace<small>arrival and fee at the Rehab desk</small></td></tr></tbody></table>
-<div v-else class="state"><span class="state-ic"><icon :n="q.trim() ? 'searchX' : 'cal'" :size="22"></icon></span>
+<div v-else class="state"><span class="state-ic tn-blue"><icon :n="q.trim() ? 'searchX' : 'cal'" :size="22"></icon></span>
 <h3>{{ q.trim() ? 'No appointment matches' : when === 'date' && !date ? 'Choose a date' : 'No appointments' }}</h3>
 <div v-if="elsewhere.length" class="ap-else"><button v-for="x in elsewhere" :key="x.id" type="button" class="b2 sm" @click="pick(x.id)">{{ x.l }} · {{ x.n }}</button></div></div>
 <pager v-model:page="page" :total="rows.length"></pager></section>`
@@ -196,16 +196,16 @@
 <form ref="form" class="fd-two" :class="{'ap-one': d.step === 'confirm'}" novalidate @submit.prevent="next"><div class="fd-col ap-step">
 
 <template v-if="d.step === 'patient'">
-<panel title="How did they book?" note="Saved on the appointment and counted in the source reports"><div class="ap-src"><seg label="Source" :options="sources" v-model="d.source"></seg><field label="Marketing campaign" v-slot="f"><select v-bind="f" class="f sel" v-model="d.campaign"><option value="">None / not asked</option></select></field></div></panel>
-<panel title="Find the patient" note="Search first · an existing patient keeps their record and UHID">
-<div v-if="picked" class="ap-got"><span class="ua" aria-hidden="true"><icon n="user"></icon></span><div><b>{{ picked.name }}</b><small>UHID {{ picked.uhid }} · {{ picked.mobile }}</small></div><button type="button" class="b2 sm" @click="change">Change patient</button></div>
+<panel ico="phone blue" title="How did they book?" note="Saved on the appointment and counted in the source reports"><div class="ap-src"><seg label="Source" :options="sources" v-model="d.source"></seg><field label="Marketing campaign" v-slot="f"><select v-bind="f" class="f sel" v-model="d.campaign"><option value="">None / not asked</option></select></field></div></panel>
+<panel ico="search violet" title="Find the patient" note="Search first · an existing patient keeps their record and UHID">
+<div v-if="picked" class="ap-got"><ico i="user violet"></ico><div><b>{{ picked.name }}</b><small>UHID {{ picked.uhid }} · {{ picked.mobile }}</small></div><button type="button" class="b2 sm" @click="change">Change patient</button></div>
 <template v-else><field label="Search" :error="missing.patient" v-slot="f"><div class="ap-q"><icon n="search"></icon><input v-bind="f" class="f" type="search" v-model="d.q" data-find placeholder="Name, mobile, UHID or APT reference" autocomplete="off" spellcheck="false" @input="search" @keydown.enter.prevent="enter"></div></field>
 <div role="status"><div v-if="searched && found.length" class="ap-match"><h4>Matches <span>Check the name and mobile with the patient</span></h4>
 <ul><li v-for="m in found.slice(0, 8)" :key="m.uhid || m.id"><div><b>{{ m.name }}</b><small>{{ m.uhid ? 'UHID ' + m.uhid : 'Provisional · ' + m.prv }}</small></div><span class="ap-mm">{{ m.ref || '' }}</span><span class="ap-mm">{{ m.mobile || '—' }}</span>
 <button v-if="m.kind === 'patient'" type="button" class="b2 sm fd-rb" :aria-label="'Choose ' + m.name" @click="choose(m)">Choose</button><button v-else type="button" class="b2 sm" :aria-label="'Open booking ' + m.ref + ', ' + m.name" @click="openBooking(m.id)">Open booking</button></li></ul>
 <button v-if="!d.asNew" type="button" class="b2 ap-nil" @click="asNew">Not in the list · book as a new patient</button></div>
 <banner v-else-if="searched" class="ap-gap">No registered patient matches · book as a new patient · registration can follow</banner></div></template></panel>
-<panel v-if="formOpen && !picked" class="ap-new-p" title="New patient · basic details" note="The name and a contact hold the time · full registration follows at the desk"><div class="fd-g">
+<panel v-if="formOpen && !picked" class="ap-new-p" ico="user violet" title="New patient · basic details" note="The name and a contact hold the time · full registration follows at the desk"><div class="fd-g">
 <field label="Patient name" :error="err.name" v-slot="f"><input v-bind="f" class="f" type="text" v-model="d.name" autocomplete="off" @input="d.named = !!d.name" @blur="left.name = true"></field>
 <field label="Contact" v-slot="f"><select v-bind="f" class="f sel" v-model="d.contact"><option>Patient mobile</option></select></field>
 <field label="Mobile" :error="err.mobile" v-slot="f"><input v-bind="f" class="f ap-mob" type="tel" inputmode="numeric" :value="d.mobile" placeholder="10-digit mobile" autocomplete="off" @input="setMobile" @blur="left.mobile = !!d.mobile || left.mobile"></field>
@@ -214,26 +214,26 @@
 </template>
 
 <template v-else-if="d.step === 'purpose'">
-<panel title="What is the visit for?"><p v-if="missing.purpose" class="ferr ap-err" role="alert">{{ missing.purpose }}</p><fieldset class="fd-cl"><legend class="sr">What is the visit for?</legend><label v-for="[id, x] in services" :key="id" class="fd-pk" :class="{on: d.service === id}"><input type="radio" name="ap-service" :value="id" v-model="d.service"><span class="fd-pk-b"><b>{{ x.name }}</b><span>{{ x.min }} min · {{ rupees(x.fee) }}</span></span></label></fieldset></panel>
+<panel ico="form cyan" title="What is the visit for?"><p v-if="missing.purpose" class="ferr ap-err" role="alert">{{ missing.purpose }}</p><fieldset class="fd-cl"><legend class="sr">What is the visit for?</legend><label v-for="[id, x] in services" :key="id" class="fd-pk" :class="{on: d.service === id}"><input type="radio" name="ap-service" :value="id" v-model="d.service"><span class="fd-pk-b"><b>{{ x.name }}</b><span>{{ x.min }} min · {{ rupees(x.fee) }}</span></span></label></fieldset></panel>
 </template>
 
 <template v-else-if="d.step === 'clinician'">
-<panel title="Who will the patient see?" :note="line"><p v-if="missing.clinician" class="ferr ap-err" role="alert">{{ missing.clinician }}</p><clinician-pick v-model="d.doctor"></clinician-pick></panel>
+<panel ico="steth green" title="Who will the patient see?" :note="line"><p v-if="missing.clinician" class="ferr ap-err" role="alert">{{ missing.clinician }}</p><clinician-pick v-model="d.doctor"></clinician-pick></panel>
 </template>
 
 <template v-else-if="d.step === 'time'">
-<panel :title="'Pick a time with ' + doctorName" :note="s.name + ' · ' + s.min + ' min'"><p v-if="missing.time" class="ferr ap-err" role="alert">{{ missing.time }}</p><time-pick :doctor="d.doctor" v-model:date="d.date" v-model:time="d.time" :min="s.min"></time-pick></panel>
-<panel v-if="d.time" title="Payment" :note="slot"><div class="ap-pay"><dl class="fd-dl"><div><dt>Service</dt><dd>{{ s.name }} · {{ rupees(s.fee) }}</dd></div><div><dt>Payer</dt><dd>Self-pay<small>No package or discount applies to a consultation</small></dd></div><div><dt>Payment status</dt><dd><span class="pl pl-pend">Due · collected on arrival</span></dd></div></dl>
+<panel ico="clock amber" :title="'Pick a time with ' + doctorName" :note="s.name + ' · ' + s.min + ' min'"><p v-if="missing.time" class="ferr ap-err" role="alert">{{ missing.time }}</p><time-pick :doctor="d.doctor" v-model:date="d.date" v-model:time="d.time" :min="s.min"></time-pick></panel>
+<panel v-if="d.time" ico="wallet rose" title="Payment" :note="slot"><div class="ap-pay"><dl class="fd-dl"><div><dt>Service</dt><dd>{{ s.name }} · {{ rupees(s.fee) }}</dd></div><div><dt>Payer</dt><dd>Self-pay<small>No package or discount applies to a consultation</small></dd></div><div><dt>Payment status</dt><dd><span class="pl pl-pend">Due · collected on arrival</span></dd></div></dl>
 <field label="Collect" v-slot="f"><select v-bind="f" class="f sel" v-model="d.collect"><option>On arrival at the desk</option></select></field></div></panel>
 </template>
 
 <template v-else>
-<panel title="Booking details" note="Optional · never put in the message to the patient"><div class="fd-g">
+<panel ico="newDoc orange" title="Booking details" note="Optional · never put in the message to the patient"><div class="fd-g">
 <field label="Reason for the visit" v-slot="f"><input v-bind="f" class="f" type="text" v-model="d.reason" autocomplete="off"></field>
 <field label="Mobility support needed" v-slot="f"><select v-bind="f" class="f sel" v-model="d.mobility"><option value="">Choose</option><option v-for="x in ['None', 'Walking aid', 'Wheelchair', 'Stretcher']" :key="x">{{ x }}</option></select></field>
 <field label="Interpreter needed" v-slot="f"><select v-bind="f" class="f sel" v-model="d.interpreter"><option value="">Choose</option></select></field>
 <field label="Who will accompany the patient" v-slot="f"><input v-bind="f" class="f" type="text" v-model="d.companion" autocomplete="off"></field></div></panel>
-<panel title="Check and confirm" note="The patient gets the confirmation with the arrival instructions"><template #side><span class="pl" :class="'pl-' + badge[1]">{{ badge[0] }}</span></template><facts class="ap-check" :rows="check"></facts>
+<panel ico="checkC green" title="Check and confirm" note="The patient gets the confirmation with the arrival instructions"><template #side><span class="pl" :class="'pl-' + badge[1]">{{ badge[0] }}</span></template><facts class="ap-check" :rows="check"></facts>
 <field class="ap-send" label="Send confirmation by" v-slot="f"><select v-bind="f" class="f sel" v-model="d.sendBy"><option>WhatsApp</option></select></field></panel>
 </template>
 

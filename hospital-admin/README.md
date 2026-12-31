@@ -17,6 +17,10 @@ A page or a dialog has one solid button (`b1`), its main action. Row actions are
 
 Containers are subtle greys, never a tint of the primary colour: `--bg` behind the page, `--p-50`, `--p-75` and `--p-100` from lightest to darkest for hovers, icon tiles, avatars, counts, steps and what is chosen. The primary colour stays on the text, icons, solid button and outlines on them.
 
+## Coloured icons
+
+`<ico i="users violet">` is an icon on a pale tile, on figures, card headings and empty pages. Seven tones (`tn-…` in `css/shell.css`), fixed whatever the primary colour is. One meaning keeps one tone: people violet, appointments blue, waiting amber, facilities cyan, departments orange, arrived and clinical green, money and safety rose. `PH.toneOf(key)` gives a person's initials or an undesigned menu its tone. Icons on buttons, fields and rows stay plain, and status labels keep their own colours.
+
 ## Outlines
 
 Outlines in the primary colour are subtle: `--p-l` on outlined buttons and banners, `--p-200` on what is chosen or hovered. `--p-400` with a soft ring on the field in use. Full strength (`--p-e`) is only for keyboard focus on buttons and links, ticked boxes and tab underlines.

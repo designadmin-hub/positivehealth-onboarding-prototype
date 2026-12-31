@@ -13,7 +13,7 @@ div.kpi{cursor:default}div.kpi:hover{transform:none;box-shadow:none;border-color
 /* Overview */
 .ov{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
 .stack{display:flex;flex-direction:column;gap:20px;min-width:0}
-.c-h{display:flex;align-items:center;gap:8px;min-height:56px;box-sizing:border-box;padding:10px 20px;border-bottom:1px solid #EDEFF4}
+.c-h{display:flex;align-items:center;gap:10px;min-height:56px;box-sizing:border-box;padding:10px 20px;border-bottom:1px solid #EDEFF4}
 .c-h h2{margin:0;font-size:16px;font-weight:800}.c-h>.z{margin-left:auto;font-size:13px;font-weight:600}
 .c-bar{height:4px;background:var(--track);overflow:hidden}.c-bar i{display:block;height:100%;background:var(--p-e);transition:width .5s var(--ease)}
 .steps{list-style:none;margin:0;padding:0}
@@ -47,7 +47,7 @@ div.kpi{cursor:default}div.kpi:hover{transform:none;box-shadow:none;border-color
 @media (max-width:640px){.hdr{padding-left:16px;padding-right:12px}.hdr-d,.um>span:nth-child(2),.proto-btn kbd{display:none}.pg-main{padding:18px 16px 32px}.steps li{flex-wrap:wrap}.steps li .b1{margin-left:44px}.ph .b1{width:100%}}
 @media (max-width:420px){.opts,.g2{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:819px){.nav:not(.open) .nav-p{display:none}}
-@media (max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kpi{padding:12px 14px}}
+@media (max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kpi{padding:12px 14px}.kpi>.ico{right:12px;top:12px;width:32px;height:32px;border-radius:9px}.kpi>.ico .ic{width:17px!important;height:17px!important}}
 
 
 /* Branding: the colour picker */
