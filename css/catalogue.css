@@ -417,3 +417,4 @@ textarea.f.wd{min-height:104px;margin:0;line-height:22px}textarea.f.wd:disabled{
 @container tw (max-width:560px){.cat .mx-r6 td:nth-child(3),.cat .mx-r6b td:nth-child(6),.cat .mx-r4 td:nth-child(3){grid-column:1/-1}.cat .mx-rm tbody tr>*{height:auto}}
 .mx-mean+.hn{margin-top:10px}.figs dt b{display:block;font-size:13px;font-weight:700;color:#1B1F3B}.figs dt .sub-t{margin-top:1px}
 @container main (max-width:760px){.blk-h>.by.wr{flex:1 1 100%;margin-left:0}}
+.figs.blk{gap:0}.lim .blk-h>:is(h2,h3):has(+.inf){max-width:calc(100% - 34px)}
