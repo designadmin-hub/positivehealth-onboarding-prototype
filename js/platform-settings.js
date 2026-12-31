@@ -59,7 +59,7 @@
 <div class="pst-w"><div class="pst-g">
 <section v-for="c in cards" :key="c.id" class="card pst-c" :class="'pst-' + c.id" :aria-labelledby="'pst-' + c.id">
 <div class="pst-h"><h2 :id="'pst-' + c.id" tabindex="-1">{{ c.l }}</h2><span v-if="wait" class="sk" style="width:76px"></span><span v-else class="pl" :class="c.ok ? 'pl-ok' : 'pl-pend'" :key="c.ok">{{ c.ok ? 'Configured' : 'Pending' }}</span></div>
-<dl><div v-for="r in c.rows" :key="r[0]"><dt>{{ r[0] }}</dt><dd><span v-if="wait" class="sk" style="width:62%;margin:5px 0"></span><template v-else><template v-for="(x, i) in parts(r[1])" :key="i"><span class="pst-v">{{ x }}</span>{{ ' ' }}</template></template></dd></div></dl>
+<dl :style="{'--n': c.rows.length}"><div v-for="r in c.rows" :key="r[0]"><dt>{{ r[0] }}</dt><dd><span v-if="wait" class="sk" style="width:62%;margin:5px 0"></span><template v-else><template v-for="(x, i) in parts(r[1])" :key="i"><span class="pst-v">{{ x }}</span>{{ ' ' }}</template></template></dd></div></dl>
 <div v-if="!wait && c.id === 'channels' && !T.whatsapp && T.role !== 'viewer'" class="pst-f"><button type="button" class="b2 sm" @click="verify">Mark WhatsApp verified</button></div>
 <div v-if="!wait && c.id === 'plans'" class="pst-f"><a class="b2 sm" href="#/pricing">Open plans and pricing</a></div>
 </section>

@@ -6,7 +6,7 @@
 .pst-p{flex:0 1 240px;min-width:0}.pst-p b{display:block;margin-bottom:8px;font-size:13.5px;line-height:20px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}.pst-p .sk{margin-left:auto!important}
 .pst-p .bar{display:block}.pst-p .bar>i{transition:width .5s var(--ease)}
 
-/* ---------- The five cards. Rows are one height and the button takes the place of a row, so cards side by side line up ---------- */
+/* ---------- The five cards. The button takes the place of a row ---------- */
 .pst-w{container:pst/inline-size}
 .pst-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .pst-c{border-color:var(--edge)}.pst-c:last-child{grid-column:1/-1}
@@ -17,8 +17,13 @@
 .pst-c dt{color:#5A6080}.pst-c dd{margin:0;font-weight:600;overflow-wrap:anywhere}.pst-v{display:inline-block;max-width:100%}
 .pst-f{display:flex;margin:0 20px;padding:6px 0;border-top:1px solid #EEF0F6}
 
-/* The last card is as wide as two, so its lines sit under the columns above */
-@container pst (min-width:760px){.pst-c:last-child dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px}.pst-c:last-child dl>div{border-top:0}}
+/* Cards side by side share their row lines, so they stay level when a value needs two lines.
+   The last card is as wide as two, so its lines sit under the columns above. */
+@container pst (min-width:760px){
+.pst-g{row-gap:0}.pst-c:not(:last-child){display:grid;grid-template-rows:subgrid;grid-row:span 5;margin-bottom:16px}.pst-c.pst-company,.pst-c.pst-invoicing{grid-row:span 6}
+.pst-c:not(:last-child) dl{display:grid;grid-template-rows:subgrid;grid-row:span var(--n)}
+.pst-c:last-child dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px}.pst-c:last-child dl>div{border-top:0}
+}
 @container pst (min-width:760px) and (max-width:1099px){.pst-c dl>div{grid-template-columns:132px minmax(0,1fr);gap:12px}}
 @container pst (max-width:759px){.pst-g{grid-template-columns:minmax(0,1fr)}}
 /* Narrow: the label stands above its value */
