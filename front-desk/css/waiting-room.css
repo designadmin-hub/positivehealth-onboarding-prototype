@@ -14,6 +14,7 @@
 .wr-st>span:last-child:not(.pl){display:block;margin-top:3px;font-size:13px;font-weight:700;color:#7A5200}
 .wr-arr b{display:block;font-weight:700;overflow-wrap:anywhere}
 .wr-lb{display:none}.wr-yn{display:inline-flex;vertical-align:bottom;align-items:center;gap:4px}.wr-yn.yes{font-weight:700;color:#12704B}
+.wr-t tbody tr:last-child,.wr-t tbody tr:last-child>:first-child{border-bottom-left-radius:13px}.wr-t tbody tr:last-child,.wr-t tbody tr:last-child>:last-child{border-bottom-right-radius:13px}
 /* Counts in the page band */
 .wr-who i{font-style:normal}
 .wr-jump b{min-width:22px;padding:2px 7px;box-sizing:border-box;border-radius:999px;background:var(--p-100);color:var(--p-t);font-size:12px;text-align:center}
