@@ -34,6 +34,8 @@ It also has the **Module Catalogue** flow, under Products in the side menu: the 
 
 **Hospital Administrators**, under Healthcare Providers, shows the two people who run each provider's account, and how far the invitations of the newest one are. See [Hospital administrators](#hospital-administrators).
 
+**Domains and Deployments**, under Healthcare Providers, shows the web address and hosting each provider uses. See [Domains and deployments](#domains-and-deployments).
+
 Every other menu in the sidebar opens a page that says its screen is still to be designed.
 
 ### Side menu
@@ -319,6 +321,17 @@ These screens carry the content of the old app’s screens and nothing else. Its
 - A provider’s name and **Back to providers** go to Providers.
 - What the **…** and history buttons, **Ask them to add one** and **Continue to go-live checklist** open has no old screen yet, and says so.
 
+## Domains and deployments
+
+One page, at `#/domains`, under **Healthcare Providers**. It carries the content of the old app’s screens and nothing else.
+
+- Four figures that only inform, then **Providers**: the one with its own domain, and a line that opens the three on the standard setup. Search finds a provider by name, tenant ID or address, on both.
+- **Add domain or deployment** opens a drawer: a custom domain or a dedicated deployment, and the provider. **Continue** opens that provider, on its Domain or its Deployment tab.
+- KD Hospitals’ Domain tab is the one the old recording shows. Its Deployment and History tabs, **Record a domain request** and Metro Physio Clinics’ three tabs say they aren’t part of the redesign yet.
+- Heart Institute and Clinic Network show “Default address only”: no old screen gives their addresses. Their tenant IDs come from the old Providers page.
+- The next maintenance is Tue 1 Dec 2026, as the old screen says, although today is 2 December.
+- Addresses are plain text, never links.
+
 ## Prototype controls
 
 Click **Prototype controls** in the header, or press **P**, to open the panel. Pick a **Screen** and a **Scenario** from the two dropdowns; the screen changes live. The button beside Scenario restarts it.
@@ -338,6 +351,7 @@ Click **Prototype controls** in the header, or press **P**, to open the panel. P
 | Approvals | Three to approve · A request open · One approved · Nothing left to approve · Loading · Couldn’t load |
 | Renewals | Four subscriptions · Loading · Couldn’t load |
 | Orders and Quotes | A quote to send · Editing a quote · New quote · New quote, details missing · Quote sent · Loading · Couldn’t load |
+| Domains and Deployments | The page · Standard setup open · Adding a domain or deployment · Adding, no provider chosen · KD Hospitals · Search finds nothing · Loading · Couldn’t load |
 | Module Entitlements | Five providers · A module switched off · Loading · Couldn’t load |
 | ICD-10, LOINC, Units, Outcome scales | Up to date · Search finds nothing · Loading · Couldn’t load |
 | SNOMED CT | Update available · Reviewing the update · Update published · Search finds nothing · Loading · Couldn’t load |
@@ -419,6 +433,7 @@ Vue 3 and the fonts load from a CDN, so you need an internet connection.
 - `js/module-config-pages.js`: the other pages of that workspace, and the workspace itself.
 - `css/catalogue.css`: styles for the Module Catalogue flow, and the cards of Plans and Pricing.
 - `js/approvals.js`, `css/approvals.css`: Approvals.
+- `js/domains.js`, `css/domains.css`: Domains and Deployments.
 - `js/entitlements.js`, `css/entitlements.css`: Module Entitlements.
 - `js/masters.js`, `css/masters.css`: Masters and Terminology.
 - `js/apps-channels.js`, `css/apps-channels.css`: Apps and Channels.
