@@ -28,6 +28,8 @@ It also has the **Module Catalogue** flow, under Products in the side menu: the 
 
 **Platform Billing**, under Commercial and Support, shows what the hospitals pay PositiveHealth: what needs attention, the figures and the invoices. See [Platform billing](#platform-billing).
 
+**Platform Users and Roles**, under Identity and Security, has the people who work on the platform, and what each role may see and change. See [Platform users and roles](#platform-users-and-roles).
+
 Every other menu in the sidebar opens a page that says its screen is still to be designed.
 
 ### Side menu
@@ -268,6 +270,24 @@ These screens carry the content of the old app’s screens and nothing else. Its
 - **Create draft invoice** adds a draft to the table and to the list. The figures stay as they are, because a draft isn’t issued yet.
 - The old screens only show **This month**. **This year** and **All time** follow from the invoices, which are all from 2026. **This quarter** and **Custom** say they aren’t part of the redesign yet, and so do the amount for additional users, an invoice’s own page, **Resolve** and **Follow up**.
 
+## Platform users and roles
+
+These screens carry the content of the old app’s screens and nothing else. Its two tabs are still tabs, because a side menu would squeeze the access table.
+
+| Address | Screen |
+| --- | --- |
+| `#/platform-users` | Users: everyone by role, with status, MFA and last sign-in, and **Invite** |
+| `#/platform-users/roles` | Roles: 50 access areas for seven roles, **New role** and **Invite** |
+
+- **Invite** opens a drawer: the name, the part of the work email before the @, and the role. The new user shows as **Invited**. A new Super Admin shows as **Waiting for approval**, because a second Super Admin has to agree.
+- In the access table, a press takes an access from none to **View** to **Edit** and back to none. A changed one has a line around it, and the bar at the bottom counts the changes until they are saved or discarded. They stay when you switch tabs. Setting one back to what it was takes it off the count.
+- Super Admin can edit everything, and nobody can change who may see **Platform users and roles** or **Platform settings**. Those have a lock.
+- The table is one stop for the Tab key. The arrow keys, Home and End move inside it.
+- Where the table is too narrow for seven roles, it shows one role at a time, chosen above it.
+- The access starts as it is in the old screens: `ACCESS` in `js/platform-users.js`, one line per area.
+- What **More** on a user and **New role** open has no old screen yet, and says so.
+- A read-only viewer sees both tabs without the buttons.
+
 ## Prototype controls
 
 Click **Prototype controls** in the header, or press **P**, to open the panel. Pick a **Screen** and a **Scenario** from the two dropdowns; the screen changes live. The button beside Scenario restarts it.
@@ -301,6 +321,8 @@ Click **Prototype controls** in the header, or press **P**, to open the panel. P
 | Plan catalogue, under Subscriptions | Three plans · Editing a draft · Editing, price changed · Editing, price missing · New version published · Loading · Couldn’t load |
 | Trials | 30 days, 10 users, 50 patients · five combinations with 14 days · A trial extended · Loading · Couldn’t load |
 | Platform Billing | The page · Verifying the transfer · Rejecting the transfer · Transfer verified · Transfer rejected · Creating a draft invoice · Creating a draft, SMS pack · Draft invoice created · Search finds nothing · Loading · Couldn’t load |
+| Users, under Platform Users and Roles | Eleven users · Inviting a user · Inviting, details missing · Invite sent · Search finds nothing · No suspended users · Loading · Couldn’t load |
+| Roles, under Platform Users and Roles | Seven roles · A change not saved · Search finds nothing · Loading · Couldn’t load |
 | Module configuration | No draft · Draft, not published · Unsaved changes · Read-only · Loading · Couldn’t load |
 | Note templates, SOAP progress note v2.1 | Version 2.1 is a draft · Version 2.1 is in review · Read-only |
 | Ownership | Every setting · Overridden · Search finds nothing |
@@ -321,6 +343,7 @@ Finer controls:
 - **Subscriptions:** who is signed in.
 - **Trials:** who is signed in.
 - **Orders and Quotes:** who is signed in.
+- **Platform Users and Roles:** who is signed in.
 - **Everywhere:** slow network and reduce motion.
 
 **Copy link to this state** copies a URL that opens the same screen and scenario, for example `#/onboarding/PRV-10048/organisation?s=errors`.
@@ -369,6 +392,7 @@ Vue 3 and the fonts load from a CDN, so you need an internet connection.
 - `js/trials.js`, `css/trials.css`: Trials.
 - `js/orders.js`, `css/orders.css`: Orders and Quotes.
 - `js/platform-billing.js`, `css/platform-billing.css`: Platform Billing.
+- `js/platform-users.js`, `css/platform-users.css`: Platform Users and Roles.
 - `js/controls.js`: the prototype controls panel.
 - `js/app.js`: the shell (sidebar and its menus, header, modal, toasts).
 
