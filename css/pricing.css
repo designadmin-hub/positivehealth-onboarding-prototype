@@ -1,1 +1,19 @@
-/* Plans and Pricing: its own styles go here. Colours, buttons, fields, tables and the tinted band come from app.css and catalogue.css. */
+/* Plans and Pricing: what is its own. The cards (.pr) come from catalogue.css; colours, buttons, fields and the drawer from app.css. */
+
+/* The three cards line up row by row, and share the outline of the Add-ons card */
+.prc .pr>.card{border-color:var(--edge)}
+.prc .pr-c{padding-bottom:8px}
+.prc .pr-c .pr-t{padding:12px 20px}
+.prc .pr-h{flex-wrap:nowrap;min-height:32px}.prc .pr-h .b2{flex:none;margin-left:auto;border-color:var(--edge)}
+.prc .pr-p{margin:14px 0 12px}
+.prc .pr-c dl{margin:0}.prc .pr-c dl>div{grid-template-columns:76px minmax(0,1fr)}
+.prc .pr-c dd .dot{display:inline-block;margin-right:8px;vertical-align:1px}
+.prc-n{margin:0;padding:9px 0;border-top:1px solid #EEF0F6;font-size:12.5px;line-height:20px;font-weight:500;color:#5A6080}
+.prc-sk{padding-bottom:12px}.prc-sk .sk{margin:14px 0 24px}.prc-sk .sk:last-child{margin-bottom:6px}
+/* Two cards to a row: the third fills the next row, with its lines in two columns */
+.prc-w{container:plans/inline-size}
+@container plans (min-width:560px) and (max-width:847px){.prc .pr>:last-child{grid-column:1/-1}.prc .pr>:last-child dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}}
+
+/* The drawer */
+.pd .prc-v{margin:0;font-size:13px;line-height:20px;color:#5A6080}
+.prc .pd .seg{display:inline-flex;max-width:100%}.prc .pd .seg button{flex:0 0 auto;height:36px;padding:0 14px;font-size:13.5px;overflow:visible}

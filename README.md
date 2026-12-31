@@ -96,7 +96,6 @@ These screens carry the content of the old app’s screens and nothing else. Wha
 | `#/modules` | Module Catalogue |
 | `#/modules/rehabilitation` | Module overview |
 | `#/modules/rehabilitation/disciplines` | Configure this module. The last part is the page: `disciplines`, `channels`, `lifecycle`, `therapy-rules`, `reports` or `screens`. |
-| `#/pricing` | Plans and Pricing, under Commercial and Support |
 | `#/modules/rehabilitation/configure/PRV-10048/overview` | Module configuration for KD Hospitals. The last part is the page: `overview`, `features`, `capabilities`, `settings`, `workflows`, `steps`, `fields`, `signoff`, `notes`, `forms`, `ownership`, `scheduling`, `billing`, `rates`, `billrules`, `experience`, `reports`, `preview`, `screens`, `history`, `structure` or `review`. A note template adds its own name, for example `notes/soap-2-1`. |
 
 ### Catalogue
@@ -117,11 +116,6 @@ These screens carry the content of the old app’s screens and nothing else. Wha
 - Switching a discipline off under **Disciplines** shows on the overview and in the count under **Reports**. The old screens don’t show how such a change is published, so there is no publish step.
 - Reports says 4 providers, as its old screen does. The other screens say 3.
 - What the three tiles under **Screen preview** open has no old screen yet, and says so.
-
-### Plans and Pricing
-
-- Three plans and the add-ons. The module overview reads the plans from here. The prices are the same as in the onboarding Plan and billing step, which keeps its own copy in `js/plan.js`.
-- What **Edit plan** opens has no old screen yet, and says so. A read-only viewer doesn’t see the button.
 
 ### Module configuration
 
@@ -206,6 +200,17 @@ Open it at `#/content-library`, or from **Clinical Content Library** in the side
 - A provider’s name leads to Subscriptions, and the quote to Orders and Quotes. The old screen has no buttons, sorting or filters here, so there are none.
 - The dates are the old screen’s own. They don’t all match the ones under Subscriptions.
 
+## Plans and pricing
+
+One page, at `#/pricing`, under **Commercial and Support**: the three plans and the add-ons. It carries the content of the old app’s screens and nothing else.
+
+- **Edit plan** opens a drawer with the plan’s price, the staff users included, the price per extra user, and whether it is sold online too. All three plans use the same drawer.
+- **Publish** gives the plan its next version. The card shows the new version and says that current customers stay on the one before until renewal. The add-ons and the module overview follow the new prices.
+- Enterprise leaves its staff users and the price per extra user to the contract, so those two fields can stay empty.
+- “Waived online” shows only while a plan is sold online.
+- A published plan stays until you restart the scenario or reset the prototype. The onboarding Plan and billing step keeps its own prices in `js/plan.js`, so they don’t change with it.
+- A read-only viewer doesn’t see **Edit plan**.
+
 ## Prototype controls
 
 Click **Prototype controls** in the header, or press **P**, to open the panel. Pick a **Screen** and a **Scenario** from the two dropdowns; the screen changes live. The button beside Scenario restarts it.
@@ -221,7 +226,7 @@ Click **Prototype controls** in the header, or press **P**, to open the panel. P
 | Final review | Steps still to finish · Ready to submit · Waiting for the reviewer · What the reviewer sees · Changes requested · Approved · Provider created |
 | Module Catalogue | All modules · One category · Filters combined · Modules in beta · Search finds nothing · Loading · Couldn’t load |
 | Module overview, and the pages under Configure this module | The page · Loading · Couldn’t load |
-| Plans and Pricing | Plans and Pricing |
+| Plans and Pricing | The page · Editing a plan · Editing, details missing · New version published · Loading · Couldn’t load |
 | Renewals | Four subscriptions · Loading · Couldn’t load |
 | Module Entitlements | Five providers · A module switched off · Loading · Couldn’t load |
 | ICD-10, LOINC, Units, Outcome scales | Up to date · Search finds nothing · Loading · Couldn’t load |
@@ -249,6 +254,7 @@ Finer controls:
 - **Module catalogue screens:** who is signed in, and on Review & publish whether the change is approved.
 - **Module Entitlements:** who is signed in.
 - **Masters and Terminology:** who is signed in.
+- **Plans and Pricing:** who is signed in.
 - **Clinical Content Library:** who is signed in.
 - **Everywhere:** slow network and reduce motion.
 
@@ -279,7 +285,7 @@ Vue 3 and the fonts load from a CDN, so you need an internet connection.
 - `js/review.js`: step 6, Final review. Each step describes itself to it with `recap`.
 - `js/catalogue.js`: the Module Catalogue flow: its data, the catalogue and the module’s menu.
 - `js/module-overview.js`: the module overview, the pages under Configure this module, and what opens from them.
-- `js/pricing.js`: Plans and Pricing. The module overview reads the plans from it.
+- `js/pricing.js`, `css/pricing.css`: Plans and Pricing. The module overview reads the plans from it.
 - `js/module-config-data.js`: every setting of the Rehabilitation configuration, with its wording and first value.
 - `js/module-config-forms-data.js`: sign-off, note templates, forms and messages, and who owns each setting.
 - `js/module-config.js`: the configuration workspace: values, the draft, publishing and scenarios.
@@ -288,7 +294,7 @@ Vue 3 and the fonts load from a CDN, so you need an internet connection.
 - `js/module-config-forms.js`: the four pages under Forms and approval.
 - `js/module-config-ops.js`: the pages from Scheduling to Publish history.
 - `js/module-config-pages.js`: the other pages of that workspace, and the workspace itself.
-- `css/catalogue.css`: styles for the Module Catalogue flow, and Plans and Pricing.
+- `css/catalogue.css`: styles for the Module Catalogue flow, and the cards of Plans and Pricing.
 - `js/entitlements.js`, `css/entitlements.css`: Module Entitlements.
 - `js/masters.js`, `css/masters.css`: Masters and Terminology.
 - `js/apps-channels.js`, `css/apps-channels.css`: Apps and Channels.
