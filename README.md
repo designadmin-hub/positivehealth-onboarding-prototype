@@ -199,6 +199,13 @@ Open it at `#/content-library`, or from **Clinical Content Library** in the side
 - **Add term** opens a drawer with the term, its code and its group. The new term joins the list until you restart the scenario.
 - **Preview** and **Edit** on the other rows, **View**, **Upload masters**, **Add outcome measure** and the **New** and **Add instrument** buttons say they aren’t part of the redesign yet, because there is no old screen for them.
 
+## Renewals
+
+- One page, at `#/renewals`, under Commercial and Support. It carries the content of the old app’s screen and nothing else.
+- Four figures that only inform, then **Subscriptions up for renewal**: each provider’s plan, renewal date, status and next step, and the note about KD Hospitals’ quote.
+- A provider’s name leads to Subscriptions, and the quote to Orders and Quotes. The old screen has no buttons, sorting or filters here, so there are none.
+- The dates are the old screen’s own. They don’t all match the ones under Subscriptions.
+
 ## Prototype controls
 
 Click **Prototype controls** in the header, or press **P**, to open the panel. Pick a **Screen** and a **Scenario** from the two dropdowns; the screen changes live. The button beside Scenario restarts it.
@@ -215,6 +222,7 @@ Click **Prototype controls** in the header, or press **P**, to open the panel. P
 | Module Catalogue | All modules · One category · Filters combined · Modules in beta · Search finds nothing · Loading · Couldn’t load |
 | Module overview, and the pages under Configure this module | The page · Loading · Couldn’t load |
 | Plans and Pricing | Plans and Pricing |
+| Renewals | Four subscriptions · Loading · Couldn’t load |
 | Module Entitlements | Five providers · A module switched off · Loading · Couldn’t load |
 | ICD-10, LOINC, Units, Outcome scales | Up to date · Search finds nothing · Loading · Couldn’t load |
 | SNOMED CT | Update available · Reviewing the update · Update published · Search finds nothing · Loading · Couldn’t load |
@@ -285,6 +293,7 @@ Vue 3 and the fonts load from a CDN, so you need an internet connection.
 - `js/masters.js`, `css/masters.css`: Masters and Terminology.
 - `js/apps-channels.js`, `css/apps-channels.css`: Apps and Channels.
 - `js/content-library.js`, `css/content-library.css`: Clinical Content Library. `js/content-library-form.js` has the page that edits a form, and its preview.
+- `js/renewals.js`, `css/renewals.css`: Renewals.
 - `js/controls.js`: the prototype controls panel.
 - `js/app.js`: the shell (sidebar and its menus, header, modal, toasts).
 
