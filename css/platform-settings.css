@@ -1,1 +1,27 @@
-/* Platform Settings: its own styles go here. Colours, buttons, fields, tables and the tinted band come from app.css and catalogue.css. */
+/* Platform Settings. Colours, the page, buttons and status labels come from app.css and catalogue.css. */
+
+/* ---------- Ready to sell: the line of text, and how many of the cards are ready ---------- */
+.pst-r{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 32px;padding:16px 20px}
+.pst-rt{flex:1 1 320px;min-width:0}.pst-r h2{margin:0;font-size:17px;line-height:24px;font-weight:800}.pst-r p{margin:2px 0 0;font-size:13.5px;line-height:20px;color:#5A6080}
+.pst-p{flex:0 1 240px;min-width:0}.pst-p b{display:block;margin-bottom:8px;font-size:13.5px;line-height:20px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}.pst-p .sk{margin-left:auto!important}
+.pst-p .bar{display:block}.pst-p .bar>i{transition:width .5s var(--ease)}
+
+/* ---------- The five cards. Rows are one height and the button takes the place of a row, so cards side by side line up ---------- */
+.pst-w{container:pst/inline-size}
+.pst-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pst-c{border-color:var(--edge)}.pst-c:last-child{grid-column:1/-1}
+.pst-h{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;min-height:48px;box-sizing:border-box;padding:10px 20px;background:var(--head);border-bottom:1px solid var(--edge);border-radius:13px 13px 0 0}
+.pst-h h2{margin:0;font-size:16px;line-height:24px;font-weight:800;outline:0}.pst-h h2:focus-visible{outline:2px solid #4650C6;outline-offset:3px;border-radius:4px}.pst-h .pl,.pst-h .sk{flex:none}
+.pst-c dl{margin:0;padding:0 20px;font-size:13.5px;line-height:20px}
+.pst-c dl>div{display:grid;grid-template-columns:152px minmax(0,1fr);gap:16px;min-height:44px;box-sizing:border-box;padding:12px 0 11px;border-top:1px solid #EEF0F6}.pst-c dl>div:first-child{border-top:0}
+.pst-c dt{color:#5A6080}.pst-c dd{margin:0;font-weight:600;overflow-wrap:anywhere}.pst-v{display:inline-block;max-width:100%}
+.pst-f{display:flex;margin:0 20px;padding:6px 0;border-top:1px solid #EEF0F6}
+
+/* The last card is as wide as two, so its lines sit under the columns above */
+@container pst (min-width:760px){.pst-c:last-child dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px}.pst-c:last-child dl>div{border-top:0}}
+@container pst (min-width:760px) and (max-width:1099px){.pst-c dl>div{grid-template-columns:132px minmax(0,1fr);gap:12px}}
+@container pst (max-width:759px){.pst-g{grid-template-columns:minmax(0,1fr)}}
+/* Narrow: the label stands above its value */
+@container pst (max-width:460px){.pst-c dl>div{grid-template-columns:minmax(0,1fr);gap:0;padding:10px 0}.pst-c dt{font-size:12.5px;line-height:18px}}
+@media (max-width:640px){.pst-p{flex:1 1 100%}.pst-p b{text-align:left}.pst-p .sk{margin-left:0!important}.pst-f{padding:10px 0 12px}.pst-f .b2{height:40px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){.pst-p .bar>i{transition:none}}

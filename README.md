@@ -30,6 +30,8 @@ It also has the **Module Catalogue** flow, under Products in the side menu: the 
 
 **Platform Users and Roles**, under Identity and Security, has the people who work on the platform, and what each role may see and change. See [Platform users and roles](#platform-users-and-roles).
 
+**Platform Settings**, under Settings, shows what has to be in place to sell online. See [Platform settings](#platform-settings).
+
 Every other menu in the sidebar opens a page that says its screen is still to be designed.
 
 ### Side menu
@@ -288,6 +290,15 @@ These screens carry the content of the old app’s screens and nothing else. Its
 - What **More** on a user and **New role** open has no old screen yet, and says so.
 - A read-only viewer sees both tabs without the buttons.
 
+## Platform settings
+
+- One page, at `#/platform-settings`. It carries the content of the old app’s screens and nothing else.
+- **Ready to sell** counts how many of the five cards are configured: company and tax, invoicing, payment gateway, email, SMS and WhatsApp, and plans published.
+- **Mark WhatsApp verified** sets that card to Configured and moves the count to 5 of 5. It stays that way until you restart the scenario or reset the prototype. The old screens don’t show the text for 5 of 5, so that line is new.
+- The number of plans, and how many are sold online, comes from Plans and Pricing, and **Open plans and pricing** goes there.
+- The next invoice number is the old screen’s own. Platform Billing already lists later ones.
+- A read-only viewer doesn’t see **Mark WhatsApp verified**.
+
 ## Prototype controls
 
 Click **Prototype controls** in the header, or press **P**, to open the panel. Pick a **Screen** and a **Scenario** from the two dropdowns; the screen changes live. The button beside Scenario restarts it.
@@ -321,6 +332,7 @@ Click **Prototype controls** in the header, or press **P**, to open the panel. P
 | Plan catalogue, under Subscriptions | Three plans · Editing a draft · Editing, price changed · Editing, price missing · New version published · Loading · Couldn’t load |
 | Trials | 30 days, 10 users, 50 patients · five combinations with 14 days · A trial extended · Loading · Couldn’t load |
 | Platform Billing | The page · Verifying the transfer · Rejecting the transfer · Transfer verified · Transfer rejected · Creating a draft invoice · Creating a draft, SMS pack · Draft invoice created · Search finds nothing · Loading · Couldn’t load |
+| Platform Settings | 4 of 5 ready · WhatsApp verified, 5 of 5 · Loading · Couldn’t load |
 | Users, under Platform Users and Roles | Eleven users · Inviting a user · Inviting, details missing · Invite sent · Search finds nothing · No suspended users · Loading · Couldn’t load |
 | Roles, under Platform Users and Roles | Seven roles · A change not saved · Search finds nothing · Loading · Couldn’t load |
 | Module configuration | No draft · Draft, not published · Unsaved changes · Read-only · Loading · Couldn’t load |
@@ -344,6 +356,7 @@ Finer controls:
 - **Trials:** who is signed in.
 - **Orders and Quotes:** who is signed in.
 - **Platform Users and Roles:** who is signed in.
+- **Platform Settings:** who is signed in.
 - **Everywhere:** slow network and reduce motion.
 
 **Copy link to this state** copies a URL that opens the same screen and scenario, for example `#/onboarding/PRV-10048/organisation?s=errors`.
@@ -393,6 +406,7 @@ Vue 3 and the fonts load from a CDN, so you need an internet connection.
 - `js/orders.js`, `css/orders.css`: Orders and Quotes.
 - `js/platform-billing.js`, `css/platform-billing.css`: Platform Billing.
 - `js/platform-users.js`, `css/platform-users.css`: Platform Users and Roles.
+- `js/platform-settings.js`, `css/platform-settings.css`: Platform Settings.
 - `js/controls.js`: the prototype controls panel.
 - `js/app.js`: the shell (sidebar and its menus, header, modal, toasts).
 
