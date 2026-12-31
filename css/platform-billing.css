@@ -56,5 +56,6 @@
 .bl .tbar .fb{height:40px}.cat .bl-q{width:100%;height:44px}.bl-q input{font-size:16px}
 }
 @container figs (max-width:420px){.bl-k>div{padding-right:12px}.bl-k b{font-size:20px;line-height:28px}}
+@media (max-width:479px){.bl-c{flex-direction:column}.bl-c>span:last-child{text-align:left}}
 @media (max-width:400px){.pd .obs.two{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.bl-a .fresh,.cat .bl-t .fresh>*{animation:none;background:#F4F5FE}}
