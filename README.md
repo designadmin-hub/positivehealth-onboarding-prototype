@@ -38,6 +38,8 @@ It also has the **Module Catalogue** flow, under Products in the side menu: the 
 
 **Providers**, under Healthcare Providers, lists every hospital and clinic on the platform, with what each one needs from us. See [Providers](#providers).
 
+**Support Access**, under Commercial and Support, shows who asked to look into a provider’s workspace, for how long, and where each request is. See [Support access](#support-access).
+
 Every other menu in the sidebar opens a page that says its screen is still to be designed.
 
 ### Side menu
@@ -345,6 +347,16 @@ One page, at `#/domains`, under **Healthcare Providers**. It carries the content
 - Only the name is needed to create a provider, because that is the only message the old screen shows. The new provider joins the list as Onboarding, with a dash for what isn’t known yet. Provider types come from the Organisation step, and packages from `js/pricing.js`.
 - The old screen counts two closed providers but doesn’t show them, so **Closed** and **Show closed providers** say they aren’t part of the redesign yet. So does the “…” button.
 
+## Support access
+
+One page, at `#/support-access`, under **Commercial and Support**. The list carries the content of the old app’s screen and nothing else.
+
+- **Request access** opens a drawer. The old recording never opens it, so it asks for what the list shows: provider, area, patient records, reason, ticket and how long. It offers only the providers, areas and lengths the list names. A new request comes after the others that wait, as in the old list, where the oldest is on top.
+- **Cancel** and **End now** act at once, because the old screen shows no question. **Undo** in the message takes it back. “Cancelled” follows from the button.
+- What **Open read-only** opens has no old screen yet, and says so.
+- The old list has no column headings, so they are only read out by a screen reader.
+- SR-2317 is also under Approvals. Each menu keeps its own data, so cancelling it here doesn’t change it there.
+
 ## Prototype controls
 
 Click **Prototype controls** in the header, or press **P**, to open the panel. Pick a **Screen** and a **Scenario** from the two dropdowns; the screen changes live. The button beside Scenario restarts it.
@@ -385,6 +397,7 @@ Click **Prototype controls** in the header, or press **P**, to open the panel. P
 | Users, under Platform Users and Roles | Eleven users · Inviting a user · Inviting, details missing · Invite sent · Search finds nothing · No suspended users · Loading · Couldn’t load |
 | Roles, under Platform Users and Roles | Seven roles · A change not saved · Search finds nothing · Loading · Couldn’t load |
 | Hospital Administrators | Five providers · Needs attention · Search finds nothing · Loading · Couldn’t load |
+| Support Access | Four sessions · Requesting access · Requesting, details missing · Access requested · Request cancelled · Access ended · Loading · Couldn’t load |
 | Module configuration | No draft · Draft, not published · Unsaved changes · Read-only · Loading · Couldn’t load |
 | Note templates, SOAP progress note v2.1 | Version 2.1 is a draft · Version 2.1 is in review · Read-only |
 | Ownership | Every setting · Overridden · Search finds nothing |
@@ -459,6 +472,7 @@ Vue 3 and the fonts load from a CDN, so you need an internet connection.
 - `js/platform-billing.js`, `css/platform-billing.css`: Platform Billing.
 - `js/platform-users.js`, `css/platform-users.css`: Platform Users and Roles.
 - `js/platform-settings.js`, `css/platform-settings.css`: Platform Settings.
+- `js/support-access.js`, `css/support-access.css`: Support Access.
 - `js/controls.js`: the prototype controls panel.
 - `js/app.js`: the shell (sidebar and its menus, header, modal, toasts).
 

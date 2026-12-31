@@ -1,1 +1,37 @@
-/* Support Access: its own styles go here. Colours, buttons, fields, tables and the tinted band come from app.css and catalogue.css. */
+/* Support Access. Colours, buttons, fields, the drawer, the status labels and the table come from app.css and catalogue.css. */
+.sup-h{display:flex;align-items:center;gap:12px;min-height:52px;box-sizing:border-box;padding:10px 20px;background:var(--head);border-bottom:1px solid var(--edge);border-radius:13px 13px 0 0}.sup-h h2{margin:0;font-size:16px;line-height:24px;font-weight:800}.sup-h .b1{margin-left:auto}.sup .state>button{margin-top:8px}
+
+/* The old list has no column headings, so they are only read out */
+.sup-t.t{table-layout:fixed;min-width:0}.sup-t thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sup-c1{width:21%}.sup-c3{width:128px}.sup-c4{width:112px}.sup-c5{width:252px}
+/* The rows only inform. What can be done with one is at its end. */
+.cat .sup-t tbody tr{cursor:default}.cat .sup-t tbody tr:hover>*,.cat .sup-t tbody tr:focus-within>*{background:none}
+.sup-u{display:flex;align-items:center;gap:12px;min-width:0}.sup-u>div{flex:1;min-width:0}.sup-u b{display:block;font-size:14px;line-height:20px}
+.sup-av{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#E8EAFC;color:#3B44B0;font-size:12px;font-weight:700}.sup-av.sk{background:#EEF0F5}
+.sup-a{display:block;font-size:13.5px;line-height:20px;font-weight:600}.sup-l{text-wrap:pretty;overflow-wrap:break-word}.sup-n{white-space:nowrap}
+.sup-p{font-weight:600;color:var(--bad);white-space:nowrap}.sup-p .ic{margin:0 5px 0 0;vertical-align:-2.5px;stroke-width:2}
+.sup-b{display:flex;justify-content:flex-end;gap:8px}.sup-b .b2{color:#2F379E}.sup-b .sup-e{border-color:#EDB9B3;color:#B42318}.sup-b .sup-e:hover{background:#FEF5F4}
+.sup-t .fresh>*{animation:sup-new 2s ease both}@keyframes sup-new{0%,45%{background:#EEF0FD}to{background:transparent}}
+
+/* ---------- Requesting access ---------- */
+.sup-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sup-x .pick{border-color:#C2352B;background:#FFFBFA}.sup-w{margin:8px 0 0}
+.sup-s{display:flex;border:1px solid #CDD2E0;border-radius:10px;background:#fff;overflow:hidden;transition:border-color .2s,box-shadow .2s}.sup-s:focus-within{border-color:#4650C6;box-shadow:0 0 0 3px rgba(70,80,198,.18)}
+.sup-s span{display:flex;align-items:center;padding:0 13px;border-right:1px solid #E2E5EF;background:#F4F5FA;font-size:14px;font-weight:600;color:#4A5070}.sup-s input{flex:1;min-width:0;height:42px;box-sizing:border-box;padding:0 14px;border:0;outline:0;background:none;font:inherit;font-size:14px;color:#1B1F3B}
+
+/* A little less room: the columns move closer together */
+@container tw (max-width:1040px){.cat .sup-t tr>:not(:first-child){padding-left:8px}.cat .sup-t tr>:not(:last-child){padding-right:8px}.cat .sup-t tr>:last-child{padding-right:20px}.sup-c1{width:238px}.sup-c3{width:114px}.sup-c4{width:88px}.sup-c5{width:246px}}
+/* Narrow: each session becomes a small block, with its status beside the name */
+@container tw (max-width:860px){
+.sup-t,.sup-t tbody{display:block}.sup-t colgroup{display:none}
+.cat .sup-t tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 16px;align-items:center;padding:16px 20px;border-bottom:1px solid #EDEFF4}.cat .sup-t tbody tr:last-child{border-bottom:0}
+.cat .sup-t tbody tr>:nth-child(n){width:auto;padding:0;border:0}.sup-t tr>:nth-child(1){grid-area:1/1}.sup-t tr>:nth-child(4){grid-area:1/2;justify-self:end}.sup-t tr>:nth-child(2){grid-area:2/1/auto/span 2}.sup-t tr>:nth-child(3){grid-area:3/1}.sup-t tr>:nth-child(5){grid-area:3/2}
+}
+@container tw (max-width:460px){
+.sup-h{padding-left:16px;padding-right:16px}.sup-h{gap:8px}.sup-h h2{white-space:nowrap}.sup-h .b1{height:40px;padding:0 11px;gap:6px}.cat .sup-t tbody tr{padding:16px}
+.sup-b .b2{height:44px;padding:0 16px;font-size:14px}.sup-t tr>:nth-child(5):has(.sup-e){grid-area:4/1/auto/span 2}.sup-b:has(.sup-e) .b2{flex:1 1 0}
+}
+@container tw (max-width:300px){.sup-h{flex-wrap:wrap}.sup-h .b1{flex:1 1 100%;margin:0}.sup-u{gap:9px}.sup-av{width:32px;height:32px}.cat .sup-t tbody tr{column-gap:6px}}
+@media (max-width:560px){.sup .pd .f,.sup-s input{font-size:16px}}
+@media (max-width:340px){.sup-g{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:420px){.sup-r.pick{height:auto;flex-direction:column}.sup-r.pick label{flex:none;height:42px}}
+@media (prefers-reduced-motion:reduce){.sup-t .fresh>*{animation:none;background:#F4F5FE}}
