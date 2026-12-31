@@ -126,6 +126,7 @@ These screens carry the content of the old app’s screens and nothing else. Wha
 | `#/modules` | Module Catalogue |
 | `#/modules/rehabilitation` | Module overview |
 | `#/modules/rehabilitation/disciplines` | Configure this module. The last part is the page: `disciplines`, `channels`, `lifecycle`, `therapy-rules`, `reports` or `screens`. |
+| `#/modules/rehabilitation/workflows` | One page of the module’s menu. The last part is the page: `features`, `assignments`, `providers-configure`, `template`, `library`, `measures`, `soap`, `equipment`, `front-desk`, `how`, `workflows`, `fields`, `rules`, `roles`, `dependencies`, `preview`, `versions`, `feature-catalogue`, `release`, `role-menus`, `usage` or `releases`. |
 | `#/modules/rehabilitation/configure/PRV-10048/overview` | Module configuration for KD Hospitals. The last part is the page: `overview`, `features`, `capabilities`, `settings`, `workflows`, `steps`, `fields`, `signoff`, `notes`, `forms`, `ownership`, `scheduling`, `billing`, `rates`, `billrules`, `experience`, `reports`, `preview`, `screens`, `history`, `structure` or `review`. A note template adds its own name, for example `notes/soap-2-1`. |
 
 ### Catalogue
@@ -137,7 +138,7 @@ These screens carry the content of the old app’s screens and nothing else. Wha
 
 ### Module overview
 
-- Rehabilitation is the only module with an overview. The menu entries without an old screen keep their place and say they aren’t part of the redesign yet.
+- Rehabilitation is the only module with an overview. Every entry of its menu opens a page.
 - The name of every page sits in a tinted band across the top (`.hb`), with its tags or tools at the right end. Section headings come below it, and group headings below those. The configuration workspace, the catalogue and Plans and Pricing use the same tint. The band, the card and the line beside the menu share one border colour (`--edge`).
 - The menu, the page and its tables scroll together with the window, and nothing inside the card scrolls on its own. There is always a little room between the purple header and what passes under it. In the configuration workspace, the Provider and Facility bar and the save bar stay in sight.
 - **Plan availability** shows the three plans with their prices, and how many of each plan’s modules Rehabilitation takes. The prices come from `js/pricing.js`.
@@ -146,6 +147,16 @@ These screens carry the content of the old app’s screens and nothing else. Wha
 - Switching a discipline off under **Disciplines** shows on the overview and in the count under **Reports**. The old screens don’t show how such a change is published, so there is no publish step.
 - Reports says 4 providers, as its old screen does. The other screens say 3.
 - What the three tiles under **Screen preview** open has no old screen yet, and says so.
+
+### The module’s other pages
+
+- The menu has five groups, as in the old app: Module, Configuration, Build, Rehabilitation and Operations. The six pages under **Configure this module** stay there and are not repeated under Rehabilitation.
+- **Rehab library** has four lists: exercises, outcome measures, SOAP measures, and equipment and consumables. All four use one component, with search, filters that show counts, and sorting. What Add, Edit, Retire, View and Preview open has no old screen yet, and says so.
+- **Front desk features** opens the settings of a feature in a drawer.
+- **Workflows** holds the rules that run on the patient journey. **New rule** adds one to a draft, and publishing the draft makes the next version. Rules, Fields and forms, Publish and versions, and Preview and test all read the same rules, so a new rule shows on each of them once it is live.
+- **Preview and test** works out which rules run for the values picked. A rule that is off by default doesn’t run. While there is a draft, a choice between the published rules and the draft appears.
+- The switches in **Feature catalogue**, the choices in **Role menus** and the switches in **Disciplines** go into one draft, which **Release features** lists and checks. Publishing it and pausing the module for a provider have no old screen yet.
+- **Releases** shows which version each provider runs. The Provider filter works on the version history.
 
 ### Module configuration
 
@@ -372,7 +383,15 @@ Click **Prototype controls** in the header, or press **P**, to open the panel. P
 | Final review | Steps still to finish · Ready to submit · Waiting for the reviewer · What the reviewer sees · Changes requested · Approved · Provider created |
 | Providers | Five providers · Adding a provider · Adding, name missing · Provider created · Closed providers · Search finds nothing · Loading · Couldn’t load |
 | Module Catalogue | All modules · One category · Filters combined · Modules in beta · Search finds nothing · Loading · Couldn’t load |
-| Module overview, and the pages under Configure this module | The page · Loading · Couldn’t load |
+| Module overview, and the module’s other pages | The page · Loading · Couldn’t load |
+| Rehab library, Exercises | Filters on · Search finds nothing, as well as the three above |
+| Front desk features | Settings of one feature, as well as the three above |
+| Workflows | New rule · A rule in the draft · Publishing the draft, as well as the three above |
+| Preview and test | Trying the draft · No rule runs, as well as the three above |
+| Publish and versions | A rule in the draft, as well as the three above |
+| Feature catalogue, Role menus | Changes in the draft, as well as the three above |
+| Release features | Changes in the draft · A check does not pass, as well as the three above |
+| Releases | A provider with no version, as well as the three above |
 | Plans and Pricing | The page · Editing a plan · Editing, details missing · New version published · Loading · Couldn’t load |
 | Approvals | Three to approve · A request open · One approved · Nothing left to approve · Loading · Couldn’t load |
 | Renewals | Four subscriptions · Loading · Couldn’t load |
@@ -449,6 +468,11 @@ Vue 3 and the fonts load from a CDN, so you need an internet connection.
 - `js/review.js`: step 6, Final review. Each step describes itself to it with `recap`.
 - `js/catalogue.js`: the Module Catalogue flow: its data, the catalogue and the module’s menu.
 - `js/module-overview.js`: the module overview, the pages under Configure this module, and what opens from them.
+- `js/module-pages.js`: Features and capabilities, Provider assignments, What providers configure, Platform template and How configuration works. It also collects the pages of the files below.
+- `js/module-library-data.js`, `js/module-library.js`: the four lists of the Rehab library.
+- `js/module-desk-data.js`, `js/module-desk.js`: Front desk features and their settings.
+- `js/module-build-data.js`, `js/module-build.js`: the Build pages.
+- `js/module-rehab-data.js`, `js/module-rehab.js`: Feature catalogue, Release features, Role menus, Usage and adoption, and Releases.
 - `js/pricing.js`, `css/pricing.css`: Plans and Pricing. The module overview reads the plans from it.
 - `js/module-config-data.js`: every setting of the Rehabilitation configuration, with its wording and first value.
 - `js/module-config-forms-data.js`: sign-off, note templates, forms and messages, and who owns each setting.
