@@ -1,0 +1,71 @@
+# PositiveHealth · Front desk prototype
+
+The hospital staff's workspace, as the front desk uses it: booking a patient, registering them and marking them arrived. It looks like Hospital Admin and follows the colours picked there under Branding.
+
+- Served with the other prototypes, at `/front-desk/`. No build step. Vue 3 from a CDN.
+- The content follows a recording of the old app. The people, doctors, phone numbers and emails are made up. "Today" is Thursday 31 December 2026, 14:30.
+- A menu that has no page yet says "This screen isn't designed yet".
+- **Prototype controls** (or press P) switch the screen and the scenario. `?s=loading` or `?s=error` in the address opens one directly. `/` goes to the search on a page.
+
+## Who edits what
+
+| Files | |
+|---|---|
+| `index.html`, `js/store.js`, `js/shared.js`, `js/app.js`, `css/shared.css`, this file | the Front desk session only |
+| `js/<menu>.js`, `css/<menu>.css` | that menu's session only |
+
+`../hospital-admin/` gives the look: `css/shell.css`, `css/pages.css`, `js/theme.js` (the colours) and `js/components.js` (icons, switch, help text). Nothing in it is changed from here.
+
+## Making a page
+
+`js/<menu>.js` sets `PH.screens['<menu>'] = component`. The menus are `my-day`, `registration`, `patients`, `calendar`, `waiting-room`, `packages-and-payments` (its files are called `packages-payments`) and `appointments`. The shell shows the menu's name as the page's `h1`, the loading and error states, and the green message, so a page starts with a `<page-bar>` and has no `<main>` or name of its own. Its root elements sit 20px apart.
+
+- Address: `#/<menu>/<sub>?key=value`. Read `S.page`, `S.sub` and `S.query` (`const S = PH.store`). Write with `PH.go(menu, sub, query)` or, for an `href`, `PH.link(menu, sub, query)`. A page is not made again when only `sub` or `query` changes, so watch them.
+- `#/registration?booking=APT-26-1089` registers the person of a booking.
+- `S.handoff = { name, contact, mobile, reason, source }`, then `PH.go('registration')`, carries over what was typed when there is no booking yet. Registration reads it and sets it back to null.
+- Scenarios of a menu: `PH.scenarios['waiting-room'] = [{ id, label, run() {} }]`. `run` gets fresh data to change.
+- Styles: class names start with the menu's prefix (`md-`, `rg-`, `pt-`, `cn-`, `wr-`, `pk-`, `ap-`). Colours are the variables from `theme.js` (`--p`, `--p-on`, `--p-h`, `--p-e` for borders and icons, `--p-t` and `--p-d` for text, `--p-50` to `--p-400`), never a fixed teal.
+
+## The data
+
+`S.bookings`, one list for every menu:
+
+```
+{ id, ref 'APT-26-1089' | null, uhid '2026000027' | null, prv 'PRV-26-522' | null, name, mobile, contact,
+  dept 'rehab', doctor id, consultant id | null, team, service, kind 'consult' | 'therapy' | 'scan', date '2026-12-31', time '15:30', min,
+  source, campaign, fee, pay 'due' | 'desk' | 'none', status 'Confirmed' | 'Arrived' | 'Completed' | 'Cancelled',
+  reason, mobility, interpreter, companion, collect, sendBy, cancelReason, caseId,
+  arrival: null | { at '14:28', token 'K2', state 'Waiting' | 'In consultation' | 'Seen', vitals true | false } }
+```
+
+- `doctor` is who the booking is with, as Appointments shows it. `consultant` is who will see the patient, as the waiting room shows it; null reads "Any consultant". The recording shows different doctors in the two places.
+- Without a `uhid` the person is provisional and not registered yet.
+- `S.patients`: `{ uhid, name, mobile, caseId, … }` plus everything the registration form holds.
+- `S.time` is now, `PH.TODAY` today, `PH.DOCTORS`, `PH.DEPARTMENTS`, `PH.SOURCES` and `PH.SERVICES` the lists.
+
+Reading: `PH.booking(id)`, `PH.patient(uhid)`, `PH.doctor(id)`, `PH.withWhom(b)`, `PH.consultantOf(b)`, `PH.when(b)`, `PH.payLine(b)`, `PH.feeLabel(b)`, `PH.listed(range)`, `PH.count(range)` (without the cancelled), `PH.expected()`, `PH.here()`, `PH.find(text, 'patients'?)`, `PH.freeTimes(doctor, date)`, `PH.nextFree(doctor)`, `PH.firstFree()`, `PH.day(iso)`, `PH.dayFull(iso)`, `PH.rupees(n)`, `PH.ageOn(iso)`.
+
+Changing, only through these: `PH.book(x)`, `PH.cancel(id, reason)`, `PH.linkPatient(id, uhid)`, `PH.register(form, bookingId, visit)`, `PH.markArrived(id, token)`, `PH.undoArrival(id)`, `PH.setConsultant(id, doctor)`. `js/store.js` says what each takes.
+
+Telling: `PH.flash(text, { on, act: { label, run } })` is the green message at the top of a page; call it after `PH.go`. `PH.toast(text, 'success', act)` is for small things. `PH.ask({ title, body, yes, bad, run })` asks first. `PH.notYet(label)` is for a button whose screen the recording doesn't show.
+
+## Shared pieces
+
+Registered for the whole app, so a page needs no `components`. The props are in `js/shared.js`.
+
+| | |
+|---|---|
+| `<page-bar title text back back-label>`, slot `actions` | the tinted band at the top |
+| `<panel title note flush>`, slot `side` | a white card |
+| `<field label hint error optional v-slot="f">` | around one input: `<input class="f" v-bind="f" v-model="x">` |
+| `<seg label options v-model error small hide-label>` | one of a few, side by side |
+| `<chips label options v-model multi>` | round choices that wrap |
+| `<date-field v-bind="f" v-model title>` | a date, typed or picked |
+| `<stepper :steps v-model label>` | the steps of a form |
+| `<summary-card title :rows :badge>`, `<facts :rows>` | what is filled in so far |
+| `<clinician-pick v-model>`, `<time-pick :doctor v-model:date v-model:time>` | who and when |
+| `<banner kind title :on-close>`, slot `action` | a message on the page |
+| `<sheet title note side wide @close>`, slot `foot` | a dialog, or with `side` a drawer; `v-if` inside `<teleport to="#layer"><transition name="modal">` (`"pd"` for a drawer) |
+| `<pill :s>`, `<pager v-model:page :total>`, `<icon n>`, `<info-tip about text>`, `<tog>` | small parts |
+
+Layout classes: `.fd-two` with `.fd-col` for a form beside its summary, `.fd-g` (and `.two`, `.full`) for fields, `.fd-acts` for buttons. From Hospital Admin: `.b1`, `.b2`, `.sm`, `.bad`, `.lnk`, `.f`, `.t` tables, `.kpis`, `.fb`, `.pl`, `.state`.
