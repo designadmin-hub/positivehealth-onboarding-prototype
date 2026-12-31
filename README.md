@@ -26,6 +26,8 @@ It also has the **Module Catalogue** flow, under Products in the side menu: the 
 
 **Subscriptions**, also under Commercial and Support, shows what each provider pays PositiveHealth, and the plan catalogue. See [Subscriptions](#subscriptions).
 
+**Platform Billing**, under Commercial and Support, shows what the hospitals pay PositiveHealth: what needs attention, the figures and the invoices. See [Platform billing](#platform-billing).
+
 Every other menu in the sidebar opens a page that says its screen is still to be designed.
 
 ### Side menu
@@ -257,6 +259,15 @@ These screens carry the content of the old app’s screens and nothing else. Its
 - The plans come from `js/pricing.js`: name, version, price, users, facilities and setup. Beds, modules and support are only in the plan catalogue, as are the unlimited users and facilities of Enterprise.
 - A read-only viewer doesn’t see **Edit draft**.
 
+## Platform billing
+
+- One page, at `#/platform-billing`. It carries the content of the old app’s screens and nothing else.
+- **Needs attention** stood in a narrow column beside the table. It is now the first thing on the page, with one button on each row. **Open subscription** goes to Subscriptions.
+- The figures, the line that explains the outstanding amount, the filter counts and the Needs attention list are all worked out from the invoices in `js/platform-billing.js`.
+- **Review** on the bank transfer opens a drawer. Verifying pays the invoice, and rejecting asks for a reason and leaves it unpaid. Either way the transfer leaves the list.
+- **Create draft invoice** adds a draft to the table and to the list. The figures stay as they are, because a draft isn’t issued yet.
+- The old screens only show **This month**. **This year** and **All time** follow from the invoices, which are all from 2026. **This quarter** and **Custom** say they aren’t part of the redesign yet, and so do the amount for additional users, an invoice’s own page, **Resolve** and **Follow up**.
+
 ## Prototype controls
 
 Click **Prototype controls** in the header, or press **P**, to open the panel. Pick a **Screen** and a **Scenario** from the two dropdowns; the screen changes live. The button beside Scenario restarts it.
@@ -289,6 +300,7 @@ Click **Prototype controls** in the header, or press **P**, to open the panel. P
 | Subscriptions | Five subscriptions · Suspended only · Search finds nothing · Loading · Couldn’t load |
 | Plan catalogue, under Subscriptions | Three plans · Editing a draft · Editing, price changed · Editing, price missing · New version published · Loading · Couldn’t load |
 | Trials | 30 days, 10 users, 50 patients · five combinations with 14 days · A trial extended · Loading · Couldn’t load |
+| Platform Billing | The page · Verifying the transfer · Rejecting the transfer · Transfer verified · Transfer rejected · Creating a draft invoice · Creating a draft, SMS pack · Draft invoice created · Search finds nothing · Loading · Couldn’t load |
 | Module configuration | No draft · Draft, not published · Unsaved changes · Read-only · Loading · Couldn’t load |
 | Note templates, SOAP progress note v2.1 | Version 2.1 is a draft · Version 2.1 is in review · Read-only |
 | Ownership | Every setting · Overridden · Search finds nothing |
@@ -356,6 +368,7 @@ Vue 3 and the fonts load from a CDN, so you need an internet connection.
 - `js/subscriptions.js`, `css/subscriptions.css`: Subscriptions. It reads the plans from `js/pricing.js`.
 - `js/trials.js`, `css/trials.css`: Trials.
 - `js/orders.js`, `css/orders.css`: Orders and Quotes.
+- `js/platform-billing.js`, `css/platform-billing.css`: Platform Billing.
 - `js/controls.js`: the prototype controls panel.
 - `js/app.js`: the shell (sidebar and its menus, header, modal, toasts).
 
