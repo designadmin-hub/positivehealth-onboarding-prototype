@@ -1,5 +1,6 @@
 /* Renewals, under Commercial and Support: which subscriptions are up for renewal, and what happens next with each.
-   Everything the page says comes from the old app's screen. */
+   Everything the page says comes from the old app's screen, except two dates: a subscription renews on the day its
+   contract ends under Subscriptions. */
 (function () {
   /* ---------- The figures and the subscriptions, as the old screen lists them ---------- */
   const FIGS = [
@@ -12,8 +13,8 @@
   const ROWS = [
     { id: 'PRV-10047', name: 'KD Hospitals', plan: 'Quote not paid yet', on: '', st: 'Not active yet', tone: 'pl-grey', next: 'Starts when KD pays its ', quote: true },
     { id: 'PRV-10021', name: 'Clinic Network', plan: 'Starter · monthly', on: 'Tue 2 Feb 2027', st: 'Notice sent', tone: 'pl-pend', next: 'Waiting for the customer · reminder in 7 days' },
-    { id: 'PRV-10034', name: 'Heart Institute', plan: 'Professional · yearly', on: 'Tue 17 Aug 2027', st: 'Not due', tone: 'pl-grey', next: '' },
-    { id: 'PRV-10029', name: 'Eye Hospital', plan: 'Starter · quarterly', on: 'Thu 10 Dec 2026', st: 'Suspended · read-only', tone: 'pl-bad', next: 'Payment failed · Finance to call' }
+    { id: 'PRV-10034', name: 'Heart Institute', plan: 'Professional · yearly', on: 'Thu 17 Aug 2028', st: 'Not due', tone: 'pl-grey', next: '' },
+    { id: 'PRV-10029', name: 'Eye Hospital', plan: 'Starter · quarterly', on: 'Tue 8 Jun 2027', st: 'Suspended · read-only', tone: 'pl-bad', next: 'Payment failed · Finance to call' }
   ];
   const HEADS = ['Provider', 'Plan', 'Renews', 'Status', 'Next step'];
 

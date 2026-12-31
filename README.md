@@ -228,7 +228,7 @@ Open it at `#/content-library`, or from **Clinical Content Library** in the side
 - One page, at `#/renewals`, under Commercial and Support. It carries the content of the old app’s screen and nothing else.
 - Four figures that only inform, then **Subscriptions up for renewal**: each provider’s plan, renewal date, status and next step, and the note about KD Hospitals’ quote.
 - A provider’s name leads to Subscriptions, and the quote to Orders and Quotes. The old screen has no buttons, sorting or filters here, so there are none.
-- The dates are the old screen’s own. They don’t all match the ones under Subscriptions.
+- A subscription renews on the day its contract ends under Subscriptions. For Heart Institute and Eye Hospital the old screen had other dates.
 
 ## Plans and pricing
 
