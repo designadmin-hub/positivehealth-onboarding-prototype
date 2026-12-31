@@ -20,6 +20,8 @@ It also has the **Module Catalogue** flow, under Products in the side menu: the 
 
 **Clinical Content Library**, also under Products, has the master assessment forms, goal sets and care plan templates, the licence register and the clinical alert lists. See [Clinical content library](#clinical-content-library).
 
+**Trials**, under Commercial and Support, has the trial plan and the hospitals that are on one. See [Trials](#trials).
+
 Every other menu in the sidebar opens a page that says its screen is still to be designed.
 
 ### Side menu
@@ -211,6 +213,17 @@ One page, at `#/pricing`, under **Commercial and Support**: the three plans and 
 - A published plan stays until you restart the scenario or reset the prototype. The onboarding Plan and billing step keeps its own prices in `js/plan.js`, so they don’t change with it.
 - A read-only viewer doesn’t see **Edit plan**.
 
+## Trials
+
+One page, at `#/trials`. It carries the content of the old app’s screen and nothing else.
+
+- **Length**, **Staff users** and **Patients** count for every trial at once: the figures, the statuses and the usage bars follow. All combinations in the old screens come out as they are there.
+- The status comes from the length and the days that have passed. A trial runs, then shows **Ends in** for its last 7 days, is read-only for 14 days after its end, and is suspended after that. Reminders go out 7, 3 and 1 days before the end.
+- **Extend 14 days** makes that one trial 14 days longer, counted from its start, and Undo takes it back. The old screens don’t show what it does, so this follows from its name.
+- The old screens don’t show how active Nova Rehab Centre was during its trial, so that is a dash when an extension makes it active again.
+- What **Preview as the hospital**, **Convert** and **End** open has no old screen yet, and says so.
+- A read-only viewer sees the page without the buttons on each trial, and can’t change the plan.
+
 ## Prototype controls
 
 Click **Prototype controls** in the header, or press **P**, to open the panel. Pick a **Screen** and a **Scenario** from the two dropdowns; the screen changes live. The button beside Scenario restarts it.
@@ -239,6 +252,7 @@ Click **Prototype controls** in the header, or press **P**, to open the panel. P
 | Edit assessment form | The page · Preview open · Field added · Details missing · Draft · In review · Retiring, to confirm · Retired · Loading · Couldn’t load |
 | Licence register | The page · Cardiology · Dentistry · Nothing in the speciality · Search finds nothing · Loading · Couldn’t load |
 | Allergies, Medicines, Conditions, Safety and communication, under Clinical alerts | The page · Adding a term · Adding, details missing · Term added (Medicines) · Search finds nothing · Loading · Couldn’t load |
+| Trials | 30 days, 10 users, 50 patients · five combinations with 14 days · A trial extended · Loading · Couldn’t load |
 | Module configuration | No draft · Draft, not published · Unsaved changes · Read-only · Loading · Couldn’t load |
 | Note templates, SOAP progress note v2.1 | Version 2.1 is a draft · Version 2.1 is in review · Read-only |
 | Ownership | Every setting · Overridden · Search finds nothing |
@@ -256,6 +270,7 @@ Finer controls:
 - **Masters and Terminology:** who is signed in.
 - **Plans and Pricing:** who is signed in.
 - **Clinical Content Library:** who is signed in.
+- **Trials:** who is signed in.
 - **Everywhere:** slow network and reduce motion.
 
 **Copy link to this state** copies a URL that opens the same screen and scenario, for example `#/onboarding/PRV-10048/organisation?s=errors`.
@@ -300,6 +315,7 @@ Vue 3 and the fonts load from a CDN, so you need an internet connection.
 - `js/apps-channels.js`, `css/apps-channels.css`: Apps and Channels.
 - `js/content-library.js`, `css/content-library.css`: Clinical Content Library. `js/content-library-form.js` has the page that edits a form, and its preview.
 - `js/renewals.js`, `css/renewals.css`: Renewals.
+- `js/trials.js`, `css/trials.css`: Trials.
 - `js/controls.js`: the prototype controls panel.
 - `js/app.js`: the shell (sidebar and its menus, header, modal, toasts).
 

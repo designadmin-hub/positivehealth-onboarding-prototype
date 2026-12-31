@@ -1,1 +1,47 @@
-/* Trials: its own styles go here. Colours, buttons, fields, tables and the tinted band come from app.css and catalogue.css. */
+/* Trials. Colours, buttons, the choices, the table and the tags come from app.css and catalogue.css. */
+.tri-w{container:tri/inline-size}
+/* The band of a card: its name, and a button at the end when it has one */
+.tri-h{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;box-sizing:border-box;padding:8px 20px;background:var(--head);border-bottom:1px solid var(--edge);border-radius:13px 13px 0 0}
+.tri-h h2{margin:0;font-size:16px;line-height:24px;font-weight:800}.tri-h .b2{border-color:var(--edge)}
+.tri-b{padding:18px 20px 20px}
+
+.tri .state>.b1{margin-top:8px}
+/* ---------- Four figures ---------- */
+.tri-f{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0}.tri-f>div{display:grid;grid-row:span 3;grid-template-rows:subgrid;gap:0;padding:14px 20px 15px}.tri-f>div+div{border-left:1px solid #E2E5EF}
+.tri-f dt{font-size:13px;line-height:19px;font-weight:600;color:#3A3F5C}.tri-f dd{margin:0}.tri-n{display:flex;align-items:center;min-height:34px;font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tri-f .sub-t .sk{display:block}
+@container tri (min-width:821px) and (max-width:1000px){.tri-f>div+div{padding-left:14px;padding-right:10px}}
+@container tri (max-width:820px){.tri-f{grid-template-columns:repeat(2,minmax(0,1fr))}.tri-f>div:nth-child(3){border-left:0}.tri-f>div:nth-child(n+3){border-top:1px solid #E2E5EF}}
+@container tri (max-width:420px){.tri-f>div{padding:12px 16px 13px}}
+
+/* ---------- Trial plan ---------- */
+.tri-c{display:flex;flex-wrap:wrap;gap:16px 28px;min-width:0;margin:0;padding:0;border:0;overflow:visible}.tri-length{flex:0 1 200px}.tri-users{flex:0 1 288px}.tri-patients{flex:0 1 336px}.tri-c .lb{margin-bottom:6px}
+.tri-i{margin:18px 0 0;font-size:13px}.tri-i>div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 12px}.tri-i>div+div{margin-top:8px}.tri-i dt{font-weight:600;line-height:26px;color:#3A3F5C}.tri-i dd{margin:0}
+.tri-no li{background:none;box-shadow:inset 0 0 0 1px #E2E5EF;color:#5A6080}
+/* What happens to every trial. They only inform, so nothing here can be pressed. */
+.tri-r{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;list-style:none;margin:18px 0 0;padding:0}.tri-r li{padding:11px 13px 12px;border:1px solid #E2E5EF;border-radius:12px}
+.tri-r h3{margin:0;font-size:13.5px;line-height:20px;font-weight:700}.tri-r p{margin:2px 0 0;font-size:12.5px;line-height:18px;color:#5A6080;text-wrap:balance}
+.tri-sk{display:flex;flex-direction:column;gap:16px}
+@container tri (max-width:820px){.tri-r{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container tri (max-width:480px){.tri-r{grid-template-columns:minmax(0,1fr);gap:8px}.tri-c>div{flex:1 1 100%}.tri-i>div{grid-template-columns:minmax(0,1fr)}.tri-i>div+div{margin-top:12px}.tri-i dt{line-height:20px}}
+
+/* ---------- The hospitals on a trial ---------- */
+.tri-t{table-layout:fixed}.tri-t th:nth-child(1){width:23%}.tri-t th:nth-child(2){width:21.5%}.tri-t th:nth-child(3){width:14%}.tri-t th:nth-child(4){width:17%}
+/* The rows only inform, so nothing lights up under the pointer */
+.cat .tri-t tbody tr{cursor:default}.tri-t tbody tr:hover>*{background:none}
+.cat .tri-t tbody tr>*{padding-top:14px;padding-bottom:14px}.tri-t tbody th b{display:block;font-size:14px;line-height:20px}.tri-t .pl{line-height:18px;white-space:normal}.tri-s{margin-top:5px;max-width:230px;text-wrap:pretty}
+.tri-u{overflow-wrap:anywhere}.tri-a{padding-left:16px}
+.tri-m{font-size:12.5px;line-height:18px;font-weight:600;font-variant-numeric:tabular-nums;color:#3A3F5C}.tri-m+.tri-m{margin-top:7px}.tri-m .bar{display:block;height:5px;margin-top:4px}.tri-m .bar>i{transition:width .4s var(--ease)}
+.tri-x{display:flex;align-items:center;justify-content:flex-end;gap:8px}.tri-x .lnk{height:32px;padding:0 8px;margin-right:-8px;border-radius:8px;color:#4A5070}.tri-x .lnk:hover{background:#F4F5FA;color:#1B1F3B;text-decoration:none}
+.tri-t .fresh>*{animation:tri-new 1.6s ease}@keyframes tri-new{0%,45%{background:#EEF0FD}}
+@container tw (min-width:881px) and (max-width:1060px){.cat .tri-t th:not(:first-child),.cat .tri-t td{padding-left:8px}.cat .tri-t th:not(:last-child),.cat .tri-t td:not(:last-child){padding-right:8px}.tri-x{gap:6px}.tri-x .b2.sm{padding:0 9px;font-size:12.5px}.tri-x .lnk{padding:0 6px;margin-right:-6px}.tri-t th:nth-child(1){width:19.5%}.tri-t th:nth-child(2){width:24.5%}.tri-t th:nth-child(3){width:13.3%}.tri-t th:nth-child(4){width:16.9%}.tri-t .sub-t,.tri-m{font-size:12px}.tri-m{white-space:nowrap}.tri-t .pl{padding:3px 8px}}
+/* Narrow: each hospital becomes a small block, with the buttons along the bottom */
+@container tw (max-width:880px){
+.tri-t thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.tri-t,.tri-t tbody{display:block}
+.cat .tri-t tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;padding:16px 20px;border-bottom:1px solid #EDEFF4}.cat .tri-t tbody tr:last-child{border-bottom:0}
+.cat .tri-t tbody tr>:nth-child(n){display:block;width:auto;padding:0;border:0}.cat .tri-t tbody td:nth-child(5){grid-column:1/-1}
+.tri-t td[data-l=Usage]::before,.tri-t td[data-l=Activity]::before{content:attr(data-l);display:block;margin-bottom:2px;font-size:12px;line-height:17px;font-weight:500;color:#5A6080}
+.tri-x{justify-content:flex-start}.tri-x .lnk{margin:0}.tri-t .fresh{animation:tri-new 1.6s ease}.tri-t .fresh>*{animation:none}
+}
+@container tw (max-width:480px){.cat .tri-t tbody tr{grid-template-columns:minmax(0,1fr);gap:12px;padding:16px}.tri-s{max-width:none}.tri-x .b2.sm{flex:1 1 auto;height:40px}.tri-x .lnk{height:40px;padding:0 14px}}
+@media (max-width:560px){.tri-b{padding:16px}.tri-h{padding:8px 16px}}
