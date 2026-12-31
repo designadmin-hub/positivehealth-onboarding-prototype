@@ -27,7 +27,7 @@
   /* Where a trial is, from its length and the days that have passed. The length counts for every trial, and an extension adds to it. */
   function where(h, length, more) {
     const total = length + more, left = total - h.day, grace = left + READ_ONLY;
-    const sent = REMINDERS.filter((n) => left <= n).map((n) => n + (n === 1 ? ' day' : ' days'));
+    const sent = REMINDERS.filter((n) => left <= n).map((n) => n + (n === 1 ? '\u00a0day' : '\u00a0days'));
     const s = left > WARN ? { st: 'on', cls: 'pl-ind', pill: 'Trial · day ' + (h.day + 1) + ' of ' + total }
       : left > 0 ? { st: 'soon', cls: 'pl-pend', pill: 'Ends in ' + left + ' days' }
         : grace > 0 ? { st: 'read', cls: 'pl-bad', pill: 'Read-only · ' + grace + ' days to convert' }
