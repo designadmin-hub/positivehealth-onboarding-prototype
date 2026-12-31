@@ -20,8 +20,7 @@ document.write('<link rel="stylesheet" href="css/login.css?v=' + PH_V + '">');
 <div class="login">
 <section class="story" aria-label="About the rehabilitation workspace">
 <div id="deep" aria-hidden="true"></div>
-<div class="top"><div class="brand"><div class="mark"><svg viewBox="2 2.5 42 42" fill="none" stroke="url(#kd-g)" stroke-width="5" aria-hidden="true"><defs><linearGradient id="kd-g" gradientUnits="userSpaceOnUse" x1="7.5" y1="0" x2="38.5" y2="0"><stop offset="0" stop-color="#DF141B"/><stop offset=".17" stop-color="#EE2824"/><stop offset=".5" stop-color="#F36A21"/><stop offset="1" stop-color="#FAA21B"/></linearGradient></defs><path d="M10 18v11" stroke-linecap="round"/><path d="M22.5 18h-3a5.5 5.5 0 0 0 0 11h3M27.5 18h3.1a5.5 5.5 0 0 1 0 11h-3.1"/></svg></div><div><b>KD Hospitals</b><span>Rehabilitation workspace</span></div></div>
-<div class="pick"><select id="var" aria-label="Design variation" title="Design variation"></select><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div></div>
+<div class="top"><div class="pick"><select id="var" aria-label="Design variation" title="Design variation"></select><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div></div>
 <div class="stagebox"><div id="cap"></div><svg id="art" viewBox="0 0 640 410" role="img"></svg></div>
 <div id="words"><p id="eye"></p><h2 id="head"></h2><p id="sup"></p></div>
 <div class="ctl"><div id="nav"><div id="tabs"></div><div class="btns"><button type="button" class="rb" id="prev" aria-label="Previous slide"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="rb" id="next" aria-label="Next slide"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></div><button type="button" class="rb" id="play"></button></div>
@@ -29,13 +28,13 @@ document.write('<link rel="stylesheet" href="css/login.css?v=' + PH_V + '">');
 <p id="by" hidden>3D figure: <a href="https://github.com/robin38n/human-muscle-rig" target="_blank" rel="noopener">human-muscle-rig</a> © 2026 Robin Neubauer, adapted, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. From <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/" target="_blank" rel="noopener">BodyParts3D</a> © The Database Center for Life Science, CC BY 4.0.</p>
 </section>
 <main class="side"><form class="form" id="form" novalidate>
-<p class="over">KD Hospitals · Workspace</p>
+<div class="brand"><div class="mark"><svg viewBox="2 2.5 42 42" fill="none" stroke="url(#kd-g)" stroke-width="5" aria-hidden="true"><defs><linearGradient id="kd-g" gradientUnits="userSpaceOnUse" x1="7.5" y1="0" x2="38.5" y2="0"><stop offset="0" stop-color="#DF141B"/><stop offset=".17" stop-color="#EE2824"/><stop offset=".5" stop-color="#F36A21"/><stop offset="1" stop-color="#FAA21B"/></linearGradient></defs><path d="M10 18v11" stroke-linecap="round"/><path d="M22.5 18h-3a5.5 5.5 0 0 0 0 11h3M27.5 18h3.1a5.5 5.5 0 0 1 0 11h-3.1"/></svg></div><div><b>KD Hospitals</b><span>Rehabilitation workspace</span></div></div>
 <h1>Sign in</h1>
-<div class="fld"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" spellcheck="false" aria-describedby="email-e"><p class="err" id="email-e" role="alert"></p></div>
-<div class="fld"><label for="pass">Password</label><div class="in-w"><input id="pass" type="password" autocomplete="current-password" aria-describedby="pass-e"><button type="button" id="see" aria-label="Show password" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="sl" d="M4 4l16 16"/></svg></button></div><p class="err" id="pass-e" role="alert"></p></div>
+<div class="fld"><label for="email">Email address</label><div class="in-w"><input id="email" type="email" autocomplete="username" spellcheck="false" aria-describedby="email-e"><svg class="ic lead" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 20 19H4a1.5 1.5 0 0 1-1.5-1.5v-11A1.5 1.5 0 0 1 4 5zM3 7l9 6.5L21 7"/></svg></div><p class="err" id="email-e" role="alert"></p></div>
+<div class="fld"><label for="pass">Password</label><div class="in-w"><input id="pass" type="password" autocomplete="current-password" aria-describedby="pass-e"><svg class="ic lead" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 18 21H6a1.5 1.5 0 0 1-1.5-1.5v-7A1.5 1.5 0 0 1 6 11zM8 11V7.5a4 4 0 0 1 8 0V11"/></svg><button type="button" id="see" aria-label="Show password" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="sl" d="M4 4l16 16"/></svg></button></div><p class="err" id="pass-e" role="alert"></p></div>
 <button type="submit" class="go">Sign in</button>
-<p class="pow">Powered by PositiveHealth</p>
-</form></main>
+</form>
+<p class="pow">Powered by PositiveHealth</p></main>
 </div>
 <noscript><p style="padding:24px;font-family:system-ui">This prototype needs JavaScript turned on.</p></noscript>
 <script>

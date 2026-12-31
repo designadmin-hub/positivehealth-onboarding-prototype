@@ -53,7 +53,7 @@
   function pick(i) {
     v = i; const X = V[v], L = X.slides; sel.value = v;
     document.body.dataset.v = X.no;
-    const K = look(X.no); Object.entries(K.css).forEach(([k, c]) => panel.style.setProperty(k, c)); panel.classList.toggle('light', K.light);
+    const K = look(X.no); Object.entries(K.css).forEach(([k, c]) => panel.parentNode.style.setProperty(k, c));
     nav.className = 'nav-' + (X.nav || 'none');
     $('tabs').innerHTML = X.nav ? L.map((x, k) => `<button type="button" class="dot" data-s="${k}" aria-label="Slide ${k + 1} of ${L.length}"><i></i></button>`).join('') : '';
     $('foot').hidden = !X.foot; $('by').hidden = !X.credit;

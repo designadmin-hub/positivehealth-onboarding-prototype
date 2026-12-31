@@ -18,7 +18,7 @@
   function look(no) {
     const L = LOOKS[no], w = L.light, ink = w ? '#17223B' : '#FFFFFF', m = (k) => blend(L.bg, L.accent, k), q = (k) => blend(L.bg, ink, k);
     Object.assign(C, { bg: L.bg, mint: L.accent, mid: m(.66), dim: m(w ? .45 : .38), line: m(w ? .32 : .24), fill: m(.1), card: w ? '#FFFFFF' : m(.05), amber: w ? '#D97A1E' : '#F0B45A', text: q(.9), soft: q(.72), ink });
-    return { light: !!w, css: { '--bg': L.bg, '--top': L.top || L.bg, '--ink': ink, '--soft': q(w ? .74 : .72), '--body': q(w ? .82 : .78), '--accent': L.accent, '--mid': C.mid, '--track': q(w ? .3 : .34), '--rule': q(.18), '--field': w ? '#FFFFFF' : q(.09), '--edge': q(.5) } };
+    return { light: !!w, css: { '--bg': L.bg, '--top': L.top || L.bg, '--ink': ink, '--soft': q(w ? .74 : .72), '--body': q(w ? .82 : .78), '--accent': L.accent, '--mid': C.mid, '--track': q(w ? .3 : .34), '--rule': q(.18), '--field': w ? '#FFFFFF' : q(.09), '--edge': q(.5), '--wash': blend('#FFFFFF', L.top || L.bg, w ? .3 : .06), '--hair': blend('#FFFFFF', L.top || L.bg, w ? .6 : .14) } };
   }
   look(1);
   const { sin, cos, PI, min, max, sqrt, atan2, acos, floor, hypot } = Math;

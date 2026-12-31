@@ -10,10 +10,7 @@ button,input,select{font:inherit}
 /* The colours come from look() in login-art.js: one set per variation. */
 .story{height:100vh;min-height:620px;position:sticky;top:0;background:linear-gradient(var(--top),var(--bg) 70%);color:var(--ink);padding:28px 48px 32px;display:flex;flex-direction:column;overflow:hidden}
 .story :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:24px}
-.brand{display:flex;align-items:center;gap:12px;min-width:0}
-.mark{width:40px;height:40px;border-radius:11px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}.mark svg{width:34px;height:34px}
-.brand b{display:block;font-size:16px;font-weight:800;line-height:1.3;white-space:nowrap}.brand span{font-size:13px;color:var(--soft);white-space:nowrap}
+.top{display:flex;justify-content:flex-end}
 .pick{position:relative;flex:0 1 336px;min-width:0}
 .pick select{appearance:none;width:100%;height:40px;padding:0 38px 0 14px;border-radius:10px;border:1px dashed var(--edge);background:var(--field);color:var(--ink);font-size:13.5px;font-weight:600;text-overflow:ellipsis;cursor:pointer}
 .pick select:hover{border-color:var(--ink)}.pick option{background:var(--field);color:var(--ink)}
@@ -48,24 +45,28 @@ button,input,select{font:inherit}
 .story>:not(#deep){position:relative}
 
 /* ---------- right ---------- */
-.side{display:flex;align-items:center;justify-content:center;padding:40px 32px}
-.form{width:100%;max-width:392px}
-.over{margin:0 0 6px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5A6080}
-.form h1{margin:0 0 28px;font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+/* A white card on a faint wash of the variation's own colour. */
+.side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:40px 32px;background:var(--wash)}
+.form{width:100%;max-width:464px;padding:40px;border:1px solid var(--hair);border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(23,34,59,.05),0 18px 44px -14px rgba(23,34,59,.16)}
+.brand{display:flex;align-items:center;gap:16px;padding-bottom:28px;margin-bottom:28px;border-bottom:1px solid #E6EAF0}
+.mark{width:64px;height:64px;border-radius:16px;border:1px solid #E3E7EE;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}.mark svg{width:52px;height:52px}
+.brand b{display:block;font-size:22px;font-weight:800;line-height:1.25;letter-spacing:-.02em}.brand span{display:block;margin-top:2px;font-size:14px;color:#5A6080}
+.form h1{margin:0 0 24px;font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
 .fld{margin-bottom:20px}
 .fld label{display:block;margin-bottom:8px;font-size:14px;font-weight:600}
 .in-w{position:relative}
-.fld input{width:100%;height:48px;padding:0 14px;border:1px solid #8D94AE;border-radius:10px;background:#fff;color:#1B1F3B;font-size:16px;transition:border-color .15s,box-shadow .15s}
-#pass{padding-right:52px}
+.lead{position:absolute;left:15px;top:16px;color:#6A7190;pointer-events:none;transition:color .15s}
+.fld input{display:block;width:100%;height:52px;padding:0 14px 0 47px;border:1px solid #8D94AE;border-radius:12px;background:#fff;color:#1B1F3B;font-size:16px;transition:border-color .15s,box-shadow .15s}
+#pass{padding-right:56px}
 .fld input:hover{border-color:#5A6080}
-.fld input:focus{outline:0;border-color:#0F766E;box-shadow:0 0 0 3px rgba(15,118,110,.2)}
-.fld input[aria-invalid]{border-color:#C0322B}
+.fld input:focus{outline:0;border-color:#0F766E;box-shadow:0 0 0 4px rgba(15,118,110,.16)}.fld input:focus~.lead{color:#0F766E}
+.fld input[aria-invalid]{border-color:#C0322B}.fld input[aria-invalid]~.lead{color:#C0322B}
 .err{margin:6px 0 0;font-size:13px;font-weight:600;color:#B42318}.err:empty{display:none}
-#see{position:absolute;right:4px;top:4px;width:40px;height:40px;border:0;border-radius:8px;background:none;color:#5A6080;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}#see:hover{background:#EFF4F4;color:#1B1F3B}
+#see{position:absolute;right:6px;top:6px;width:40px;height:40px;border:0;border-radius:8px;background:none;color:#5A6080;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}#see:hover{background:#EFF4F4;color:#1B1F3B}
 #see .sl{display:none}#see.on .sl{display:inline}
 .side button:focus-visible{outline:2px solid #0F766E;outline-offset:2px}
-.go{width:100%;height:48px;margin-top:8px;border:0;border-radius:10px;background:#0F766E;color:#fff;font-size:15px;font-weight:700;cursor:pointer;transition:background .15s}.go:hover{background:#0B5F58}
-.pow{margin:22px 0 0;text-align:center;font-size:13px;color:#5A6080}
+.go{width:100%;height:52px;margin-top:12px;border:0;border-radius:12px;background:#0F766E;color:#fff;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 8px 18px -8px rgba(15,118,110,.6);transition:background .15s}.go:hover{background:#0B5F58}
+.pow{margin:0;text-align:center;font-size:13px;color:#555C7A}
 
 @media (max-height:760px){.story{padding-top:20px;padding-bottom:20px}#head{font-size:32px}#words{min-height:150px}#sup{font-size:15px;margin-top:8px}.ctl{margin-top:12px}.stagebox{padding:12px 0 16px}#foot{margin-top:8px;padding-top:14px}}
 @media (max-width:1180px){.story{padding-left:32px;padding-right:32px}}
@@ -73,5 +74,5 @@ button,input,select{font:inherit}
   .login{grid-template-columns:minmax(0,1fr)}.side{order:-1;padding:48px 24px}
   .story{position:relative;height:auto;min-height:0;padding:24px}#art{flex:none;height:auto;aspect-ratio:640/410}
 }
-@media (max-width:520px){.top{flex-direction:column;align-items:stretch;gap:16px}.pick{flex:none}#foot{flex-direction:column}#head{font-size:28px}}
+@media (max-width:520px){.pick{flex:1}.side{padding:20px 16px 32px}.form{padding:28px 20px;border-radius:16px}.mark{width:56px;height:56px}.mark svg{width:46px;height:46px}.brand{gap:14px;padding-bottom:22px;margin-bottom:22px}.brand b{font-size:20px}#foot{flex-direction:column}#head{font-size:28px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
