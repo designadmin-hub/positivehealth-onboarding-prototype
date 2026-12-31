@@ -9,6 +9,10 @@ The hospital's own administration app. It has the same layout as Platform Admin,
 - **The role dropdown** beside Prototype controls switches between Hospital admin and the Front desk app, which has its screens listed there (`js/roles.js`, used by both apps).
 - **Prototype controls** (or press P) switches the screen and the scenario: **Team invited**, or **Just started**, which matches the old Overview with no departments yet.
 
+## One main button
+
+A page or a dialog has one solid button (`b1`), its main action. Row actions are outlined or icons, and what is chosen (the open menu item, a filter) is a soft tint. The Front desk app follows the same rule and shares `css/shell.css`.
+
 ## Files
 
 - `js/store.js`: sample data, the side menu, state and routing.

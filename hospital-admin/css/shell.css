@@ -38,11 +38,12 @@ kbd{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;padding:1p
 .nav-tip{position:fixed;z-index:60;transform:translateY(-50%);padding:7px 11px;border-radius:8px;background:var(--s-tip);color:#fff;font-size:12.5px;font-weight:600;line-height:16px;white-space:nowrap;pointer-events:none;box-shadow:0 6px 18px rgba(18,21,47,.32);animation:tip-in .14s ease-out}
 @keyframes tip-in{from{opacity:0;margin-left:-4px}}
 .ni .ic{width:18px;height:18px;stroke-width:1.7;color:var(--s-3);transition:color .15s}.ni-l{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nav .ni:hover{background:color-mix(in srgb,var(--s-on) 8%,transparent);color:var(--s-on);text-decoration:none}.ni:hover .ic{color:var(--s-on)}.ni.act .ic{color:var(--s-a-on)}
-.nav .ni.act{background:var(--s-a);color:var(--s-a-on);font-weight:600}
+.nav .ni:hover{background:color-mix(in srgb,var(--s-on) 8%,transparent);color:var(--s-on);text-decoration:none}.ni:hover .ic{color:var(--s-on)}.ni.act .ic{color:inherit}
+/* The open menu item is a soft tint: a solid fill is kept for the one main button */
+.nav .ni.act{background:color-mix(in srgb,var(--s-a) 34%,var(--s));color:var(--s-on);font-weight:700}
 .nav :focus-visible{outline-color:var(--s-on);outline-offset:-2px}
 .nb{min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:color-mix(in srgb,var(--s-on) 14%,transparent);color:var(--s-on);font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none;animation:pop .35s var(--spring)}
-.ni.act .nb{background:var(--s-a-on);color:var(--s-n)}
+.nav .ni.act .nb{background:var(--s-on);color:var(--s)}
 .nav-b{display:none;align-items:center;gap:8px;height:36px;margin-left:auto;padding:0 12px;border:0;border-radius:9px;background:color-mix(in srgb,var(--s-on) 12%,transparent);color:var(--s-on);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 /* Phones: the menu folds away behind a button, so the page starts at the top */
 @media (max-width:819px){.app{align-content:flex-start}.nav{flex-basis:100%}.nav-b{display:inline-flex}.nav:not(.open) .nav-l,.nav:not(.open) .nav-s,.nav-tg{display:none}.nav-f input{height:44px;font-size:16px}.nav.open .nav-l{max-height:calc(100vh - 170px);overflow-y:auto}.nav .ni{height:44px;font-size:14px}}
@@ -271,7 +272,7 @@ select.f{appearance:none;-webkit-appearance:none;background-color:#fff;backgroun
 .nav.min{flex-basis:72px}.min .brand{padding-right:0;overflow:hidden}.min .brand-t,.min .ni-l,.min .sh span{opacity:0}.min .ni-l{text-overflow:clip}
 .min .nav-s{flex-direction:column;gap:2px;padding-bottom:0}.min .nav-f{display:none}.min .nav-sb{display:inline-flex}
 .min .sh{height:21px;padding:0;overflow:hidden}.min .sh span{position:absolute}.min .sh::before{content:'';position:absolute;left:9px;right:9px;top:9px;height:1px;background:color-mix(in srgb,var(--s-on) 13%,transparent)}
-.nav.min .ni{padding-right:0}.min .nb{position:absolute;top:3px;right:2px;min-width:16px;height:16px;padding:0 4px;font-size:10px;background:var(--s-nb)}.min .ni.act .nb{background:var(--s-a-on)}
+.nav.min .ni{padding-right:0}.min .nb{position:absolute;top:3px;right:2px;min-width:16px;height:16px;padding:0 4px;font-size:10px;background:var(--s-nb)}
 }
 
 /* ---------- Help text behind an info icon ---------- */
