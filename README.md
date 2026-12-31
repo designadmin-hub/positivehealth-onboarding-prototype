@@ -32,6 +32,8 @@ It also has the **Module Catalogue** flow, under Products in the side menu: the 
 
 **Platform Settings**, under Settings, shows what has to be in place to sell online. See [Platform settings](#platform-settings).
 
+**Hospital Administrators**, under Healthcare Providers, shows the two people who run each provider's account, and how far the invitations of the newest one are. See [Hospital administrators](#hospital-administrators).
+
 Every other menu in the sidebar opens a page that says its screen is still to be designed.
 
 ### Side menu
@@ -309,6 +311,14 @@ These screens carry the content of the old app’s screens and nothing else. Its
 - The next invoice number is the old screen’s own. Platform Billing already lists later ones.
 - A read-only viewer doesn’t see **Mark WhatsApp verified**.
 
+## Hospital administrators
+
+- One page, at `#/hospital-administrators`. It carries the content of the old app’s screen and nothing else, apart from the mobile numbers, which are made up.
+- **Administrators** lists each provider with its primary and secondary administrator. The search looks in names and email addresses, the filter counts come from the rows, and a third press on a column heading brings the first order back. **Export CSV** saves the rows on show.
+- The row of KD Hospitals is marked, because the card **KD Hospitals · administrator invitations** under the table is about it. Its two administrators are in one layout, the primary one with its four steps.
+- A provider’s name and **Back to providers** go to Providers.
+- What the **…** and history buttons, **Ask them to add one** and **Continue to go-live checklist** open has no old screen yet, and says so.
+
 ## Prototype controls
 
 Click **Prototype controls** in the header, or press **P**, to open the panel. Pick a **Screen** and a **Scenario** from the two dropdowns; the screen changes live. The button beside Scenario restarts it.
@@ -346,6 +356,7 @@ Click **Prototype controls** in the header, or press **P**, to open the panel. P
 | Platform Settings | 4 of 5 ready · WhatsApp verified, 5 of 5 · Loading · Couldn’t load |
 | Users, under Platform Users and Roles | Eleven users · Inviting a user · Inviting, details missing · Invite sent · Search finds nothing · No suspended users · Loading · Couldn’t load |
 | Roles, under Platform Users and Roles | Seven roles · A change not saved · Search finds nothing · Loading · Couldn’t load |
+| Hospital Administrators | Five providers · Needs attention · Search finds nothing · Loading · Couldn’t load |
 | Module configuration | No draft · Draft, not published · Unsaved changes · Read-only · Loading · Couldn’t load |
 | Note templates, SOAP progress note v2.1 | Version 2.1 is a draft · Version 2.1 is in review · Read-only |
 | Ownership | Every setting · Overridden · Search finds nothing |

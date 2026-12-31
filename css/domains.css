@@ -1,1 +1,60 @@
-/* Domains and Deployments: its own styles go here. Colours, buttons, fields, tables and the tinted band come from app.css and catalogue.css. */
+/* Domains and Deployments. Colours, buttons, fields, the drawer, the status labels, the table and the tinted band come from app.css and catalogue.css. */
+/* Four figures that only inform, so nothing moves or lights up under the pointer */
+.dom-w{container:dom/inline-size}
+.dom-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0}
+.dom-k .card{padding:14px 20px 15px;border-color:var(--edge)}.dom-k dt{font-size:13px;line-height:18px;font-weight:600;color:#3A3F5C}.dom-k dd{margin:0}
+.dom-k .dom-n{display:flex;align-items:center;min-height:34px;margin:2px 0;font-size:26px;line-height:34px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+
+.dom .tbar{min-height:52px;box-sizing:border-box;padding:7px 20px}.dom .tbar .search{flex:0 1 320px}
+.dom-h{display:flex;align-items:center;gap:8px}.dom-h h2{margin:0;font-size:16px;line-height:24px;font-weight:800;outline:0}
+.dom .state>.b1,.dom .state>.b2{margin-top:8px}.dom mark{border-radius:3px;background:#FFE9A8;color:inherit}
+
+/* ---------- The providers ---------- */
+.dom-t{table-layout:fixed}.dom-t th:nth-child(1){width:21%}.dom-t th:nth-child(2){width:27%}.dom-t th:nth-child(3){width:12%}.dom-t th:nth-child(4){width:11%}.dom-t thead>tr>:last-child{width:52px}
+.cat .dom-t thead tr>*{height:40px;background:#F7F8FC;font-size:13px;color:#3A3F5C}
+.cat .dom-t tbody td{font-size:13.5px;line-height:20px}.dom-t th .lnk{display:block;max-width:100%;padding:0;font-size:14px;line-height:20px;text-align:left}
+.dom-id{display:block;margin-top:1px;font-size:12px;line-height:18px;font-weight:500;color:#5A6080}
+.dom-a{font-size:13px;font-weight:500;overflow-wrap:anywhere}.dom-t .dom-a{display:block;line-height:20px}.dom-t .dom-a+.sub-t{margin-top:1px}.dom-nb{overflow-wrap:anywhere}.dom-nx{text-wrap:balance}
+.dom-go .ic{display:block;margin-left:auto;color:#6B7192;stroke-width:2.2;transition:transform .2s var(--ease),color .16s}.dom-t tr:hover>.dom-go .ic{transform:translateX(2px);color:#3B44B0}
+/* The line that folds the providers without a setup of their own */
+.dom-t tbody:not(:last-child) tr:last-child>*{border-bottom:1px solid #E6E8F0}
+.cat .dom-t .dom-f>th{width:auto;padding:0}.dom-f button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;box-sizing:border-box;padding:10px 20px;border:0;background:#F1F3FA;font:inherit;font-size:13px;line-height:20px;font-weight:500;color:#3A3F5C;text-align:left;cursor:pointer;transition:background .15s}.dom-f button:hover{background:#E9ECF7}.dom-f button:focus-visible{outline-offset:-2px}
+.dom-f:last-child button{border-radius:0 0 13px 13px}.dom-f b{font-weight:700}.dom-f .ic{color:#5A6080;stroke-width:2.2;transition:transform .25s var(--ease)}.dom-f .ic.up{transform:rotate(180deg)}
+
+.dom-r{margin:0;padding:14px 20px;font-size:13.5px;line-height:20px;color:#3A3F5C}.dom-r b{color:#1B1F3B}
+
+/* ---------- The drawer ---------- */
+/* The provider's name, ID, address and hosting share one tinted band */
+.dom-v .pd-h{background:#E9ECFA;border-bottom:0;padding-bottom:4px}.dom-v .pp-x:hover{background:#D9DFF7}
+.dom-p{margin:-22px -24px 0;padding:0 24px 15px;background:#E9ECFA;border-bottom:1px solid #B5BFE5;font-size:13px;line-height:20px;color:#3A3F5C}.dom-p p{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin:0}.dom-p p+p{display:block;margin-top:5px}.dom-p p:first-child .mono{font-size:12.5px;font-weight:500}.dom-p .dom-a{margin-right:2px}.dom-p .pl-grey{background:#fff;box-shadow:inset 0 0 0 1px #B5BFE5}
+/* The buttons at the foot are only there when there is something to press */
+.dom-v:not(.dom-ask) .pd-foot{display:none}
+.dom-tabs{display:flex;gap:24px;border-bottom:1px solid #DDE0EC;margin-top:-8px}
+.dom-tabs button{position:relative;height:42px;padding:0 2px;border:0;border-radius:6px 6px 0 0;background:none;font:inherit;font-size:14px;font-weight:700;color:#4A5070;cursor:pointer;transition:color .15s}.dom-tabs button:hover{color:#1B1F3B}.dom-tabs button:focus-visible{outline-offset:-1px}
+.dom-tabs button::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:#4650C6;transform:scaleX(0);transition:transform .22s var(--ease)}
+.dom-tabs [aria-selected=true]{color:#2F379E}.dom-tabs [aria-selected=true]::after{transform:none}
+.dom-tp{display:flex;flex-direction:column;gap:16px}
+.dom-d{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;padding:14px 16px;border:1px solid #E2E5EF;border-radius:12px}.dom-d p{display:flex;flex-direction:column;gap:2px;min-width:0;margin:0;font-size:13px;line-height:20px;color:#3A3F5C}.dom-d b{font-size:14px;color:#1B1F3B}
+.dom-rw{border:1px solid #E2E5EF;border-radius:12px;overflow:hidden}.dom-rw h3{margin:0;padding:10px 16px;background:#F1F3FA;border-bottom:1px solid #E6E8F0;font-size:14px;line-height:20px;font-weight:700}
+.dom-rw p{display:flex;flex-wrap:wrap;gap:2px 24px;margin:0;padding:13px 16px;font-size:13.5px;line-height:20px;color:#3A3F5C}.dom-rw b{color:#1B1F3B}
+
+/* Figures: two by two when there is no room for four in a row */
+@container dom (max-width:900px){.dom-k{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container dom (max-width:420px){.dom-k{gap:12px}.dom-k .card{padding:12px 14px 13px}}
+@container tw (max-width:960px){.cat .dom-t tr>:not(:first-child){padding-left:10px}.cat .dom-t tr>:not(:last-child){padding-right:10px}.dom-t th:nth-child(1){width:20%}.dom-t th:nth-child(2){width:29%}.dom-t thead>tr>:last-child{width:44px}}
+/* Narrow: each provider becomes a small block, with its status beside the name */
+@container tw (max-width:780px){
+.dom-t,.dom-t tbody{display:block}.dom-t thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.cat .dom-t tbody tr{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;padding:16px 44px 16px 20px;border-bottom:1px solid #EDEFF4}
+.cat .dom-t tbody tr>:nth-child(n){width:auto;padding:0;border:0;background:none}.cat .dom-t tbody tr:not(.dom-f):hover{background:#FAFBFE}
+.dom-t tbody th{grid-area:1/1}.dom-t td[data-l=Status]{grid-area:1/2;justify-self:end}
+.dom-t td[data-l]:not([data-l=Status])::before{content:attr(data-l);display:block;font-size:12px;line-height:17px;font-weight:500;color:#5A6080}
+.dom-t .dom-go{position:absolute;right:16px;top:18px}
+.cat .dom-t tbody .dom-f{display:block;padding:0;border-bottom-color:#E6E8F0}.cat .dom-t .dom-f>th{display:block}.cat .dom-t tbody:last-child tr:last-child{border-bottom:0}
+.cat .dom-t .skr>:nth-child(n+3){display:none}
+}
+@container tw (min-width:561px) and (max-width:780px){.cat .dom-t tbody tr{grid-template-columns:minmax(0,1.7fr) minmax(0,.8fr) minmax(0,1.3fr)}.dom-t tbody th{grid-area:1/1/auto/span 2}.dom-t td[data-l=Status]{grid-area:1/3}}
+@container tw (max-width:560px){.dom-t td[data-l=Address],.dom-t .dom-nx{grid-column:1/-1}.dom-t .dom-nx:has(.z){display:none}.dom-f button{justify-content:space-between}}
+@container tw (max-width:400px){.cat .dom-t tbody tr{padding-left:16px}.dom-f button{padding-left:16px;padding-right:16px}}
+@media (max-width:560px){.dom .tbar{padding:10px 16px}.dom .tbar .search{flex:1 1 100%;height:44px}.dom .tbar .search input{font-size:16px}.dom .tbar .search input::placeholder{font-size:13px}.dom-r{padding:14px 16px}.dom .ph .b1{width:100%}.dom #dom-who{font-size:16px}.dom-d .b2{width:100%}.dom-tabs{gap:20px}.dom-tabs button{height:44px}}
+@media (max-width:520px){.dom-p{margin-left:-18px;margin-right:-18px;padding-left:18px;padding-right:18px}}
