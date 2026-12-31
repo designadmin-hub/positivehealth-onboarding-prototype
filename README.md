@@ -22,6 +22,8 @@ It also has the **Module Catalogue** flow, under Products in the side menu: the 
 
 **Trials**, under Commercial and Support, has the trial plan and the hospitals that are on one. See [Trials](#trials).
 
+**Orders and Quotes**, also under Commercial and Support, has online checkouts and sales quotes in one list, and the drawer that writes a quote. See [Orders and quotes](#orders-and-quotes).
+
 Every other menu in the sidebar opens a page that says its screen is still to be designed.
 
 ### Side menu
@@ -224,6 +226,18 @@ One page, at `#/trials`. It carries the content of the old app’s screen and no
 - What **Preview as the hospital**, **Convert** and **End** open has no old screen yet, and says so.
 - A read-only viewer sees the page without the buttons on each trial, and can’t change the plan.
 
+## Orders and quotes
+
+One page, at `#/orders`, under **Commercial and Support**. It carries the content of the old app’s screens and nothing else.
+
+- **New quote** opens the drawer empty, and **Edit** opens it filled in. The old recording cuts off the drawer’s title, so it takes the name of the button.
+- The first invoice is the monthly price for each month of the billing period, plus the setup fee less its discount, plus 18% GST. KD Hospitals: ₹3,50,000 × 12 + ₹6,00,000, and GST makes it ₹56,64,000. The term doesn’t change it.
+- **Save draft** only needs a customer. **Send to customer** checks everything first. **Send quote** on a row sends it at once, or opens the drawer if something is missing.
+- A quote that is sent has the status **Sent** and today’s date, and can’t be edited. The old screens stop before this, so the word follows from the button.
+- **Open quotes** and the number to send follow the list. Saving or sending doesn’t change the other three figures, because nothing is paid by it.
+- “Paid this month” says November 2026, as the old screen does, although today is 2 December.
+- A read-only viewer sees the list without the buttons.
+
 ## Prototype controls
 
 Click **Prototype controls** in the header, or press **P**, to open the panel. Pick a **Screen** and a **Scenario** from the two dropdowns; the screen changes live. The button beside Scenario restarts it.
@@ -241,6 +255,7 @@ Click **Prototype controls** in the header, or press **P**, to open the panel. P
 | Module overview, and the pages under Configure this module | The page · Loading · Couldn’t load |
 | Plans and Pricing | The page · Editing a plan · Editing, details missing · New version published · Loading · Couldn’t load |
 | Renewals | Four subscriptions · Loading · Couldn’t load |
+| Orders and Quotes | A quote to send · Editing a quote · New quote · New quote, details missing · Quote sent · Loading · Couldn’t load |
 | Module Entitlements | Five providers · A module switched off · Loading · Couldn’t load |
 | ICD-10, LOINC, Units, Outcome scales | Up to date · Search finds nothing · Loading · Couldn’t load |
 | SNOMED CT | Update available · Reviewing the update · Update published · Search finds nothing · Loading · Couldn’t load |
@@ -271,6 +286,7 @@ Finer controls:
 - **Plans and Pricing:** who is signed in.
 - **Clinical Content Library:** who is signed in.
 - **Trials:** who is signed in.
+- **Orders and Quotes:** who is signed in.
 - **Everywhere:** slow network and reduce motion.
 
 **Copy link to this state** copies a URL that opens the same screen and scenario, for example `#/onboarding/PRV-10048/organisation?s=errors`.
@@ -316,6 +332,7 @@ Vue 3 and the fonts load from a CDN, so you need an internet connection.
 - `js/content-library.js`, `css/content-library.css`: Clinical Content Library. `js/content-library-form.js` has the page that edits a form, and its preview.
 - `js/renewals.js`, `css/renewals.css`: Renewals.
 - `js/trials.js`, `css/trials.css`: Trials.
+- `js/orders.js`, `css/orders.css`: Orders and Quotes.
 - `js/controls.js`: the prototype controls panel.
 - `js/app.js`: the shell (sidebar and its menus, header, modal, toasts).
 

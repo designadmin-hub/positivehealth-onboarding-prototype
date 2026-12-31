@@ -1,1 +1,49 @@
-/* Orders and Quotes: its own styles go here. Colours, buttons, fields, tables and the tinted band come from app.css and catalogue.css. */
+/* Orders and Quotes. Colours, buttons, fields, the drawer, the status labels and the table come from app.css and catalogue.css. */
+/* Four figures that only inform, so nothing moves or lights up under the pointer */
+.od-w{container:odw/inline-size}
+.od-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0}
+.od-k .card{padding:14px 20px 15px;border-color:var(--edge)}.od-k dt{font-size:13px;line-height:18px;font-weight:600;color:#3A3F5C}.od-k dd{margin:0}
+.od-k .od-n{display:flex;align-items:center;min-height:34px;margin:2px 0;font-size:26px;line-height:34px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+
+.od-h{display:flex;align-items:center;gap:8px;min-height:52px;box-sizing:border-box;padding:10px 20px;background:var(--head);border-bottom:1px solid var(--edge);border-radius:13px 13px 0 0}.od-h h2{margin:0;font-size:16px;line-height:24px;font-weight:800}.od-h .b1{margin-left:auto}
+.od-t{table-layout:fixed}.od-t th:nth-child(1){width:14%}.od-t th:nth-child(2){width:18%}.od-t th:nth-child(3){width:14.5%}.od-t th:nth-child(5){width:12%}.od-t th:nth-child(6){width:9%}.od-t th:nth-child(7){width:178px}
+.cat .od-t tbody td:first-child{padding-left:20px}
+.cat .od-t thead th{height:40px;font-size:13px;color:#3A3F5C}
+/* The rows only inform. What can be done with a quote is at its end. */
+.cat .od-t tbody tr{cursor:default}.od-t tbody tr:hover>*,.od-t tbody tr:focus-within>*{background:none}
+.cat .od-t tbody td{font-size:13.5px;line-height:20px}.od-t th b,.od-m{display:block;font-size:14px;line-height:20px}.od-m{font-size:13.5px;font-weight:600}.od-m+.sub-t:empty{display:none}.cat .od-t .od-id{font-size:12.5px;font-weight:500;color:#3A3F5C;white-space:nowrap}
+.cat .od-t tr>:nth-child(5){padding-right:28px;text-align:right}.od-t .od-a{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.od-b>div{display:flex;align-items:center;justify-content:flex-end;gap:16px;white-space:nowrap}.od-b .lnk{padding:6px 2px}.od-b button:disabled{opacity:.55;cursor:default}.od-b .spin{width:11px;height:11px}
+.od-t .skr td:nth-child(5) .sk{margin-left:auto}.od .state>button{margin-top:8px}
+.od-t .fresh>*{animation:od-new 1.8s ease both}@keyframes od-new{0%,45%{background:#EEF0FD}to{background:transparent}}
+
+/* ---------- The quote ---------- */
+.od-g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px 16px;align-items:start}.od-f{grid-column:span 3;min-width:0}.od-3{grid-column:span 2}.od-setup{grid-column:1/span 2}.od-f:has(#od-cycle-l){grid-column:1/span 3}
+.od-bad .pick{border-color:#C2352B;background:#FFFBFA}.od-3 .f{font-variant-numeric:tabular-nums}
+/* How the first invoice adds up */
+.od-i{margin:4px 0 0;border:1px solid #E2E5EF;border-radius:12px;font-size:13.5px;line-height:20px}
+.od-i>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 20px;padding:11px 16px}.od-i>div+div{border-top:1px solid #EDEFF4}
+.od-i dt{flex:1 1 160px;min-width:0;font-weight:500;color:#3A3F5C;overflow-wrap:anywhere}.od-i dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.od-i dd:last-child{min-width:96px;margin-left:auto;text-align:right}
+.od-i .od-x{font-size:13px;font-weight:500;color:#5A6080}.od-i .od-x:empty{display:none}
+.od-i .od-s{align-items:center;padding:13px 16px;background:#E9ECFA;border-top-color:#B5BFE5;border-radius:0 0 11px 11px}.od-s dt{font-weight:700;color:#1B1F3B}.od-s dd{font-size:20px;line-height:28px;font-weight:800;letter-spacing:-.01em}
+.od-p{margin:-6px 0 0;font-size:12.5px;line-height:18px;color:#5A6080}
+
+/* Figures: two by two when there is no room for four in a row */
+@container odw (max-width:1000px){.od-k{gap:12px}.od-k .card{padding-left:16px;padding-right:12px}.od-k .sub-t{letter-spacing:-.01em}}
+@container odw (max-width:820px){.od-k .card{padding-left:20px;padding-right:20px}.od-k{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container odw (max-width:420px){.od-k{gap:12px}.od-k .card{padding:12px 14px 13px}.od-k .od-n{font-size:22px}}
+/* A little less room: the columns move closer together */
+@container tw (max-width:1000px){.cat .od-t tr>:not(:first-child){padding-left:10px}.cat .od-t tr>:not(:last-child){padding-right:10px}.cat .od-t tr>:nth-child(5){padding-right:20px}.od-t th:nth-child(7){width:166px}.od-b>div{gap:12px}}
+/* Narrow: each row becomes a small block, with its status beside the name */
+@container tw (max-width:880px){
+.od-t,.od-t tbody{display:block}.od-t thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.cat .od-t tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;padding:16px 20px;border-bottom:1px solid #EDEFF4}.cat .od-t tbody tr:last-child{border-bottom:0}
+.cat .od-t tbody tr>:nth-child(n){width:auto;padding:0;border:0;text-align:left}
+.od-t tbody th{grid-area:1/1}.od-t td[data-l=Status]{grid-area:1/2;justify-self:end}.cat .od-t .od-id{grid-area:2/1}.od-t td[data-l=Channel]{grid-area:2/2}.od-t td[data-l=Plan]{grid-area:3/1}.od-t td[data-l=Amount]{grid-area:3/2}
+.od-t .od-id::before{font-family:'Plus Jakarta Sans',system-ui,sans-serif}.od-t .od-id::before,.od-t td[data-l]:not([data-l=Status])::before{content:attr(data-l);display:block;font-size:12px;line-height:17px;font-weight:500;color:#5A6080}.od-t .od-id::before{content:'ID'}
+.od-t .od-b{grid-column:1/-1}.od-t .od-b:not(:has(button)){display:none}.od-b>div{flex-direction:row;align-items:center;justify-content:flex-start;gap:16px}.od-b .lnk{padding:6px 2px}
+.od-t .skr>:nth-child(n+5){display:none}
+}
+@container tw (min-width:561px) and (max-width:880px){.cat .od-t tbody tr{grid-template-columns:repeat(4,minmax(0,1fr))}.od-t tbody th{grid-area:1/1/auto/span 3}.od-t td[data-l=Status]{grid-area:1/4}.od-t td[data-l=Plan]{grid-area:2/3}.od-t td[data-l=Amount]{grid-area:2/4}}
+@container tw (max-width:460px){.od-h{padding-left:16px;padding-right:16px}.cat .od-t tbody tr{padding:16px}.od-h{gap:6px}.od-h h2{white-space:nowrap}.od-h .b1{padding:0 10px;gap:6px}.od-b>div{gap:10px}.od-t .od-b button{height:44px;flex:1 1 0;font-size:14px}}
+@media (max-width:560px){.od-g{gap:16px 12px}.od-f{grid-column:1/-1}.od-f:has(#od-cycle-l){grid-column:1/-1}.od-3{grid-column:span 3}.od-setup{grid-column:1/span 3}.od-price{grid-column:1/-1}.od-i dt{flex-basis:calc(100% - 130px)}.od-i .od-x{order:3;flex:1 1 100%}.od-i .od-s dt{flex-basis:120px}.od-3 .f,.od-f select.f{font-size:16px}}
