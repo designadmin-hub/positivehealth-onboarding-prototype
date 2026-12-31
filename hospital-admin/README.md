@@ -11,7 +11,11 @@ The hospital's own administration app. It has the same layout as Platform Admin,
 
 ## One main button
 
-A page or a dialog has one solid button (`b1`), its main action. Row actions are outlined or icons, and what is chosen (the open menu item, a filter) is a soft tint. The Front desk app follows the same rule and shares `css/shell.css`.
+A page or a dialog has one solid button (`b1`), its main action. Row actions are outlined or icons, and what is chosen (the open menu item, a filter) is a subtle grey (in the side menu, a soft tint). The Front desk app follows the same rule and shares `css/shell.css`.
+
+## Containers
+
+Containers are subtle greys, never a tint of the primary colour: `--bg` behind the page, `--p-50`, `--p-75` and `--p-100` from lightest to darkest for hovers, icon tiles, avatars, counts, steps and what is chosen. The primary colour stays on the text, icons, solid button and outlines on them.
 
 ## Outlines
 

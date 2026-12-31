@@ -24,11 +24,13 @@
     /* the nearest shade on the way from a to b that stands out enough on bg */
     const until = (a, b, bg, need) => { for (let t = 0; t < 1; t += .04) { const c = mix(a, b, t); if (con(c, bg) >= need) return c; } return b; };
     const p = pick.p.toUpperCase(), h = (pick.h || p).toUpperCase(), s = (pick.s || DEEP[p] || mix(p, '#05070F', .68)).toUpperCase();
-    const v = { p, 'p-on': on(p), h, 'h-on': on(h), s, 's-on': on(s) };
-    if (p === '#0F766E') Object.assign(v, { 'p-h': '#0B5F59', 'p-e': p, 'p-t': '#0F6B64', 'p-d': '#0B5A54', 'p-dd': '#084540', 'p-50': '#F0FAF8', 'p-75': '#E6F5F3', 'p-100': '#DDF1EE', 'p-l': '#CFE4E2', 'p-200': '#A9D8D2', 'p-300': '#86BDB7', 'p-400': '#6FB3AC', 'p-i': '#7FD6CC', bg: '#EFF4F4', track: '#E8EEEE' });
+    /* containers are neutral greys, whatever the primary colour is */
+    const G = { 'p-50': '#F7F8FA', 'p-75': '#F0F1F5', 'p-100': '#E8EAEF', bg: '#F4F5F7', track: '#E8EAEF' };
+    const v = { ...G, p, 'p-on': on(p), h, 'h-on': on(h), s, 's-on': on(s) };
+    if (p === '#0F766E') Object.assign(v, { 'p-h': '#0B5F59', 'p-e': p, 'p-t': '#0F6B64', 'p-d': '#0B5A54', 'p-dd': '#084540', 'p-l': '#CFE4E2', 'p-200': '#A9D8D2', 'p-300': '#86BDB7', 'p-400': '#6FB3AC', 'p-i': '#7FD6CC' });
     else {
-      const e = until(p, K, W, 3.2), tint = mix(W, e, .14);
-      Object.assign(v, { 'p-h': mix(p, v['p-on'] === W ? K : W, .2), 'p-e': e, 'p-t': until(p, K, tint, 4.8), 'p-d': until(p, K, tint, 6.2), 'p-dd': until(p, K, tint, 8.5), 'p-50': mix(W, e, .06), 'p-75': mix(W, e, .1), 'p-100': tint, 'p-l': mix(W, e, .2), 'p-200': mix(W, e, .36), 'p-300': mix(W, e, .5), 'p-400': mix(W, e, .6), 'p-i': until(p, W, '#1B1F3B', 6), bg: mix('#F2F4F7', p, .03), track: mix('#EAEDF1', p, .03) });
+      const e = until(p, K, W, 3.2), tint = G['p-100'];
+      Object.assign(v, { 'p-h': mix(p, v['p-on'] === W ? K : W, .2), 'p-e': e, 'p-t': until(p, K, tint, 4.8), 'p-d': until(p, K, tint, 6.2), 'p-dd': until(p, K, tint, 8.5), 'p-l': mix(W, e, .2), 'p-200': mix(W, e, .36), 'p-300': mix(W, e, .5), 'p-400': mix(W, e, .6), 'p-i': until(p, W, '#1B1F3B', 6) });
     }
     if (h === '#0F766E') Object.assign(v, { 'h-2': '#D9EFEC', 'h-u': s === '#0C2B2E' ? s : h });
     else Object.assign(v, { 'h-2': until(mix(h, v['h-on'], .8), v['h-on'], h, 4.5), 'h-u': h });

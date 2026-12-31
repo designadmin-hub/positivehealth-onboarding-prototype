@@ -8,7 +8,7 @@
 .fd textarea.f{height:auto;min-height:88px;padding:11px 14px;resize:vertical;display:block}
 .fd .f::placeholder{color:#6B7192;opacity:1}
 
-/* One solid button on a page or in a dialog: its main action. What is chosen (menu, tab, step, day, time) is a soft tint, never a solid fill. */
+/* One solid button on a page or in a dialog: its main action. What is chosen (menu, tab, step, day, time) is a subtle grey, never a solid fill. */
 /* A button that repeats on every row: outlined, and solid on the row in use. .fd-go: a row's way to another page. .fd-ib: a button with only an icon, which needs an aria-label and a title. */
 :is(tr,li):focus-within .fd-rb,.fd-rb:hover{background:var(--p);border-color:var(--p);color:var(--p-on)}
 @media (hover:hover){:is(tr,li):hover .fd-rb{background:var(--p);border-color:var(--p);color:var(--p-on)}}

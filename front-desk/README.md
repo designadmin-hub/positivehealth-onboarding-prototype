@@ -32,7 +32,7 @@ The hospital staff's workspace, as the front desk uses it: booking a patient, re
 A page or a dialog has one solid button (`b1`), its main action. Everything else is quieter:
 
 - An action on every row is `b2 fd-rb`: outlined, and solid on the row that is hovered or in use. A row's way to another page is a link, `fd-go`, with an arrow.
-- Tabs are text with an underline. What is chosen (menu item, step, side by side choice, day, time) is a soft tint with a border.
+- Tabs are text with an underline. What is chosen (menu item, step, side by side choice, day, time) is a subtle grey with a light border.
 - A button with only an icon is `b2 fd-ib`, with an `aria-label` and a `title`.
 - In Registration, Next is the solid one until the last step, and then Register and open OPD case is.
 - Outlines in the primary colour are subtle: `--p-l` on buttons and banners, `--p-200` on what is chosen or hovered. `--p-e` is only for keyboard focus and controls.

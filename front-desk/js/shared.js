@@ -90,7 +90,7 @@
   /* The green line after something is saved. It stays until it is closed or the menu changes. opt: { on: menu to show it on, act: { label, run } } */
   PH.flash = (text, opt) => { S.banner = Object.assign({ text, on: S.page }, opt); };
 
-  const TONE = { Confirmed: 'pl-grey', Arrived: 'pl-ind', Completed: 'pl-ok', Cancelled: 'pl-bad', Waiting: 'pl-ind', 'In consultation': 'pl-ok', Seen: 'pl-grey', 'Fee due': 'pl-pend', Required: 'pl-pend', Done: 'pl-ok' };
+  const TONE = { Confirmed: 'pl-grey', Arrived: 'pl-inv', Completed: 'pl-ok', Cancelled: 'pl-bad', Waiting: 'pl-inv', 'In consultation': 'pl-ok', Seen: 'pl-grey', 'Fee due': 'pl-pend', Required: 'pl-pend', Done: 'pl-ok' };
   C.Pill = { props: { s: String }, setup: () => ({ TONE }), template: '<span class="pl" :class="TONE[s] || \'pl-grey\'">{{ s }}</span>' };
 
   C.Pager = {
