@@ -47,7 +47,7 @@
   };
 
   PH.BrandingPage = {
-    components: { PageHead: PH.PageHead, Icon: PH.Icon, ColourPicker: PH.ColourPicker },
+    components: { PageHead: PH.PageHead, Icon: PH.Icon, Ico: PH.Ico, ColourPicker: PH.ColourPicker },
     setup() {
       const saved = ref(PH.savedColours()), d = reactive(Object.assign({}, saved.value)), open = ref('');
       const same = (a, b) => ['p', 'h', 's'].every((k) => a[k] === b[k]);
