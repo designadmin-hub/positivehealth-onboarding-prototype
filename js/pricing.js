@@ -1,5 +1,5 @@
 /* Plans and Pricing, under Commercial and Support: the three plans, the drawer that edits one, and the add-ons.
-   Everything it says comes from the old app's screens. The module overview reads the plans from here. */
+   Everything it says comes from the old app's screens. The module overview and Subscriptions read the plans from here. */
 (function () {
   const inr = PH.inr;
 
@@ -31,15 +31,22 @@
     ['Extra facility', inr(15000) + ' a month'], ['Patient engagement app', 'Included in all plans'],
     ['Branded patient app', inr(250000) + ' one-time + ' + inr(20000) + ' a month'], ['Dedicated deployment', 'Quoted per contract']
   ]);
-  /* MODULE is what one more module costs a month, from the old module overview */
-  PH.PRICING = { get PLANS() { return shown.value; }, get ADDONS() { return addons.value; }, MODULE: 25000 };
+  const planOf = (id) => S.plans.find((p) => p.id === id);
+  /* The plan's next version, with what changed in it */
+  const release = (p, to) => Object.assign(p, to, { was: p.ver, ver: p.ver + 1 });
+  /* MODULE is what one more module costs a month, from the old module overview.
+     publish and restore are for Subscriptions, where a plan's price can change too. */
+  PH.PRICING = {
+    get PLANS() { return shown.value; }, get ADDONS() { return addons.value; }, MODULE: 25000,
+    publish(id, fee) { release(planOf(id), { fee }); Object.assign(S, { ready: true, scenario: 'published', status: 'ready' }); },
+    restore() { S.plans = PH.clone(START); if (S.scenario === 'published') S.scenario = 'default'; }
+  };
 
   /* ---------- Editing a plan ---------- */
-  const planOf = (id) => S.plans.find((p) => p.id === id);
   const edit = (id) => { const p = planOf(id); S.e = {}; S.drawer = { id, l: p.l, ver: p.ver, contract: !!p.contract, fee: String(p.fee), users: String(p.users), extra: String(p.extra), online: p.online }; };
   const publish = () => {
-    const d = S.drawer, p = planOf(d.id), val = (v) => (v === '' ? '' : Number(v));
-    Object.assign(p, { fee: val(d.fee), users: val(d.users), extra: val(d.extra), online: d.online, was: p.ver, ver: p.ver + 1 });
+    const d = S.drawer, val = (v) => (v === '' ? '' : Number(v));
+    release(planOf(d.id), { fee: val(d.fee), users: val(d.users), extra: val(d.extra), online: d.online });
   };
   const wrong = (d) => {
     const e = {};
