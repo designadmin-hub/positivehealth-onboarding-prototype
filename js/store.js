@@ -17,7 +17,8 @@
 
   /* Flows outside onboarding add themselves here with their routes, screens and scenarios. js/catalogue.js is the first.
      id, menu (its slug in the side menu), path (first part of the address), title(r), parse(parts, q), screen(r), key(r),
-     enter(r, entered), scenarios(r), scenario(r), setScenario(s, r), restart(r), reset(), proto (its rows in the Screen dropdown) and Controls. */
+     enter(r, entered), scenarios(r), scenario(r), setScenario(s, r), restart(r), reset(), proto (its rows in the Screen dropdown), Controls,
+     and badge() (the number beside its name in the side menu; 0 hides it). */
   PH.FLOWS = [];
   PH.defineFlow = (f) => { PH.FLOWS.push(f); };
   PH.flowOf = (name) => PH.FLOWS.find((f) => f.id === name) || null;

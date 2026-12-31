@@ -68,6 +68,8 @@
 
   /* Every menu opens something: Provider Onboarding and the flows in PH.FLOWS are built, the rest open a page that says it's still to come */
   NAV.forEach((g) => g.items.forEach((it) => { it.group = g.h; it.slug = it.l.toLowerCase().replace(/[^a-z0-9]+/g, '-'); it.flow = PH.FLOWS.find((f) => f.menu === it.slug); it.href = it.home ? '#/onboarding' : it.flow ? '#/' + it.flow.path : '#/menu/' + it.slug; }));
+  /* A flow can keep its own number in the menu. Until it does, the one written in NAV shows. */
+  const badgeOf = (it) => (it.flow && it.flow.badge ? it.flow.badge() : it.badge || 0);
   const MENUS = NAV.reduce((a, g) => a.concat(g.items), []).filter((it) => !it.home);
   PH.findMenu = (slug) => MENUS.find((it) => it.slug === slug) || null;
 
@@ -112,7 +114,7 @@
 <div v-for="g in shown" :key="g.h" role="group" :aria-label="g.h"><div class="sh" aria-hidden="true"><span>{{ g.h }}</span></div>
 <a v-for="it in g.items" :key="it.l" class="ni" :class="{act: isActive(it)}" :href="it.href" :aria-current="isActive(it) && S.route.name !== 'org' ? 'page' : null" @click="picked" v-on="tipOn(it.l)">
 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" v-html="it.i"></svg><span class="ni-l"><template v-if="it.cut">{{ it.cut[0] }}<mark>{{ it.cut[1] }}</mark>{{ it.cut[2] }}</template><template v-else>{{ it.l }}</template></span>
-<span v-if="it.home" class="nb" :key="count">{{ count }}</span><span v-else-if="it.badge" class="nb">{{ it.badge }}</span>
+<span v-if="it.home" class="nb" :key="count">{{ count }}</span><span v-else-if="badgeOf(it)" class="nb" :key="badgeOf(it)">{{ badgeOf(it) }}</span>
 </a>
 </div>
 <div v-if="!found.length" class="nav-0"><p>No menu matches “{{ q.trim() }}”.</p><button type="button" @click="clearMenu">Clear search</button></div>
@@ -242,7 +244,7 @@
       const menuSoon = (l) => { S.ui.menu = false; PH.soon(l); };
       const focusMain = () => { const el = document.getElementById('main-content'); if (el) el.focus(); };
       return {
-        S, P, M, who, okBtn, hdr, hdrAway, hdrOver, screen, screenKey, count, closeModal, navEl, navL, navQ, q, tip, shown, found, toggleNav, findMenu, clearMenu, escMenu, picked, openFirst, stepMenu, tipOn, keyHint: mac ? '⌘K' : 'Ctrl K', isActive, menuSoon, focusMain,
+        S, P, M, who, okBtn, hdr, hdrAway, hdrOver, screen, screenKey, count, badgeOf, closeModal, navEl, navL, navQ, q, tip, shown, found, toggleNav, findMenu, clearMenu, escMenu, picked, openFirst, stepMenu, tipOn, keyHint: mac ? '⌘K' : 'Ctrl K', isActive, menuSoon, focusMain,
         dismiss: PH.dismissToast,
         toastIcon: { success: 'checkC', info: 'info', warn: 'alert', error: 'xC' }
       };
