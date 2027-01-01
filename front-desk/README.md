@@ -15,11 +15,11 @@ The hospital staff's workspace, as the front desk uses it: booking a patient, re
 | `index.html`, `js/store.js`, `js/shared.js`, `js/app.js`, `css/shared.css`, this file | the Front desk session only |
 | `js/<menu>.js`, `css/<menu>.css` | that menu's session only |
 
-`../hospital-admin/` gives the look: `css/shell.css`, `css/pages.css`, `js/theme.js` (the colours) and `js/components.js` (icons, switch, help text). From here, only `js/roles.js` is changed.
+`../hospital-admin/` gives the look: `css/shell.css`, `css/pages.css`, `js/theme.js` (the colours), `js/components.js` (icons, switch, help text), `js/menu-style.js` (what Branding sets) and `js/branding.js`, whose cards are this app's Branding page. Both apps share those settings, so a change in one shows in the other. From here, only `js/roles.js` is changed.
 
 ## Making a page
 
-`js/<menu>.js` sets `PH.screens['<menu>'] = component`. The menus are `my-day`, `registration`, `patients`, `calendar`, `waiting-room`, `packages-and-payments` (its files are called `packages-payments`) and `appointments`. The shell shows the menu's name as the page's `h1`, the loading and error states, and the green message, so a page starts with a `<page-bar>` and has no `<main>` or name of its own. Header, menu search, page name and breadcrumb are laid out as in Hospital Admin. The page bar's `#actions` go beside the page name; its text, Back and tabs come under it. A page inside a menu gets its name and its last breadcrumb from `SUBS` in `js/app.js`. Its root elements sit 20px apart.
+`js/<menu>.js` sets `PH.screens['<menu>'] = component`. The menus are `my-day`, `registration`, `patients`, `calendar`, `waiting-room`, `packages-and-payments` (its files are called `packages-payments`) and `appointments`. `branding` comes from Hospital Admin. The shell shows the menu's name as the page's `h1`, the loading and error states, and the green message, so a page starts with a `<page-bar>` and has no `<main>` or name of its own. Header, menu search, page name and breadcrumb are laid out as in Hospital Admin. The page bar's `#actions` go beside the page name; its text, Back and tabs come under it. A page inside a menu gets its name and its last breadcrumb from `SUBS` in `js/app.js`. Its root elements sit 20px apart.
 
 - Address: `#/<menu>/<sub>?key=value`. Read `S.page`, `S.sub` and `S.query` (`const S = PH.store`). Write with `PH.go(menu, sub, query)` or, for an `href`, `PH.link(menu, sub, query)`. A page is not made again when only `sub` or `query` changes, so watch them.
 - `#/registration?booking=APT-26-1089` registers the person of a booking.

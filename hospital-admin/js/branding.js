@@ -1,6 +1,7 @@
-/* Branding: pick the primary, header and sidebar colours. The app around the page is the preview. */
+/* Branding: the primary, header and sidebar colours, the page width and the menu style. The app around the page is the preview.
+   The front desk shows the same cards (PH.screens.branding in its js/store.js); js/menu-style.js keeps both apps the same. */
 (function () {
-  const { computed, ref, reactive, watch, onBeforeUnmount } = Vue;
+  const { computed, ref, reactive, watch, onMounted, onBeforeUnmount } = Vue;
 
   const toHsv = (hex) => {
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255), max = Math.max(r, g, b), d = max - Math.min(r, g, b);
@@ -46,12 +47,12 @@
 <div aria-live="polite"><div v-if="err" class="ferr">{{ err }}</div></div></div></div>`
   };
 
-  PH.BrandingPage = {
-    components: { PageHead: PH.PageHead, Icon: PH.Icon, Ico: PH.Ico, ColourPicker: PH.ColourPicker },
+  PH.BrandingCards = {
+    components: { Icon: PH.Icon, Ico: PH.Ico, ColourPicker: PH.ColourPicker },
     setup() {
-      const saved = ref(PH.savedColours()), d = reactive(Object.assign({}, saved.value)), open = ref('');
+      const d = PH.colours, open = ref(''), room = ref(true);
       const same = (a, b) => ['p', 'h', 's'].every((k) => a[k] === b[k]);
-      const dirty = computed(() => !same(d, saved.value)), fresh = computed(() => same(d, PH.NEW_COLOURS()));
+      const fresh = computed(() => same(d, PH.NEW_COLOURS()));
       const now = computed(() => { const v = PH.themeVars(d); return { p: v.p, h: v.h, s: v.s }; });
       const white = { l: 'White', c: '#FFFFFF' };
       const rows = computed(() => [
@@ -62,28 +63,30 @@
         const hit = d[r.k] && r.list.find((x) => x.c === d[r.k]);
         return Object.assign(r, { own: !!d[r.k] && !hit, name: !d[r.k] ? 'Matches primary' : hit ? hit.l : 'Custom' });
       }));
-      watch(d, () => PH.paint(d));
-      onBeforeUnmount(() => { if (dirty.value) { PH.paint(saved.value); PH.toast('Colours not saved.'); } });
+      /* Is there more than the 1440px beside the menu? If not, both widths look the same here. */
+      const fits = () => { const el = document.querySelector('.col'); room.value = !el || el.clientWidth > 1440; };
+      let eye;
+      onMounted(() => { fits(); eye = new ResizeObserver(fits); eye.observe(document.querySelector('.col')); });
+      onBeforeUnmount(() => eye.disconnect());
       return {
-        d, open, dirty, fresh, now, rows, M: PH.menuStyle, styles: PH.MENU_STYLES, setStyle: PH.setMenuStyle,
+        d, open, room, W: PH.pageWidth, setWidth: PH.setPageWidth, fresh, now, rows, M: PH.menuStyle, styles: PH.MENU_STYLES, setStyle: PH.setMenuStyle,
         some: (on) => PH.MENU_STYLES.some(({ k }) => PH.menuStyle[k] === on),
         all: (on) => PH.setMenuStyle(Object.fromEntries(PH.MENU_STYLES.map(({ k }) => [k, on]))),
-        pick: (k, c) => { d[k] = c; },
-        cancel: () => { Object.assign(d, saved.value); open.value = ''; },
-        reset: () => { Object.assign(d, PH.NEW_COLOURS()); open.value = ''; },
-        save: () => { saved.value = Object.assign({}, d); PH.saveColours(saved.value); open.value = ''; PH.toast('Colours saved.', 'success'); }
+        pick: (k, c) => PH.setColours({ [k]: c }),
+        reset: () => { PH.setColours(PH.NEW_COLOURS()); open.value = ''; }
       };
     },
-    template: `<main class="page pg-main"><page-head slug="branding"></page-head>
-<section class="card" aria-labelledby="br-h"><div class="c-h"><ico i="palette rose"></ico><h2 id="br-h">Colours</h2><button v-if="!fresh" type="button" class="lnk" style="margin-left:auto" @click="reset">Reset to teal</button></div>
+    template: `<section class="card" aria-labelledby="br-h"><div class="c-h"><ico i="palette rose"></ico><div class="two"><h2 id="br-h">Colours</h2><span>Hospital Admin and Front desk share everything here</span></div><button v-if="!fresh" type="button" class="lnk" style="margin-left:auto" @click="reset">Reset to teal</button></div>
 <div v-for="r in rows" :key="r.k" class="cr"><div class="two"><b :id="'cr-' + r.k">{{ r.l }}</b><span :data-now="r.k">{{ r.name }} · <span class="mono">{{ now[r.k] }}</span></span></div>
 <div class="cr-b"><div class="sws"><div class="sws" role="radiogroup" :aria-labelledby="'cr-' + r.k">
 <label v-if="r.auto" class="sw auto" data-l="Match primary"><input type="radio" :name="'sw-' + r.k" aria-label="Match primary" :checked="!d[r.k]" @change="pick(r.k, null)"><span :style="{background: r.auto, color: r.ink}"><icon n="link" :size="16"></icon></span></label>
 <label v-for="x in r.list" :key="x.c" class="sw" :class="{white: x.c === '#FFFFFF'}" :data-l="x.l"><input type="radio" :name="'sw-' + r.k" :data-c="x.c" :aria-label="x.l" :checked="d[r.k] === x.c" @change="pick(r.k, x.c)"><span :style="{background: x.c}"><icon n="check" :size="16"></icon></span></label></div>
 <button type="button" class="cb" :class="{on: r.own}" :aria-label="'Custom ' + r.l.toLowerCase()" :aria-expanded="open === r.k ? 'true' : 'false'" @click="open = open === r.k ? '' : r.k"><i :style="r.own ? {background: d[r.k]} : null"></i>Custom<icon n="chevD" :size="14" class="chev" :class="{up: open === r.k}"></icon></button></div>
-<colour-picker v-if="open === r.k" :model-value="now[r.k]" :label="'Custom ' + r.l.toLowerCase()" @update:model-value="pick(r.k, $event)"></colour-picker></div></div>
-<div class="c-f cr-f"><button type="button" class="b2" :disabled="!dirty" @click="cancel">Cancel</button><button type="button" class="b1" :disabled="!dirty" @click="save">Save</button></div></section>
-<section class="card" aria-labelledby="ms-h"><div class="c-h"><ico i="menu blue"></ico><div class="two"><h2 id="ms-h">Menu style</h2><span>Shows at once, in Front desk too</span></div><div class="ms-a"><button v-if="some(false)" type="button" class="lnk" @click="all(true)">Turn all on</button><button v-if="some(true)" type="button" class="lnk" @click="all(false)">Back to normal</button></div></div>
-<div class="ms"><label v-for="x in styles" :key="x.k" class="tog"><span class="two"><b>{{ x.l }}</b><span :id="'ms-' + x.k">{{ x.t }}</span></span><input type="checkbox" role="switch" :aria-label="x.l" :aria-describedby="'ms-' + x.k" :checked="M[x.k]" @change="setStyle({[x.k]: $event.target.checked})"><span class="tog-t" aria-hidden="true"></span></label></div></section></main>`
+<colour-picker v-if="open === r.k" :model-value="now[r.k]" :label="'Custom ' + r.l.toLowerCase()" @update:model-value="pick(r.k, $event)"></colour-picker></div></div></section>
+<section class="card" aria-labelledby="pw-h"><div class="c-h pw"><ico i="width violet"></ico><div class="two"><h2 id="pw-h">Page width</h2><span>{{ room ? 'How far pages stretch on a wide screen' : 'Both look the same at this size. Widen the window to compare.' }}</span></div>
+<div class="seg" role="group" aria-labelledby="pw-h"><button type="button" :class="{on: !W.full}" :aria-pressed="W.full ? 'false' : 'true'" @click="setWidth(false)">Max width</button><button type="button" :class="{on: W.full}" :aria-pressed="W.full ? 'true' : 'false'" @click="setWidth(true)">Full width</button></div></div></section>
+<section class="card" aria-labelledby="ms-h"><div class="c-h"><ico i="menu blue"></ico><div class="two"><h2 id="ms-h">Menu style</h2><span>Changes to the side menu, one by one</span></div><div class="ms-a"><button v-if="some(false)" type="button" class="lnk" @click="all(true)">Turn all on</button><button v-if="some(true)" type="button" class="lnk" @click="all(false)">Back to normal</button></div></div>
+<div class="ms"><label v-for="x in styles" :key="x.k" class="tog"><span class="two"><b>{{ x.l }}</b><span :id="'ms-' + x.k">{{ x.t }}</span></span><input type="checkbox" role="switch" :aria-label="x.l" :aria-describedby="'ms-' + x.k" :checked="M[x.k]" @change="setStyle({[x.k]: $event.target.checked})"><span class="tog-t" aria-hidden="true"></span></label></div></section>`
   };
+  PH.BrandingPage = { components: { PageHead: PH.PageHead, BrandingCards: PH.BrandingCards }, template: '<main class="page pg-main"><page-head slug="branding"></page-head><branding-cards></branding-cards></main>' };
 })();

@@ -8,6 +8,7 @@
     funnel: '<path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/>',
     chevR: '<path d="M9 6l6 6-6 6"/>',
     chevD: '<path d="M6 9l6 6 6-6"/>',
+    width: '<path d="M4 5v14M20 5v14M8 12h8M10.500 9.500L8 12l2.500 2.500M13.500 9.500L16 12l-2.500 2.500"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     panelShut: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16M16.5 9.5L14 12l2.5 2.5"/>',
     panelOpen: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16M14 9.5l2.5 2.5-2.5 2.5"/>',

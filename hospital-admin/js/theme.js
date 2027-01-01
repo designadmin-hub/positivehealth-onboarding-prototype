@@ -2,7 +2,7 @@
    The header and the sidebar follow the primary colour until they get one of their own. */
 (function () {
   window.PH = window.PH || {};
-  const KEY = 'ph-hospital-colours';
+  const KEY = PH.COLOUR_KEY = 'ph-hospital-colours';
   PH.TEAL = '#0F766E';
   /* [name, colour, its sidebar shade] */
   PH.SWATCHES = [

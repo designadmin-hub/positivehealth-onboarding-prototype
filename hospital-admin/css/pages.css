@@ -4,6 +4,7 @@
 .hdr-r{display:flex;align-items:center;gap:14px}
 .hdr-d{display:flex;flex-direction:column;align-items:flex-end;padding-right:14px;border-right:1px solid color-mix(in srgb,var(--h-on) 28%,transparent);font-size:12px;line-height:16px;color:var(--h-2);white-space:nowrap}.hdr-d b{font-size:13px;color:var(--h-on)}
 .pg-main{padding:20px 28px 40px;display:flex;flex-direction:column;gap:20px;box-sizing:border-box;width:100%;max-width:1440px}
+.pg-full .pg-main{max-width:none}
 a.kpi{text-decoration:none}a.kpi:hover{color:#1B1F3B;text-decoration:none}
 div.kpi{cursor:default}div.kpi:hover{transform:none;box-shadow:var(--sh-2)}
 /* A row of filters is one switch: a grey track, the chosen one white with a shadow */
@@ -75,6 +76,5 @@ div.kpi{cursor:default}div.kpi:hover{transform:none;box-shadow:var(--sh-2)}
 .cp-h::-webkit-slider-thumb{-webkit-appearance:none;background:transparent}
 .cp-h::-moz-range-thumb{box-sizing:border-box;width:20px;height:20px;border:3px solid #fff;border-radius:50%;background:transparent;box-shadow:0 0 0 1px rgba(27,31,59,.35)}
 .cp-x{position:relative;display:block}.cp-x .f{padding-left:46px;text-transform:uppercase}.cp-d{position:absolute;left:10px;top:9px;width:26px;height:26px;box-sizing:border-box;border:1px solid rgba(27,31,59,.16);border-radius:7px}
-.cr-f{justify-content:flex-end}
 @media (max-width:820px){.cr{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){.cr{padding:16px 20px}.cp{grid-template-columns:minmax(0,1fr)}}

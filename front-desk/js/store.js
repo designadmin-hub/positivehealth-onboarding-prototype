@@ -125,15 +125,16 @@
     cal: '<rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',
     chair: '<path d="M7 12V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v7M5 12h14v4H5zM7 16v5M17 16v5"/>',
     card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/>',
+    palette: '<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.600-2.200C13 17 14 16 15.500 16H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10zM7.500 12h.01M9.500 7.500h.01M15 7.500h.01"/>',
     calTick: '<rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4M9 15l2.200 2.200L15.500 13"/>'
   };
-  PH.MENUS = [['My day', 'star', 'amber'], ['Registration', 'idCard', 'cyan'], ['Patients', 'people', 'violet'], ['Calendar', 'cal', 'blue'], ['Waiting room', 'chair', 'orange'], ['Packages and payments', 'card', 'rose'], ['Appointments', 'calTick', 'green']]
+  PH.MENUS = [['My day', 'star', 'amber'], ['Registration', 'idCard', 'cyan'], ['Patients', 'people', 'violet'], ['Calendar', 'cal', 'blue'], ['Waiting room', 'chair', 'orange'], ['Packages and payments', 'card', 'rose'], ['Appointments', 'calTick', 'green'], ['Branding', 'palette', 'cyan']]
     .map(([l, i, tone]) => { const slug = l.toLowerCase().replace(/[^a-z0-9]+/g, '-'); return { l, slug, tone, i: I[i], href: '#/' + slug }; });
   /* The order when Small groups is on under Branding */
-  PH.MENU_GROUPS = [['Today', ['my-day', 'waiting-room']], ['Patients', ['registration', 'patients']], ['Bookings', ['calendar', 'appointments']], ['Billing', ['packages-and-payments']]];
+  PH.MENU_GROUPS = [['Today', ['my-day', 'waiting-room']], ['Patients', ['registration', 'patients']], ['Bookings', ['calendar', 'appointments']], ['Billing', ['packages-and-payments']], ['Organisation', ['branding']]];
   PH.menu = (slug) => PH.MENUS.find((m) => m.slug === slug);
   /* Each menu's script puts its page here: PH.screens['waiting-room'] = component. Without one the app says it isn't designed yet. */
-  PH.screens = {};
+  PH.screens = { branding: PH.BrandingCards };
 
   /* ---------- state ---------- */
   let navMin = false;

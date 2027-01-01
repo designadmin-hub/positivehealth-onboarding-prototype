@@ -25,9 +25,15 @@ Containers are subtle greys, never a tint of the primary colour: `--bg` behind t
 
 Cards, tiles, outlined buttons and the chosen side of a switch have a subtle shadow and no stroke: `--sh-1` for buttons, tiles and what is chosen, `--sh-2` for cards, `--sh-3` on hover. Strokes stay only on fields to type in, between rows, on tick boxes, and as the keyboard focus ring (`--p-e`). A field in use has a `--p-400` border with a soft ring.
 
+## Branding
+
+The Front desk app has the same Branding page. Colours, page width and menu style belong to both apps: a change shows at once, without Save, is kept in the browser, and the other app follows even while it is open in another window (`js/menu-style.js`).
+
+**Page width** is Max width (pages stop at 1440px, as at first) or Full width. The two look the same until the window leaves more than 1440px beside the menu.
+
 ## Menu style
 
-Branding has six switches that restyle the side menu of both apps, one by one, to show clients a few variations: coloured icons, clear selected item, live counts, small groups, background depth and softer search box. All are off at first, which is the normal menu. They apply at once, without Save, and are kept in the browser. The other app follows even in another window.
+Branding has six switches that restyle the side menu of both apps, one by one, to show clients a few variations: coloured icons, clear selected item, live counts, small groups, background depth and softer search box. All are off at first, which is the normal menu.
 
 - `js/menu-style.js` holds the list and the state (`PH.menuStyle`), and puts one class per style on the menu (`m-tiles`, `m-sel`, …). `css/menu-style.css` has one block per class, and each works alone. `js/theme.js` works out their colours from the hospital's own, so the text stays readable on any sidebar.
 - Small groups changes only the front desk, because this app's menu always has its groups. Live counts: open invitations here, who is here and today's appointments at the front desk.
@@ -37,7 +43,7 @@ Branding has six switches that restyle the side menu of both apps, one by one, t
 
 - `js/store.js`: sample data, the side menu, state and routing.
 - `js/pages.js`: the pages and their drawers.
-- `js/branding.js`: the Branding page, where the primary, header and sidebar colours are picked, ready-made or custom. `js/theme.js` works out every shade from those three, keeps text readable on them, and remembers them in the browser.
+- `js/branding.js`: the Branding page, where the colours, the page width and the menu style are set; its cards (`PH.BrandingCards`) are also the Front desk app's Branding page. `js/theme.js` works out every shade from those three, keeps text readable on them, and remembers them in the browser.
 - `js/app.js`: the shell. `js/components.js`: icons and small shared parts.
 - `login.html`, `css/login.css`: the sign-in page. `js/login-art.js`: its illustrations, drawn in code, and all the wording. `js/login-3d.js`: what the 3D scenes share and variation 8, with Three.js from a CDN; `js/login-3d-world.js` is variation 9 and `js/login-3d-motion.js` variation 10. Variations 11 (`js/login-3d-glass.js`) and 12 (`js/login-3d-mocap.js`) share the anatomical figure in `js/login-figure.js`; its model is `models/figure.bin`, under CC BY 4.0, so the credit on the page must stay (`models/CREDITS.txt`). `js/login.js`: the slides, the dropdown and the form.
 - `css/shell.css`: copied from Platform Admin's `app.css` and recoloured. `css/pages.css`: what these pages add.

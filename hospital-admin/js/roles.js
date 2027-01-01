@@ -2,7 +2,7 @@
    so each role has its own app and you move between them here. A new role is one more entry in ROLES. */
 (function () {
   const { ref, nextTick } = Vue;
-  const DESK = ['My day', 'Registration', 'Patients', 'Calendar', 'Waiting room', 'Packages and payments', 'Appointments'];
+  const DESK = ['My day', 'Registration', 'Patients', 'Calendar', 'Waiting room', 'Packages and payments', 'Appointments', 'Branding'];
   const slug = (l) => l.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   const ROLES = [
     { id: 'hospital-admin', l: 'Hospital admin', name: 'Kavya Nair', i: 'KN', home: '' },
