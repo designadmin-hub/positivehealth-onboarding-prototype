@@ -45,6 +45,20 @@
       const o = v['s-on'], step = (t, need) => until(mix(s, o, t), o, s, need);
       Object.assign(v, { 's-1': step(.88, 7), 's-2': step(.74, 5.5), 's-3': step(.56, 4.6), 's-f': step(.7, 4.5), 's-tip': o === W ? mix(s, '#000000', .35) : '#1B1F3B', 's-nb': mix(s, o, .25) });
     }
+    /* for the menu styles (js/menu-style.js): the sidebar moved towards another colour, as far as the text on it stays readable */
+    const white = con(s, W) < 1.35, sa = v['s-a'], dark = v['s-on'] === W, T = '#5A78B4';
+    const go = (to, max, ink, need) => { for (let t = max; t > .01; t -= .03) { const c = mix(s, to, t); if (con(ink, c) >= (need || 4.5)) return c; } return s; };
+    const s1 = v['s-1'], s2 = v['s-2'];
+    Object.assign(v, { 's-k': white ? 'white' : dark && lum(s) < .035 ? 'dark' : 'mid', 's-a2': mix(sa, v['s-a-on'] === W ? K : W, .1) });
+    Object.assign(v, white
+      ? { 's-g1': go(sa, .17, s2), 's-g2': go(T, .04, s2), 's-gm': go(T, .1, s2), 's-g3': go(T, .17, s2), 's-g4': go(T, .17, s2) }
+      : dark ? { 's-g1': go(mix(sa, W, .06), .85, s1), 's-g2': go(sa, .4, s2), 's-gm': s, 's-g3': go('#000000', .26, s2), 's-g4': go(sa, .6, s2) }
+      /* dark text on a bright sidebar: lighter glows only, as another colour could turn muddy between the two */
+      : { 's-g1': go(W, .4, s1), 's-g2': go(W, .2, s2), 's-gm': s, 's-g3': s, 's-g4': go(W, .3, s2) });
+    /* the search box sits where the glow has half faded */
+    let q = .15;
+    while (q > 0 && [s, mix(v['s-g2'], v['s-g1'], .5)].some((c) => con(s1, mix(c, v['s-on'], q)) < 4.5)) q -= .01;
+    v['s-q'] = Math.round(Math.max(q, 0) * 100) + '%';
     return v;
   };
 

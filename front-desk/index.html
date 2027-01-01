@@ -14,7 +14,7 @@
 /* Ask for fresh copies on every load, so updates show at once.
    The look and the colours come from Hospital Admin, so the two apps stay the same. */
 window.PH_V = Date.now();
-window.PH_CSS = Promise.all(['../hospital-admin/css/shell', '../hospital-admin/css/pages', 'css/shared']
+window.PH_CSS = Promise.all(['../hospital-admin/css/shell', '../hospital-admin/css/pages', '../hospital-admin/css/menu-style', 'css/shared']
   .concat(['my-day', 'registration', 'patients', 'calendar', 'waiting-room', 'packages-payments', 'appointments'].map(function (f) { return 'css/' + f; })).map(function (f) {
   return new Promise(function (done) {
     var l = document.createElement('link');
@@ -32,7 +32,7 @@ window.PH_CSS = Promise.all(['../hospital-admin/css/shell', '../hospital-admin/c
 <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
 <script>
 window.PH_CSS.then(function () {
-  ['../hospital-admin/js/theme', '../hospital-admin/js/components', '../hospital-admin/js/roles', 'js/store', 'js/shared']
+  ['../hospital-admin/js/theme', '../hospital-admin/js/menu-style', '../hospital-admin/js/components', '../hospital-admin/js/roles', 'js/store', 'js/shared']
     .concat(['my-day', 'registration', 'patients', 'calendar', 'waiting-room', 'packages-payments', 'appointments'].map(function (f) { return 'js/' + f; }), 'js/app').forEach(function (f) {
     var s = document.createElement('script');
     s.src = f + '.js?v=' + window.PH_V;

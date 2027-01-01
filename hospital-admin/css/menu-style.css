@@ -1,0 +1,42 @@
+/* The six menu styles of js/menu-style.js. Each works alone and with any of the others; without them the menu is the normal one.
+   --s-g1 to --s-g4, --s-gm, --s-a2 and --s-q come from js/theme.js, which keeps the text on them readable. */
+/* --td: the tone on a dark sidebar. --tl: on a pale tile. */
+.k-amber{--td:#FFC861;--tl:#8F5400}.k-cyan{--td:#6FDCEB;--tl:#0B6E80}.k-violet{--td:#C7ADFF;--tl:#7442C8}.k-blue{--td:#8FBCFF;--tl:#1F62C4}.k-orange{--td:#FFAF85;--tl:#B2450E}.k-rose{--td:#FF9FBE;--tl:#BE2C62}.k-green{--td:#7FE0AF;--tl:#14734A}
+
+/* 1 · coloured icons */
+.nav.m-tiles .ni{height:44px;gap:10px;padding:0 8px 0 7px;border-radius:12px}
+.nav.m-tiles .ni .ic{box-sizing:border-box;width:30px;height:30px;padding:6px;border-radius:9px;color:var(--td);background:color-mix(in srgb,var(--td) 20%,transparent)}
+.nav.m-tiles .ni.act .ic{background:var(--td);color:#101A2E}
+.nav.m-tiles:not(.s-dark) .ni .ic{color:var(--tl);background:color-mix(in srgb,var(--tl) 15%,#fff)}
+.nav.m-tiles.s-white .ni.act .ic{color:#fff;background:var(--tl)}
+
+/* 2 · clear selected item */
+.nav.m-sel .ni.act{border-radius:12px;background:linear-gradient(180deg,var(--s-a),var(--s-a2));color:var(--s-a-on);box-shadow:0 4px 12px rgba(4,10,24,.3),inset 0 1px 0 rgba(255,255,255,.14)}
+.nav.m-sel .ni.act .nb{background:var(--s-a-on);color:var(--s-a2)}
+.nav.m-sel.s-white .ni.act{background:#fff;color:var(--s-on);box-shadow:0 0 1px rgba(20,23,48,.3),0 3px 10px rgba(20,23,48,.14)}
+.nav.m-sel.s-white .ni.act .nb{background:#1B1F3B;color:#fff}
+
+/* 4 · small groups, in the front desk app. Hospital Admin's menu always has its groups. */
+.fd .m-groups:not(.min) .sh{padding:16px 13px 6px}
+
+/* 5 · background depth */
+.nav.m-depth{background:radial-gradient(300px 200px at 36px 4px,var(--s-g1),transparent),radial-gradient(320px 240px at 100% 104%,var(--s-g4),transparent),linear-gradient(180deg,var(--s-g2),var(--s-gm) 52%,var(--s-g3));box-shadow:none}
+.nav.m-depth .brand,.nav.m-depth .nav-p{border-color:transparent}
+.nav.m-depth .brand-t span{color:var(--s-1)}.nav.m-depth .sh,.nav.m-depth .nav-p,.nav.m-depth .nav-f>.ic{color:var(--s-2)}
+.nav.m-depth.s-white .brand-mark{box-shadow:0 1px 4px rgba(20,23,48,.14)}
+/* the normal open item would sink into the glow */
+.nav.m-depth:not(.m-sel) .ni.act{background:color-mix(in srgb,var(--s-on) max(var(--s-q),6%),transparent)}
+@media (max-width:819px){.nav.m-depth{background:radial-gradient(300px 200px at 36px 4px,var(--s-g1),transparent),var(--s-gm)}}
+
+/* 6 · softer search box */
+.nav.m-search .nav-f input{border-radius:12px;background:color-mix(in srgb,var(--s-on) var(--s-q),transparent)}
+.nav.m-search .nav-f input::placeholder{color:var(--s-1)}
+.nav.m-search .nav-f input:not(:focus){border-color:transparent;box-shadow:0 2px 8px rgba(4,10,24,.2),inset 0 1px 0 rgba(255,255,255,.1)}
+.nav.m-search.s-white .nav-f input{background:#fff}.nav.m-search.s-white .nav-f input:not(:focus){box-shadow:0 0 1px rgba(20,23,48,.3),0 2px 8px rgba(20,23,48,.1)}
+
+/* The switches under Branding */
+.ms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:4px 20px 20px}
+.ms .tog{padding:12px 14px;border-radius:12px;background:#fff;box-shadow:var(--sh-1);transition:background .15s,box-shadow .15s}.ms .tog:hover{box-shadow:var(--sh-3)}.ms .tog:has(:checked){background:var(--p-75)}
+.ms-a{display:flex;flex-wrap:wrap;gap:4px 16px;margin-left:auto}
+@media (max-width:1080px){.ms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.ms{grid-template-columns:minmax(0,1fr)}}

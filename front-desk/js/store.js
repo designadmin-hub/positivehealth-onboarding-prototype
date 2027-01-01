@@ -127,8 +127,10 @@
     card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/>',
     calTick: '<rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4M9 15l2.200 2.200L15.500 13"/>'
   };
-  PH.MENUS = [['My day', 'star'], ['Registration', 'idCard'], ['Patients', 'people'], ['Calendar', 'cal'], ['Waiting room', 'chair'], ['Packages and payments', 'card'], ['Appointments', 'calTick']]
-    .map(([l, i]) => { const slug = l.toLowerCase().replace(/[^a-z0-9]+/g, '-'); return { l, slug, i: I[i], href: '#/' + slug }; });
+  PH.MENUS = [['My day', 'star', 'amber'], ['Registration', 'idCard', 'cyan'], ['Patients', 'people', 'violet'], ['Calendar', 'cal', 'blue'], ['Waiting room', 'chair', 'orange'], ['Packages and payments', 'card', 'rose'], ['Appointments', 'calTick', 'green']]
+    .map(([l, i, tone]) => { const slug = l.toLowerCase().replace(/[^a-z0-9]+/g, '-'); return { l, slug, tone, i: I[i], href: '#/' + slug }; });
+  /* The order when Small groups is on under Branding */
+  PH.MENU_GROUPS = [['Today', ['my-day', 'waiting-room']], ['Patients', ['registration', 'patients']], ['Bookings', ['calendar', 'appointments']], ['Billing', ['packages-and-payments']]];
   PH.menu = (slug) => PH.MENUS.find((m) => m.slug === slug);
   /* Each menu's script puts its page here: PH.screens['waiting-room'] = component. Without one the app says it isn't designed yet. */
   PH.screens = {};

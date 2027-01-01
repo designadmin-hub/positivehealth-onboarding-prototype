@@ -63,7 +63,7 @@
     ['Account', [['Subscription & Invoices', 'receipt']]]
   ].map(([h, items]) => ({ h, items: items.map(([l, i, screen, badge]) => {
     const slug = l.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    return { l, i: I[i], screen, badge, group: h, slug, href: '#/' + slug };
+    return { l, i: I[i], screen, badge, group: h, slug, href: '#/' + slug, tone: { Start: 'amber', Organisation: 'cyan', Modules: 'blue', People: 'violet', Governance: 'green', Account: 'rose' }[h] };
   }) }));
   PH.MENUS = PH.NAV.reduce((a, g) => a.concat(g.items), []);
 

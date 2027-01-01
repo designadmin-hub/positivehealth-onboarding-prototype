@@ -25,6 +25,14 @@ Containers are subtle greys, never a tint of the primary colour: `--bg` behind t
 
 Cards, tiles, outlined buttons and the chosen side of a switch have a subtle shadow and no stroke: `--sh-1` for buttons, tiles and what is chosen, `--sh-2` for cards, `--sh-3` on hover. Strokes stay only on fields to type in, between rows, on tick boxes, and as the keyboard focus ring (`--p-e`). A field in use has a `--p-400` border with a soft ring.
 
+## Menu style
+
+Branding has six switches that restyle the side menu of both apps, one by one, to show clients a few variations: coloured icons, clear selected item, live counts, small groups, background depth and softer search box. All are off at first, which is the normal menu. They apply at once, without Save, and are kept in the browser. The other app follows even in another window.
+
+- `js/menu-style.js` holds the list and the state (`PH.menuStyle`), and puts one class per style on the menu (`m-tiles`, `m-sel`, …). `css/menu-style.css` has one block per class, and each works alone. `js/theme.js` works out their colours from the hospital's own, so the text stays readable on any sidebar.
+- Small groups changes only the front desk, because this app's menu always has its groups. Live counts: open invitations here, who is here and today's appointments at the front desk.
+- The front desk's menu has a colour per item, this app's one per group. They are chosen to tell neighbours apart, so they can differ from the icons on the pages.
+
 ## Files
 
 - `js/store.js`: sample data, the side menu, state and routing.

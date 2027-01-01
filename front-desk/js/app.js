@@ -25,7 +25,7 @@
     template: `
 <div class="app fd" :class="{rm: P.reduce, 'pp-open': P.open}">
 <a class="skip" href="#main-content" @click.prevent="focusMain">Skip to content</a>
-<nav class="nav" :class="{open: S.ui.nav, min: S.ui.navMin}" aria-label="Workspace">
+<nav class="nav" :class="[{open: S.ui.nav, min: S.ui.navMin}, menuCls]" aria-label="Workspace">
 <div class="brand"><div class="brand-mark"><svg viewBox="2 2.5 42 42" fill="none" stroke="url(#kd-g)" stroke-width="5" aria-hidden="true"><defs><linearGradient id="kd-g" gradientUnits="userSpaceOnUse" x1="7.5" y1="0" x2="38.5" y2="0"><stop offset="0" stop-color="#DF141B"/><stop offset=".17" stop-color="#EE2824"/><stop offset=".5" stop-color="#F36A21"/><stop offset="1" stop-color="#FAA21B"/></linearGradient></defs><path d="M10 18v11" stroke-linecap="round"/><path d="M22.5 18h-3a5.5 5.5 0 0 0 0 11h3M27.5 18h3.1a5.5 5.5 0 0 1 0 11h-3.1"/></svg></div>
 <div class="brand-t"><b>{{ hospital }}</b><span>Staff workspace</span></div>
 <button type="button" class="nav-b" aria-controls="nav-l" :aria-expanded="S.ui.nav ? 'true' : 'false'" @click="S.ui.nav = !S.ui.nav"><icon :n="S.ui.nav ? 'x' : 'menu'"></icon>Menu</button></div>
@@ -35,9 +35,9 @@
 <button v-if="q" type="button" class="nav-x" aria-label="Clear search" @click="clearMenu"><icon n="x" :size="14"></icon></button></div>
 <span class="sr" role="status">{{ q.trim() ? found.length + (found.length === 1 ? ' menu found' : ' menus found') : '' }}</span></div>
 <div class="nav-l" id="nav-l" ref="navL" @keydown.down.prevent="stepMenu(1)" @keydown.up.prevent="stepMenu(-1)">
-<div v-if="found.length" role="group" aria-label="Workspace"><div class="sh" aria-hidden="true"><span>Workspace</span></div>
-<a v-for="it in found" :key="it.slug" class="ni" :class="{act: it.slug === S.page}" :href="it.href" :aria-current="it.slug === S.page ? 'page' : null" @click="picked" v-on="tipOn(it.l)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" v-html="it.i"></svg><span class="ni-l">{{ it.l }}</span></a></div>
-<div v-else class="nav-0"><p>No menu matches “{{ q.trim() }}”.</p><button type="button" @click="clearMenu">Clear search</button></div>
+<div v-for="g in shown" :key="g.h" role="group" :aria-label="g.h"><div class="sh" aria-hidden="true"><span>{{ g.h }}</span></div>
+<a v-for="it in g.items" :key="it.slug" class="ni" :class="['k-' + it.tone, {act: it.slug === S.page}]" :href="it.href" :aria-current="it.slug === S.page ? 'page' : null" @click="picked" v-on="tipOn(it.l)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" v-html="it.i"></svg><span class="ni-l">{{ it.l }}</span><span v-if="counts[it.slug]" class="nb">{{ counts[it.slug][0] }}<span class="sr">{{ counts[it.slug][1] }}</span></span></a></div>
+<div v-if="!found.length" class="nav-0"><p>No menu matches “{{ q.trim() }}”.</p><button type="button" @click="clearMenu">Clear search</button></div>
 </div>
 <div class="nav-p">Powered by PositiveHealth</div>
 </nav>
@@ -65,7 +65,12 @@
     setup() {
       const tip = ref(null), wide = window.matchMedia('(min-width:820px)'), mac = /Mac|iPhone|iPad/.test(navigator.platform || '');
       const navL = ref(null), navQ = ref(null), q = ref('');
-      const found = computed(() => { const w = q.value.trim().toLowerCase(); return w ? PH.MENUS.filter((m) => ('workspace ' + m.l).toLowerCase().includes(w)) : PH.MENUS; });
+      const shown = computed(() => {
+        const w = q.value.trim().toLowerCase(), all = PH.menuStyle.groups ? PH.MENU_GROUPS.map(([h, l]) => ({ h, items: l.map(PH.menu) })) : [{ h: 'Workspace', items: PH.MENUS }];
+        return w ? all.map((g) => ({ h: g.h, items: g.items.filter((m) => (g.h + ' ' + m.l).toLowerCase().includes(w)) })).filter((g) => g.items.length) : all;
+      });
+      const found = computed(() => shown.value.reduce((a, g) => a.concat(g.items), []));
+      const counts = computed(() => (PH.menuStyle.counts ? { 'waiting-room': PH.here().length && [PH.here().length, ' here'], appointments: PH.count('today') && [PH.count('today'), ' today'] } : {}));
       const findMenu = () => { tip.value = null; if (!wide.matches) S.ui.nav = true; else if (S.ui.navMin) PH.setNavMin(false); nextTick(() => { navQ.value.focus(); navQ.value.select(); }); };
       PH.findInMenu = findMenu;
       const tipOn = (l, always) => {
@@ -76,7 +81,7 @@
       const own = computed(() => S.load === 'ready' && !!PH.screens[S.page]);
       return {
         S, P, tip, tipOn, own, D: computed(() => S.ui.dialog), menu: computed(() => PH.menu(S.page)), sub: computed(() => (SUBS[S.page] || {})[S.sub]),
-        navL, navQ, q, found, findMenu, keyHint: mac ? '⌘K' : 'Ctrl K',
+        navL, navQ, q, shown, found, counts, menuCls: PH.menuCls, findMenu, keyHint: mac ? '⌘K' : 'Ctrl K',
         clearMenu: () => { q.value = ''; nextTick(() => navQ.value.focus()); },
         escMenu: () => { if (q.value) q.value = ''; else navQ.value.blur(); },
         openFirst: () => { if (!q.value.trim() || !found.value.length) return; const to = found.value[0].slug; q.value = ''; S.ui.nav = false; PH.go(to); },

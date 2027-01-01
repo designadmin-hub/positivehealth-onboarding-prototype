@@ -5,7 +5,7 @@
 .ap-tabs{display:flex;gap:28px;width:100%;border-bottom:1px solid #D5D9E6}
 .ap-tabs a{display:inline-flex;align-items:center;min-height:44px;margin-bottom:-1px;padding:6px 2px;box-sizing:border-box;font-size:14px;font-weight:600;color:#3A3F5C}
 .ap-tabs a:hover{color:var(--p-d);text-decoration:none}
-.ap-tabs a[aria-current]{color:var(--p-d);font-weight:700;box-shadow:inset 0 -3px var(--p-e)}
+.ap-tabs a[aria-current]{color:var(--p-d);font-weight:700;background:linear-gradient(var(--p-e),var(--p-e)) bottom/100% 3px no-repeat}
 @media (max-width:560px){.ap-tabs{gap:4px}.ap-tabs a{flex:1 1 auto;justify-content:center;font-size:13px;text-align:center}}
 
 /* Four figures: they only inform */

@@ -24,7 +24,7 @@
     template: `
 <div class="app" :class="{rm: P.reduce, 'pp-open': P.open}">
 <a class="skip" href="#main-content" @click.prevent="focusMain">Skip to content</a>
-<nav class="nav" :class="{open: S.ui.nav, min: S.ui.navMin}" aria-label="Hospital">
+<nav class="nav" :class="[{open: S.ui.nav, min: S.ui.navMin}, menuCls]" aria-label="Hospital">
 <div class="brand"><div class="brand-mark"><svg viewBox="2 2.5 42 42" fill="none" stroke="url(#kd-g)" stroke-width="5" aria-hidden="true"><defs><linearGradient id="kd-g" gradientUnits="userSpaceOnUse" x1="7.5" y1="0" x2="38.5" y2="0"><stop offset="0" stop-color="#DF141B"/><stop offset=".17" stop-color="#EE2824"/><stop offset=".5" stop-color="#F36A21"/><stop offset="1" stop-color="#FAA21B"/></linearGradient></defs><path d="M10 18v11" stroke-linecap="round"/><path d="M22.5 18h-3a5.5 5.5 0 0 0 0 11h3M27.5 18h3.1a5.5 5.5 0 0 1 0 11h-3.1"/></svg></div>
 <div class="brand-t"><b>{{ hospital }}</b><span>Administration</span></div>
 <button type="button" class="nav-b" aria-controls="nav-l" :aria-expanded="S.ui.nav ? 'true' : 'false'" @click="S.ui.nav = !S.ui.nav"><icon :n="S.ui.nav ? 'x' : 'menu'"></icon>Menu</button></div>
@@ -36,7 +36,7 @@
 <span class="sr" role="status">{{ q.trim() ? found.length + (found.length === 1 ? ' menu found' : ' menus found') : '' }}</span></div>
 <div class="nav-l" id="nav-l" ref="navL" @scroll.passive="tip = null" @keydown.down.prevent="stepMenu(1)" @keydown.up.prevent="stepMenu(-1)">
 <div v-for="g in shown" :key="g.h" role="group" :aria-label="g.h"><div class="sh" aria-hidden="true"><span>{{ g.h }}</span></div>
-<a v-for="it in g.items" :key="it.slug" class="ni" :class="{act: it.slug === S.page}" :href="it.href" :aria-current="it.slug === S.page ? 'page' : null" @click="picked" v-on="tipOn(it.l)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" v-html="it.i"></svg><span class="ni-l">{{ it.l }}</span><span v-if="it.badge" class="nb">{{ it.badge }}</span></a></div>
+<a v-for="it in g.items" :key="it.slug" class="ni" :class="['k-' + it.tone, {act: it.slug === S.page}]" :href="it.href" :aria-current="it.slug === S.page ? 'page' : null" @click="picked" v-on="tipOn(it.l)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" v-html="it.i"></svg><span class="ni-l">{{ it.l }}</span><span v-if="it.badge" class="nb">{{ it.badge }}</span><span v-else-if="counts[it.slug]" class="nb">{{ counts[it.slug] }}<span class="sr"> invited</span></span></a></div>
 <div v-if="!found.length" class="nav-0"><p>No menu matches “{{ q.trim() }}”.</p><button type="button" @click="clearMenu">Clear search</button></div>
 </div>
 <div class="nav-p">Powered by PositiveHealth</div>
@@ -87,7 +87,7 @@
         return { mouseenter: on, mouseleave: off, focus: (e) => { if (e.currentTarget.matches(':focus-visible')) on(e); }, blur: off };
       };
       return {
-        S, P, M, q, tip, navL, navQ, noBtn, shown, found, findMenu, tipOn, me: PH.ME, today: PH.TODAY, hospital: PH.HOSPITAL, initials: PH.initials,
+        S, P, M, q, tip, menuCls: PH.menuCls, counts: computed(() => (PH.menuStyle.counts ? { 'people-access': S.people.filter((p) => p.status === 'Invited').length } : {})), navL, navQ, noBtn, shown, found, findMenu, tipOn, me: PH.ME, today: PH.TODAY, hospital: PH.HOSPITAL, initials: PH.initials,
         keyHint: mac ? '⌘K' : 'Ctrl K', dismiss: PH.dismissToast,
         screen: computed(() => PH.menu(S.page).screen || 'SoonPage'),
         toggleNav: () => { tip.value = null; q.value = ''; PH.setNavMin(!S.ui.navMin); showActive(); },
