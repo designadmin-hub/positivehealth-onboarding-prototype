@@ -19,7 +19,7 @@
 .ph .crumbs a{color:inherit;text-decoration:none}.ph .crumbs a:hover{color:var(--p-d);text-decoration:underline}
 .fd-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;min-width:0}.fd-bar h2{margin:0;font-size:16px;font-weight:800}.fd-bar p{font-size:14px;color:#4A5070}
 .fd-bar-a{display:flex;flex-wrap:wrap;gap:10px}
-.fd-back{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 12px 0 8px;border:1px solid transparent;box-shadow:var(--sh-1);border-radius:9px;background:#fff;font-size:13px;font-weight:700;color:var(--p-d)}.fd-back:hover{background:var(--p-50);text-decoration:none}
+.fd-back{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 12px 0 8px;border:1px solid var(--ln);border-radius:9px;background:#fff;font-size:13px;font-weight:700;color:var(--p-d)}.fd-back:hover{background:var(--p-50);text-decoration:none}
 @media (max-width:640px){.fd .ph .fd-bar-a:not(:empty){flex:1 1 100%}.fd .ph .fd-bar-a>:not(.fd-ib){flex:1 1 auto;width:auto}}
 
 /* Two columns: the form and its summary. The summary moves with the page and goes first on small screens only if the page puts it first. */
@@ -47,8 +47,8 @@
 .fd-sg.bad .fd-sg-r{border-color:#C2352B;background:#FFFBFA}
 .fd-sg label:has(:focus-visible),.fd-ch label:has(:focus-visible),.fd-dy label:has(:focus-visible),.fd-sl label:has(:focus-visible){outline:2px solid var(--p-e);outline-offset:2px}
 .fd-ch-r{display:flex;flex-wrap:wrap;gap:8px}
-.fd-ch label{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 14px;box-sizing:border-box;border:1px solid transparent;box-shadow:var(--sh-1);border-radius:999px;background:#fff;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
-.fd-ch label:hover{box-shadow:var(--sh-3)}.fd-ch label.on{background:var(--p-100);color:var(--p-d)}
+.fd-ch label{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 14px;box-sizing:border-box;border:1px solid var(--ln);border-radius:999px;background:#fff;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
+.fd-ch label:hover{border-color:var(--ln-h)}.fd-ch label.on{background:var(--p-100);color:var(--p-d)}
 
 /* Steps */
 .fd-st{padding:6px;border:1px solid transparent;box-shadow:var(--sh-2);border-radius:14px;background:#fff}.fd-st ol{display:flex;gap:6px;margin:0;padding:0;list-style:none}.fd-st li{flex:1 1 auto}.fd-st-m{display:none}
@@ -98,11 +98,11 @@
 /* Day and time */
 .fd-tm{display:flex;flex-direction:column;gap:20px}
 .fd-dy{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
-.fd-dy label{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px 4px;border:1px solid transparent;box-shadow:var(--sh-1);border-radius:12px;background:#fff;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}.fd-dy span,.fd-dy small{font-size:12.5px;color:#5A6080}.fd-dy b{font-size:15px}
-.fd-dy label:hover:not(.off){box-shadow:var(--sh-3)}.fd-dy label.on{background:var(--p-100);color:var(--p-d)}.fd-dy label.on span,.fd-dy label.on small{color:inherit}.fd-dy label.off{box-shadow:none;background:#F7F8FC;cursor:not-allowed}
+.fd-dy label{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px 4px;border:1px solid var(--ln);border-radius:12px;background:#fff;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}.fd-dy span,.fd-dy small{font-size:12.5px;color:#5A6080}.fd-dy b{font-size:15px}
+.fd-dy label:hover:not(.off){border-color:var(--ln-h)}.fd-dy label.on{background:var(--p-100);color:var(--p-d)}.fd-dy label.on span,.fd-dy label.on small{color:inherit}.fd-dy label.off{box-shadow:none;background:#F7F8FC;cursor:not-allowed}
 @media (max-width:640px){.fd-dy{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .fd-sl{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;padding:8px 0}.fd-sl>span{padding-top:9px;font-size:13px;font-weight:600;color:#5A6080}.fd-sl>div{display:flex;flex-wrap:wrap;gap:8px}
-.fd-sl label{position:relative;display:inline-flex;align-items:center;justify-content:center;width:64px;height:38px;border:1px solid transparent;box-shadow:var(--sh-1);border-radius:9px;background:#fff;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer;transition:border-color .15s,background .15s}.fd-sl label:hover{box-shadow:var(--sh-3)}.fd-sl label.on{background:var(--p-100);color:var(--p-d)}
+.fd-sl label{position:relative;display:inline-flex;align-items:center;justify-content:center;width:64px;height:38px;border:1px solid var(--ln);border-radius:9px;background:#fff;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer;transition:border-color .15s,background .15s}.fd-sl label:hover{border-color:var(--ln-h)}.fd-sl label.on{background:var(--p-100);color:var(--p-d)}
 @media (max-width:560px){.fd-sl{grid-template-columns:minmax(0,1fr);gap:4px}.fd-sl>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.fd-sl label{width:auto;height:44px}}
 
 /* Loading */

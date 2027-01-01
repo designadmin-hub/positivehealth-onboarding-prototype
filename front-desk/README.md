@@ -35,7 +35,7 @@ A page or a dialog has one solid button (`b1`), its main action. Everything else
 - Tabs are text with an underline. What is chosen (menu item, step, side by side choice, day, time) is a subtle grey without a stroke; on a switch it is white with a shadow.
 - A button with only an icon is `b2 fd-ib`, with an `aria-label` and a `title`.
 - In Registration, Next is the solid one until the last step, and then Register and open OPD case is.
-- Shadows, not strokes: `--sh-1`, `--sh-2` and `--sh-3`, explained in Hospital Admin's README.
+- Cards have a shadow (`--sh-1` to `--sh-3`), outlined buttons a light grey line (`--ln`, `--ln-h`), explained in Hospital Admin's README.
 - A panel takes `ico="user violet"` for a coloured icon beside its title. The tones and what they mean are in Hospital Admin's README.
 
 ## The data

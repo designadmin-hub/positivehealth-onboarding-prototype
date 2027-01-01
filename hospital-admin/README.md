@@ -15,15 +15,15 @@ A page or a dialog has one solid button (`b1`), its main action. Row actions are
 
 ## Containers
 
-Containers are subtle greys, never a tint of the primary colour: `--bg` behind the page, `--p-50`, `--p-75` and `--p-100` from lightest to darkest for hovers, icon tiles, avatars, counts, steps and what is chosen. The primary colour stays on the text, icons, solid button and outlines on them.
+Containers are subtle greys, never a tint of the primary colour: `--bg` behind the page, `--p-50`, `--p-75` and `--p-100` from lightest to darkest for hovers, icon tiles, avatars, counts, steps and what is chosen. The primary colour stays on the text, icons and solid button on them.
 
 ## Coloured icons
 
 `<ico i="users violet">` is an icon on a pale tile, on figures, card headings and empty pages. Seven tones (`tn-…` in `css/shell.css`), fixed whatever the primary colour is. One meaning keeps one tone: people violet, appointments blue, waiting amber, facilities cyan, departments orange, arrived and clinical green, money and safety rose. `PH.toneOf(key)` gives a person's initials or an undesigned menu its tone. Icons on buttons, fields and rows stay plain, and status labels keep their own colours.
 
-## Shadows, not strokes
+## Shadows and outlines
 
-Cards, tiles, outlined buttons and the chosen side of a switch have a subtle shadow and no stroke: `--sh-1` for buttons, tiles and what is chosen, `--sh-2` for cards, `--sh-3` on hover. Strokes stay only on fields to type in, between rows, on tick boxes, and as the keyboard focus ring (`--p-e`). A field in use has a `--p-400` border with a soft ring.
+Outlined buttons, and choices that look like one (chips, days, times, tick tiles), have a thin light grey outline and no shadow: `--ln`, and `--ln-h` on hover, never the primary colour. Cards, tiles and the chosen side of a switch have a subtle shadow and no stroke: `--sh-1` for tiles and what is chosen, `--sh-2` for cards, `--sh-3` on hover. Other strokes stay only on fields to type in, between rows, on tick boxes, and as the keyboard focus ring (`--p-e`). A field in use has a `--p-400` border with a soft ring.
 
 ## Branding
 
