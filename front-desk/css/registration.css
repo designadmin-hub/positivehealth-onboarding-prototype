@@ -28,7 +28,7 @@
 
 /* The three steps of the visit */
 .rg-v{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;padding:16px 20px;outline:0}.rg-v+.rg-v{border-top:1px solid #EDEFF4}
-.rg-v>i{width:24px;height:24px;border-radius:50%;background:var(--p-100);color:var(--p-d);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;font-style:normal}
+.rg-v>i{width:24px;height:24px;border-radius:50%;background:var(--x-100);color:var(--x-t);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;font-style:normal}
 .rg-v h4{margin:0 0 10px;font-size:14.5px;font-weight:700;line-height:24px}.rg-v h4 small{margin-left:8px;font-size:13px;font-weight:500;color:#5A6080}
 .rg-v p:not(.ferr){font-size:14px;line-height:1.5;color:#3A3F5C}.rg-v a{color:var(--p-t);font-weight:700;text-decoration:underline}
 

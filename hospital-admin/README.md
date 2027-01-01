@@ -11,15 +11,23 @@ The hospital's own administration app. It has the same layout as Platform Admin,
 
 ## One main button
 
-A page or a dialog has one solid button (`b1`), its main action. Row actions are outlined or icons, and what is chosen (the open menu item, a filter) is a subtle grey (in the side menu, a soft tint). The Front desk app follows the same rule and shares `css/shell.css`.
+A page or a dialog has one solid button (`b1`), its main action. Row actions are outlined or icons, and what is chosen is a tint of the secondary colour (a soft tint in the side menu, white with a shadow on a switch). The Front desk app follows the same rule and shares `css/shell.css`.
 
 ## Containers
 
-Containers are subtle greys, never a tint of the primary colour: `--bg` behind the page, `--p-50`, `--p-75` and `--p-100` from lightest to darkest for hovers, icon tiles, avatars, counts, steps and what is chosen. The primary colour stays on the text, icons and solid button on them.
+Containers are subtle greys, never a tint of the primary colour: `--bg` behind the page, `--p-50`, `--p-75` and `--p-100` from lightest to darkest for hovers, icon tiles and avatars. The primary colour stays on the text, icons and solid button on them.
 
 ## Coloured icons
 
 `<ico i="users violet">` is an icon on a pale tile, on figures, card headings and empty pages. Seven tones (`tn-…` in `css/shell.css`), fixed whatever the primary colour is. One meaning keeps one tone: people violet, appointments blue, waiting amber, facilities cyan, departments orange, arrived and clinical green, money and safety rose. `PH.toneOf(key)` gives a person's initials or an undesigned menu its tone. Icons on buttons, fields and rows stay plain, and status labels keep their own colours.
+
+## Secondary colour
+
+Set under Branding, blue at first. "Match primary" goes back to greys and the primary colour everywhere. `js/theme.js` gives `--x-e` (lines and solid fills, with `--x-on` on it), `--x-t` (text) and the tints `--x-50`, `--x-75` and `--x-100`.
+
+- Solid: the line under tabs, the progress bar, the number of the current step, the tick or dot of a chosen tile, the edge of a row just added, and the avatar on a light header.
+- Tint: the current step, counts and "Next" (`pl-ind`), chosen chips, days, times, clinicians and tick tiles, and a row just added.
+- Never: buttons, links, switches, form ticks, focus rings and the side menu. They keep the primary colour.
 
 ## Shadows and outlines
 

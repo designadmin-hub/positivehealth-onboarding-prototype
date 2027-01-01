@@ -2,7 +2,7 @@
 .md-k{margin:0;grid-template-columns:repeat(3,minmax(0,1fr))}.md-k dd{margin-left:0}
 .md-tabs{display:flex;gap:28px;border-bottom:1px solid #D5D9E6}
 .md-tabs button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:44px;margin-bottom:-1px;padding:6px 2px;border:0;background:none;color:#3A3F5C;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.md-tabs button:hover{color:var(--p-d)}.md-tabs [aria-selected=true]{color:var(--p-d);font-weight:700;background:linear-gradient(var(--p-e),var(--p-e)) bottom/100% 3px no-repeat}
+.md-tabs button:hover{color:var(--p-d)}.md-tabs [aria-selected=true]{color:var(--p-d);font-weight:700;background:linear-gradient(var(--x-e),var(--x-e)) bottom/100% 3px no-repeat}
 .md-tabs button:focus-visible{outline:2px solid var(--p-e);outline-offset:2px}
 .md-panel{display:flex;flex-direction:column;gap:20px;min-width:0}
 .md-spin{animation:md-turn .6s linear infinite}@keyframes md-turn{to{transform:rotate(360deg)}}

@@ -1,5 +1,5 @@
-/* Colours the hospital picks under Branding: the primary colour, the header and the sidebar.
-   The header and the sidebar follow the primary colour until they get one of their own. */
+/* Colours the hospital picks under Branding: the primary and secondary colours, the header and the sidebar.
+   The secondary colour, the header and the sidebar can follow the primary colour instead of having one of their own. */
 (function () {
   window.PH = window.PH || {};
   const KEY = PH.COLOUR_KEY = 'ph-hospital-colours';
@@ -9,9 +9,9 @@
     ['Teal', PH.TEAL, '#0C2B2E'], ['Green', '#2E7034', '#142B18'], ['Blue', '#1F66C1', '#10264A'], ['Navy', '#27457A', '#121F38'],
     ['Purple', '#7A3EA8', '#2A1640'], ['Plum', '#A1316B', '#3A1229'], ['Orange', '#C04A0C', '#3B1B0A'], ['Slate', '#475569', '#1C2430']
   ];
-  PH.NEW_COLOURS = () => ({ p: PH.TEAL, h: null, s: null });
+  PH.NEW_COLOURS = () => ({ p: PH.TEAL, x: '#1F66C1', h: null, s: null });
 
-  /* Works out every shade from the three colours, and keeps text readable on any of them.
+  /* Works out every shade from the four colours, and keeps text readable on any of them.
      Uses nothing from outside, because the canvas boards run a copy of it. */
   PH.themeVars = function (pick) {
     const DEEP = { '#0F766E': '#0C2B2E', '#2E7034': '#142B18', '#1F66C1': '#10264A', '#27457A': '#121F38', '#7A3EA8': '#2A1640', '#A1316B': '#3A1229', '#C04A0C': '#3B1B0A', '#475569': '#1C2430' };
@@ -34,6 +34,14 @@
     }
     if (h === '#0F766E') Object.assign(v, { 'h-2': '#D9EFEC', 'h-u': s === '#0C2B2E' ? s : h });
     else Object.assign(v, { 'h-2': until(mix(h, v['h-on'], .8), v['h-on'], h, 4.5), 'h-u': h });
+    /* the secondary colour: x-e for lines and solid fills, x-t for text, x-50 to x-100 behind it. Without one, all is as the primary colour has it. */
+    if (pick.x) {
+      const x = pick.x.toUpperCase(), e = until(x, K, W, 3.2), tint = (t) => mix(W, e, t);
+      Object.assign(v, { x, 'x-e': e, 'x-on': on(e), 'x-50': tint(.05), 'x-75': tint(.09), 'x-100': tint(.15) });
+      v['x-t'] = until(x, K, v['x-100'], 5.5);
+    } else Object.assign(v, { x: p, 'x-e': v['p-e'], 'x-on': on(v['p-e']), 'x-50': v['p-50'], 'x-75': v['p-75'], 'x-100': v['p-100'], 'x-t': v['p-t'] });
+    /* the avatar: the secondary colour on a light header, white on a coloured one */
+    Object.assign(v, v['h-on'] === W ? { ua: W, 'ua-on': v['h-u'] } : con(v['x-e'], h) >= 1.8 ? { ua: v['x-e'], 'ua-on': v['x-on'] } : { ua: W, 'ua-on': v['x-t'] });
     v['h-b'] = con(h, W) < 1.35 ? '#D5D9E6' : h;
     v['s-b'] = con(s, W) < 1.35 ? '#D5D9E6' : s;
     /* the open menu takes the primary colour, unless that would vanish into the sidebar */
@@ -70,6 +78,7 @@
       const got = JSON.parse(localStorage.getItem(KEY)) || {};
       if (PH.HEX.test(got.p)) was.p = got.p;
       ['h', 's'].forEach((k) => { if (PH.HEX.test(got[k])) was[k] = got[k]; });
+      if (got.x === null || PH.HEX.test(got.x)) was.x = got.x;
     } catch (e) { /* storage is off, or holds something else */ }
     return was;
   };

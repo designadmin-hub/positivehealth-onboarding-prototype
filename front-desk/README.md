@@ -32,7 +32,7 @@ The hospital staff's workspace, as the front desk uses it: booking a patient, re
 A page or a dialog has one solid button (`b1`), its main action. Everything else is quieter:
 
 - An action on every row is `b2 fd-rb`: outlined, and solid on the row that is hovered or in use. A row's way to another page is a link, `fd-go`, with an arrow.
-- Tabs are text with an underline. What is chosen (menu item, step, side by side choice, day, time) is a subtle grey without a stroke; on a switch it is white with a shadow.
+- Tabs are text with an underline. What is chosen (menu item, step, side by side choice, day, time) is a tint of the secondary colour (`--x-75`, `--x-100`), explained in Hospital Admin's README; on a switch it is white with a shadow.
 - A button with only an icon is `b2 fd-ib`, with an `aria-label` and a `title`.
 - In Registration, Next is the solid one until the last step, and then Register and open OPD case is.
 - Cards have a shadow (`--sh-1` to `--sh-3`), outlined buttons a light grey line (`--ln`, `--ln-h`), explained in Hospital Admin's README.

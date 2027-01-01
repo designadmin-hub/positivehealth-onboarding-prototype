@@ -1,4 +1,4 @@
-/* Branding: the primary, header and sidebar colours, the page width and the menu style. The app around the page is the preview.
+/* Branding: the primary, secondary, header and sidebar colours, the page width and the menu style. The app around the page is the preview.
    The front desk shows the same cards (PH.screens.branding in its js/store.js); js/menu-style.js keeps both apps the same. */
 (function () {
   const { computed, ref, reactive, watch, onMounted, onBeforeUnmount } = Vue;
@@ -48,15 +48,16 @@
   };
 
   PH.BrandingCards = {
-    components: { Icon: PH.Icon, Ico: PH.Ico, ColourPicker: PH.ColourPicker },
+    components: { Icon: PH.Icon, Ico: PH.Ico, InfoTip: PH.InfoTip, ColourPicker: PH.ColourPicker },
     setup() {
       const d = PH.colours, open = ref(''), room = ref(true);
-      const same = (a, b) => ['p', 'h', 's'].every((k) => a[k] === b[k]);
+      const same = (a, b) => ['p', 'x', 'h', 's'].every((k) => a[k] === b[k]);
       const fresh = computed(() => same(d, PH.NEW_COLOURS()));
-      const now = computed(() => { const v = PH.themeVars(d); return { p: v.p, h: v.h, s: v.s }; });
+      const now = computed(() => { const v = PH.themeVars(d); return { p: v.p, x: v.x, h: v.h, s: v.s }; });
       const white = { l: 'White', c: '#FFFFFF' };
       const rows = computed(() => [
         { k: 'p', l: 'Primary colour', list: PH.SWATCHES.map(([l, c]) => ({ l, c })) },
+        { k: 'x', l: 'Secondary colour', auto: now.value.p, ink: PH.themeVars(d)['p-on'], list: PH.SWATCHES.map(([l, c]) => ({ l, c })) },
         { k: 'h', l: 'Header', auto: now.value.p, ink: PH.themeVars(d)['p-on'], list: PH.SWATCHES.map(([l, c]) => ({ l, c })).concat(white) },
         { k: 's', l: 'Sidebar', auto: PH.themeVars({ p: d.p }).s, ink: PH.themeVars({ p: d.p })['s-on'], list: PH.SWATCHES.map(([l, , c]) => ({ l, c })).concat(white) }
       ].map((r) => {
@@ -77,7 +78,7 @@
       };
     },
     template: `<section class="card" aria-labelledby="br-h"><div class="c-h"><ico i="palette rose"></ico><div class="two"><h2 id="br-h">Colours</h2><span>Hospital Admin and Front desk share everything here</span></div><button v-if="!fresh" type="button" class="lnk" style="margin-left:auto" @click="reset">Reset to teal</button></div>
-<div v-for="r in rows" :key="r.k" class="cr"><div class="two"><b :id="'cr-' + r.k">{{ r.l }}</b><span :data-now="r.k">{{ r.name }} · <span class="mono">{{ now[r.k] }}</span></span></div>
+<div v-for="r in rows" :key="r.k" class="cr"><div class="cr-l"><div class="two"><b :id="'cr-' + r.k">{{ r.l }}</b><span :data-now="r.k">{{ r.name }} · <span class="mono">{{ now[r.k] }}</span></span></div><info-tip v-if="r.k === 'x'" about="the secondary colour" text="The line under tabs, progress, the current step, counts, what is chosen, and the avatar on a light header. Buttons and links keep the primary colour."></info-tip></div>
 <div class="cr-b"><div class="sws"><div class="sws" role="radiogroup" :aria-labelledby="'cr-' + r.k">
 <label v-if="r.auto" class="sw auto" data-l="Match primary"><input type="radio" :name="'sw-' + r.k" aria-label="Match primary" :checked="!d[r.k]" @change="pick(r.k, null)"><span :style="{background: r.auto, color: r.ink}"><icon n="link" :size="16"></icon></span></label>
 <label v-for="x in r.list" :key="x.c" class="sw" :class="{white: x.c === '#FFFFFF'}" :data-l="x.l"><input type="radio" :name="'sw-' + r.k" :data-c="x.c" :aria-label="x.l" :checked="d[r.k] === x.c" @change="pick(r.k, x.c)"><span :style="{background: x.c}"><icon n="check" :size="16"></icon></span></label></div>

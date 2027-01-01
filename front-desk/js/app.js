@@ -45,8 +45,7 @@
 
 <div class="col">
 <header class="hdr"><div class="hdr-p"><button type="button" class="proto-btn" aria-label="Prototype controls" :aria-expanded="P.open ? 'true' : 'false'" @click="P.open = !P.open"><icon n="sliders"></icon><span>Prototype controls</span><kbd>P</kbd></button><role-switch></role-switch></div>
-<div class="hdr-r"><div class="hdr-d"><b>{{ today }}</b><span>{{ S.time }} IST</span></div>
-<div class="anchor" data-pop><button type="button" class="um" aria-label="Your account" :aria-expanded="S.ui.menu ? 'true' : 'false'" @click="S.ui.menu = !S.ui.menu"><span class="ua" aria-hidden="true">{{ initials(me) }}</span><span style="font-size:13px;font-weight:700">{{ me.f }} {{ me.l }}</span><icon n="chevD" :size="14" class="chev" :class="{up: S.ui.menu}"></icon></button>
+<div class="hdr-r"><div class="anchor" data-pop><button type="button" class="um" aria-label="Your account" :aria-expanded="S.ui.menu ? 'true' : 'false'" @click="S.ui.menu = !S.ui.menu"><span class="ua" aria-hidden="true">{{ initials(me) }}</span><span style="font-size:13px;font-weight:700">{{ me.f }} {{ me.l }}</span><icon n="chevD" :size="14" class="chev" :class="{up: S.ui.menu}"></icon></button>
 <transition name="pop"><div v-if="S.ui.menu" class="popover menu"><div style="padding:8px 10px 10px;border-bottom:1px solid #EDEFF4;margin-bottom:4px"><div style="font-size:13px;font-weight:700;overflow-wrap:anywhere">{{ me.f }} {{ me.l }}</div><div style="font-size:12px;color:#5A6080;margin-top:2px">{{ me.role }} · {{ me.dept }}</div></div>
 <button type="button" class="mi" @click="signOut"><icon n="logout"></icon>Sign out</button></div></transition></div></div></header>
 <main id="main-content" tabindex="-1" class="pg-main page">
@@ -86,7 +85,7 @@
         escMenu: () => { if (q.value) q.value = ''; else navQ.value.blur(); },
         openFirst: () => { if (!q.value.trim() || !found.value.length) return; const to = found.value[0].slug; q.value = ''; S.ui.nav = false; PH.go(to); },
         stepMenu: (by) => { const all = [...navL.value.querySelectorAll('.ni')], at = all.indexOf(document.activeElement) + by; if (at < 0) navQ.value.focus(); else if (all[at]) all[at].focus(); },
-        me: PH.ME, today: PH.dayFull(PH.TODAY).replace(' ', ', '), hospital: PH.HOSPITAL, initials: PH.initials, dismiss: PH.dismissToast,
+        me: PH.ME, hospital: PH.HOSPITAL, initials: PH.initials, dismiss: PH.dismissToast,
         screen: computed(() => (!PH.screens[S.page] ? 'SoonPage' : S.load === 'loading' ? 'LoadingPage' : S.load === 'error' ? 'ErrorPage' : PH.screens[S.page])),
         toggleNav: () => { tip.value = null; q.value = ''; PH.setNavMin(!S.ui.navMin); },
         picked: (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; q.value = ''; S.ui.nav = false; tip.value = null; },

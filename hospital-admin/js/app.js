@@ -45,8 +45,7 @@
 
 <div class="col">
 <header class="hdr"><div class="hdr-p"><button type="button" class="proto-btn" aria-label="Prototype controls" :aria-expanded="P.open ? 'true' : 'false'" @click="P.open = !P.open"><icon n="sliders"></icon><span>Prototype controls</span><kbd>P</kbd></button><role-switch></role-switch></div>
-<div class="hdr-r"><div class="hdr-d"><b>Fri, {{ today }}</b><span>{{ S.time }} IST</span></div>
-<div class="anchor" data-pop><button type="button" class="um" aria-label="Your account" :aria-expanded="S.ui.menu ? 'true' : 'false'" @click="S.ui.menu = !S.ui.menu"><span class="ua" aria-hidden="true">{{ initials(me) }}</span><span style="font-size:13px;font-weight:700">{{ me.f }} {{ me.l }}</span><icon n="chevD" :size="14" class="chev" :class="{up: S.ui.menu}"></icon></button>
+<div class="hdr-r"><div class="anchor" data-pop><button type="button" class="um" aria-label="Your account" :aria-expanded="S.ui.menu ? 'true' : 'false'" @click="S.ui.menu = !S.ui.menu"><span class="ua" aria-hidden="true">{{ initials(me) }}</span><span style="font-size:13px;font-weight:700">{{ me.f }} {{ me.l }}</span><icon n="chevD" :size="14" class="chev" :class="{up: S.ui.menu}"></icon></button>
 <transition name="pop"><div v-if="S.ui.menu" class="popover menu"><div style="padding:8px 10px 10px;border-bottom:1px solid #EDEFF4;margin-bottom:4px"><div style="font-size:13px;font-weight:700;overflow-wrap:anywhere">{{ me.f }} {{ me.l }}</div><div style="font-size:12px;color:#5A6080;margin-top:2px">{{ me.role }}</div></div>
 <button type="button" class="mi" @click="signOut"><icon n="logout"></icon>Sign out</button></div></transition></div></div></header>
 <div id="main-content" tabindex="-1" style="outline:0;flex:1;display:flex;flex-direction:column"><transition name="page" mode="out-in"><component :is="screen" :slug="screen === 'SoonPage' ? S.page : null" :key="S.page + S.run"></component></transition></div>
@@ -87,7 +86,7 @@
         return { mouseenter: on, mouseleave: off, focus: (e) => { if (e.currentTarget.matches(':focus-visible')) on(e); }, blur: off };
       };
       return {
-        S, P, M, q, tip, menuCls: PH.menuCls, counts: computed(() => (PH.menuStyle.counts ? { 'people-access': S.people.filter((p) => p.status === 'Invited').length } : {})), navL, navQ, noBtn, shown, found, findMenu, tipOn, me: PH.ME, today: PH.TODAY, hospital: PH.HOSPITAL, initials: PH.initials,
+        S, P, M, q, tip, menuCls: PH.menuCls, counts: computed(() => (PH.menuStyle.counts ? { 'people-access': S.people.filter((p) => p.status === 'Invited').length } : {})), navL, navQ, noBtn, shown, found, findMenu, tipOn, me: PH.ME, hospital: PH.HOSPITAL, initials: PH.initials,
         keyHint: mac ? '⌘K' : 'Ctrl K', dismiss: PH.dismissToast,
         screen: computed(() => PH.menu(S.page).screen || 'SoonPage'),
         toggleNav: () => { tip.value = null; q.value = ''; PH.setNavMin(!S.ui.navMin); showActive(); },
