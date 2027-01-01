@@ -21,7 +21,7 @@
 
 /* 5 · background depth */
 .nav.m-depth{background:radial-gradient(300px 200px at 36px 4px,var(--s-g1),transparent),radial-gradient(320px 240px at 100% 104%,var(--s-g4),transparent),linear-gradient(180deg,var(--s-g2),var(--s-gm) 52%,var(--s-g3));box-shadow:none}
-.nav.m-depth .brand,.nav.m-depth .nav-p{border-color:transparent}
+.nav.m-depth .nav-p{border-color:transparent}
 .nav.m-depth .brand-t span{color:var(--s-1)}.nav.m-depth .sh,.nav.m-depth .nav-p,.nav.m-depth .nav-f>.ic{color:var(--s-2)}
 .nav.m-depth.s-white .brand-mark{box-shadow:0 1px 4px rgba(20,23,48,.14)}
 /* the normal open item would sink into the glow */
