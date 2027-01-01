@@ -5,7 +5,9 @@
 .hdr-d{display:flex;flex-direction:column;align-items:flex-end;padding-right:14px;border-right:1px solid color-mix(in srgb,var(--h-on) 28%,transparent);font-size:12px;line-height:16px;color:var(--h-2);white-space:nowrap}.hdr-d b{font-size:13px;color:var(--h-on)}
 .pg-main{padding:20px 28px 40px;display:flex;flex-direction:column;gap:20px;box-sizing:border-box;width:100%;max-width:1440px}
 a.kpi{text-decoration:none}a.kpi:hover{color:#1B1F3B;text-decoration:none}
-div.kpi{cursor:default}div.kpi:hover{transform:none;box-shadow:none;border-color:#E2E5EF}
+div.kpi{cursor:default}div.kpi:hover{transform:none;box-shadow:var(--sh-2)}
+/* A row of filters is one switch: a grey track, the chosen one white with a shadow */
+.tbar .tabs{display:flex;flex-wrap:wrap;gap:3px;padding:3px;border-radius:11px;background:#EEF0F5}.fb:hover:not([aria-pressed="true"]){background:color-mix(in srgb,#fff 60%,transparent)}
 
 /* KD Hospitals logo */
 .brand{padding-left:18px}.brand-mark{width:36px;height:36px;overflow:hidden}.brand-mark svg{width:100%;height:100%}
@@ -13,7 +15,7 @@ div.kpi{cursor:default}div.kpi:hover{transform:none;box-shadow:none;border-color
 /* Overview */
 .ov{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
 .stack{display:flex;flex-direction:column;gap:20px;min-width:0}
-.c-h{display:flex;align-items:center;gap:10px;min-height:56px;box-sizing:border-box;padding:10px 20px;border-bottom:1px solid #EDEFF4}
+.c-h{display:flex;align-items:center;gap:10px;min-height:56px;box-sizing:border-box;padding:10px 20px}
 .c-h h2{margin:0;font-size:16px;font-weight:800}.c-h>.z{margin-left:auto;font-size:13px;font-weight:600}
 .c-bar{height:4px;background:var(--track);overflow:hidden}.c-bar i{display:block;height:100%;background:var(--p-e);transition:width .5s var(--ease)}
 .steps{list-style:none;margin:0;padding:0}
@@ -61,8 +63,8 @@ div.kpi{cursor:default}div.kpi:hover{transform:none;box-shadow:none;border-color
 .sw:not(.auto) .ic{opacity:0;stroke-width:2.8}.sw input:checked+span .ic{opacity:1}
 .sw input:checked+span{box-shadow:0 0 0 2px #fff,0 0 0 4px #1B1F3B}.sw input:focus-visible+span{box-shadow:0 0 0 2px #fff,0 0 0 5px #1B1F3B}
 .sw:hover::after,.sw:has(:focus-visible)::after{content:attr(data-l);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);padding:5px 9px;border-radius:7px;background:#1B1F3B;color:#fff;font-size:12px;font-weight:600;line-height:16px;white-space:nowrap;pointer-events:none;z-index:5}
-.cb{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px 0 7px;border:1px solid #D5D9E6;border-radius:999px;background:#fff;color:#3A3F5C;font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
-.cb:hover{background:#F4F5FA}.cb.on{border-color:#1B1F3B;box-shadow:inset 0 0 0 1px #1B1F3B}
+.cb{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px 0 7px;border:1px solid transparent;box-shadow:var(--sh-1);border-radius:999px;background:#fff;color:#3A3F5C;font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
+.cb:hover{background:#F4F5FA}.cb.on{background:var(--p-100);color:#1B1F3B}
 .cb i{width:26px;height:26px;box-sizing:border-box;border-radius:50%;border:1px solid rgba(27,31,59,.16);background:conic-gradient(#E5484D,#F5A623,#EBD72A,#3DB36B,#22A7C9,#4A63E0,#B14AD0,#E5484D)}
 .cp{display:grid;grid-template-columns:minmax(0,260px) 200px;gap:16px;align-items:start}
 .cp-a{position:relative;height:150px;border-radius:10px;cursor:crosshair;touch-action:none;background-image:linear-gradient(transparent,#000),linear-gradient(90deg,#fff,transparent);box-shadow:inset 0 0 0 1px rgba(27,31,59,.12)}

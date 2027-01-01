@@ -21,9 +21,9 @@ Containers are subtle greys, never a tint of the primary colour: `--bg` behind t
 
 `<ico i="users violet">` is an icon on a pale tile, on figures, card headings and empty pages. Seven tones (`tn-…` in `css/shell.css`), fixed whatever the primary colour is. One meaning keeps one tone: people violet, appointments blue, waiting amber, facilities cyan, departments orange, arrived and clinical green, money and safety rose. `PH.toneOf(key)` gives a person's initials or an undesigned menu its tone. Icons on buttons, fields and rows stay plain, and status labels keep their own colours.
 
-## Outlines
+## Shadows, not strokes
 
-Outlines in the primary colour are subtle: `--p-l` on outlined buttons and banners, `--p-200` on what is chosen or hovered. `--p-400` with a soft ring on the field in use. Full strength (`--p-e`) is only for keyboard focus on buttons and links, ticked boxes and tab underlines.
+Cards, tiles, outlined buttons and the chosen side of a switch have a subtle shadow and no stroke: `--sh-1` for buttons, tiles and what is chosen, `--sh-2` for cards, `--sh-3` on hover. Strokes stay only on fields to type in, between rows, on tick boxes, and as the keyboard focus ring (`--p-e`). A field in use has a `--p-400` border with a soft ring.
 
 ## Files
 
