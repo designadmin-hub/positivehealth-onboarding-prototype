@@ -20,7 +20,7 @@
 .fd-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;min-width:0}.fd-bar h2{margin:0;font-size:16px;font-weight:800}.fd-bar p{font-size:14px;color:#4A5070}
 .fd-bar-a{display:flex;flex-wrap:wrap;gap:10px}
 .fd-back{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 12px 0 8px;border:1px solid var(--ln);border-radius:9px;background:#fff;font-size:13px;font-weight:700;color:var(--p-d)}.fd-back:hover{background:var(--p-50);text-decoration:none}
-@media (max-width:640px){.fd .ph .fd-bar-a:not(:empty){flex:1 1 100%}.fd .ph .fd-bar-a>:not(.fd-ib){flex:1 1 auto;width:auto}}
+@media (max-width:640px){.fd .ph .fd-bar-a:not(:empty){flex:1 1 100%}.fd .ph .fd-bar-a>:not(.fd-ib){flex:1 1 auto;width:auto}.fd .ph .fd-bar-a>.anchor:has(>.fd-ib){flex:none}}
 
 /* Two columns: the form and its summary. The summary moves with the page and goes first on small screens only if the page puts it first. */
 .fd-two{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}.fd-col{container:fc/inline-size;display:flex;flex-direction:column;gap:20px;min-width:0}
