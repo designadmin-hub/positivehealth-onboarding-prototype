@@ -142,9 +142,9 @@
   const S = PH.store = Vue.reactive({
     page: PH.MENUS[0].slug, sub: '', query: {}, scenario: null, run: 0, load: 'ready',
     time: '14:30', patients: [], bookings: [], next: { apt: 1089, prv: 522, uhid: 27, caseNo: 542 },
-    banner: null, handoff: null,
+    banner: null, handoff: null, queue: [], emergencies: 0,
     proto: { open: false, reduce: window.matchMedia('(prefers-reduced-motion: reduce)').matches },
-    ui: { nav: false, menu: false, navMin, toasts: [], dialog: null }
+    ui: { nav: false, menu: false, navMin, toasts: [], dialog: null, quick: null, emergency: false }
   });
   PH.setNavMin = (v) => { S.ui.navMin = v; try { localStorage.setItem('ph-frontdesk-nav', v ? 'min' : 'full'); } catch (e) { /* storage is off */ } };
 
@@ -251,6 +251,7 @@
     const all = PH.scenariosOf(S.page), s = all.find((x) => x.id === id) || all[0];
     Object.assign(S, { scenario: s.id, load: s.id === 'loading' || s.id === 'error' ? s.id : 'ready', time: '14:30', patients: PH.clone(PATIENTS), bookings: seed(), next: { apt: 1089, prv: 522, uhid: 27, caseNo: 542 }, banner: null, handoff: null, run: S.run + 1 });
     S.ui.dialog = null;
+    PH.seedDesk();
     if (s.run) s.run();
   };
   PH.setScenario = (id) => { PH.applyScenario(id); history.replaceState(null, '', PH.link(S.page, S.sub, Object.assign({}, S.query, { s: id === 'day' ? null : id }))); };
@@ -274,7 +275,7 @@
     else if (was !== page && S.load !== 'ready') PH.applyScenario('day');
     else if (!PH.scenariosOf(page).some((x) => x.id === S.scenario)) S.scenario = 'day';
     if (was !== page && S.banner && S.banner.on !== page) S.banner = null;
-    S.ui.dialog = null; S.ui.nav = false;
+    S.ui.dialog = null; S.ui.nav = false; S.ui.quick = null; S.ui.emergency = false;
     document.title = PH.menu(page).l + ' · Front desk · ' + PH.HOSPITAL;
     window.scrollTo(0, 0);
   }

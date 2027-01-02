@@ -12,7 +12,7 @@ The hospital staff's workspace, as the front desk uses it: booking a patient, re
 
 | Files | |
 |---|---|
-| `index.html`, `js/store.js`, `js/shared.js`, `js/app.js`, `css/shared.css`, this file | the Front desk session only |
+| `index.html`, `js/store.js`, `js/desk-data.js`, `js/shared.js`, `js/desk-shared.js`, `js/app.js`, `css/shared.css`, this file | the Front desk session only |
 | `js/<menu>.js`, `css/<menu>.css` | that menu's session only |
 
 `../hospital-admin/` gives the look: `css/shell.css`, `css/pages.css`, `js/theme.js` (the colours), `js/components.js` (icons, switch, help text), `js/menu-style.js` (what Branding sets) and `js/branding.js`, whose cards are this app's Branding page. Both apps share those settings, so a change in one shows in the other. From here, only `js/roles.js` is changed.
@@ -62,6 +62,18 @@ Changing, only through these: `PH.book(x)`, `PH.cancel(id, reason)`, `PH.linkPat
 
 Telling: `PH.flash(text, { on, act: { label, run } })` is the green message at the top of a page; call it after `PH.go`. `PH.toast(text, 'success', act)` is for small things. `PH.ask({ title, body, yes, bad, run })` asks first. `PH.notYet(label)` is for a button whose screen the recording doesn't show.
 
+### The desk today
+
+`js/desk-data.js` adds what the second recording shows. Its 11:15 is 14:30 here.
+
+- `S.queue`: who is at the desk. `{ id 'R-020', at, how 'arrived · kiosk', name, line, state, detail, flags [], pending, late, act, uhid | null, source 'Walk-in' | 'Online' | 'Referral' | 'Phone' }`. `act` is the row's action: `record` Open record, `token` Give token, `ticket` Open ticket, `call` Call token, `register` Register, `waiting` Waiting room. `PH.queueLine(row)` is the line under the status, `PH.nextToCall()` the row for Call next, `PH.deskFigures()` the numbers `{ booked, arrived, wait, noShows, open, toCall, pending }`.
+- `PH.callToken(id)`, `PH.giveToken(id)`; both say so in a toast. The queue is separate from the waiting room's list.
+- `PH.STAFF` (who is in), `PH.DESK_TABS` (the three tabs whose lists were never shown).
+- Patients with a fuller record have `age, sex, stage, next, does, area, pin, emergency, caregiver, package, paying, consents, vitals`. Raghav Nambiar, `2026000931`, is the patient the recording opens. `PH.visitsOf(uhid)` lists booked visits.
+- Bookings can also be `In session`, `No-show` and `Not booked yet` (no time, no `ref` the patient knows), and have `place`, `todo`, `session`, `plan`.
+
+A patient's record is `#/patients/<uhid>?tab=care-plan`; the page name and breadcrumb are the patient's name by themselves. Emergency and Find patient are in the header on every page.
+
 ## Shared pieces
 
 Registered for the whole app, so a page needs no `components`. The props are in `js/shared.js`.
@@ -79,6 +91,7 @@ Registered for the whole app, so a page needs no `components`. The props are in 
 | `<clinician-pick v-model>`, `<time-pick :doctor v-model:date v-model:time>` | who and when |
 | `<banner kind title :on-close>`, slot `action` | a message on the page |
 | `<sheet title note side wide @close>`, slot `foot` | a dialog, or with `side` a drawer; `v-if` inside `<teleport defer to="#layer"><transition name="modal">` (`"pd"` for a drawer) |
+| `<quick-icons :uhid :name>` | a row's six quick view icons; `PH.quickView(uhid, tab)` opens the dialog itself |
 | `<pill :s>`, `<pager v-model:page :total>`, `<icon n>`, `<info-tip about text>`, `<tog>` | small parts |
 
 Layout classes: `.fd-two` with `.fd-col` for a form beside its summary, `.fd-g` (and `.w2`, `.full`) for fields, `.fd-acts` for buttons. From Hospital Admin: `.b1`, `.b2`, `.sm`, `.bad`, `.lnk`, `.f`, `.t` tables, `.kpis`, `.fb`, `.pl`, `.state`.

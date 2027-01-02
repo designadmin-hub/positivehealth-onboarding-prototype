@@ -4,6 +4,8 @@
   /* Pages inside a menu: their name is the page heading and the last part of the breadcrumb */
   const SUBS = { appointments: { new: 'New appointment', 'doctor-schedules': 'Doctor schedules' } };
   const S = PH.store, P = S.proto;
+  /* A patient's record is named after the patient */
+  const subOf = () => (S.page === 'patients' && S.sub ? (PH.patient(S.sub) || {}).name : (SUBS[S.page] || {})[S.sub]);
 
   const ProtoPanel = {
     setup: () => ({
@@ -45,7 +47,7 @@
 
 <div class="col">
 <header class="hdr"><div class="hdr-p"><button type="button" class="proto-btn" aria-label="Prototype controls" :aria-expanded="P.open ? 'true' : 'false'" @click="P.open = !P.open"><icon n="sliders"></icon><span>Prototype controls</span><kbd>P</kbd></button><role-switch></role-switch></div>
-<div class="hdr-r"><div class="anchor" data-pop><button type="button" class="um" aria-label="Your account" :aria-expanded="S.ui.menu ? 'true' : 'false'" @click="S.ui.menu = !S.ui.menu"><span class="ua" aria-hidden="true">{{ initials(me) }}</span><span style="font-size:13px;font-weight:700">{{ me.f }} {{ me.l }}</span><icon n="chevD" :size="14" class="chev" :class="{up: S.ui.menu}"></icon></button>
+<div class="hdr-r"><button type="button" class="fd-emb" aria-haspopup="dialog" @click="S.ui.emergency = true"><icon n="warn" :size="18"></icon><span>Emergency</span></button><find-patient></find-patient><div class="anchor" data-pop><button type="button" class="um" aria-label="Your account" :aria-expanded="S.ui.menu ? 'true' : 'false'" @click="S.ui.menu = !S.ui.menu"><span class="ua" aria-hidden="true">{{ initials(me) }}</span><span style="font-size:13px;font-weight:700">{{ me.f }} {{ me.l }}</span><icon n="chevD" :size="14" class="chev" :class="{up: S.ui.menu}"></icon></button>
 <transition name="pop"><div v-if="S.ui.menu" class="popover menu"><div style="padding:8px 10px 10px;border-bottom:1px solid #EDEFF4;margin-bottom:4px"><div style="font-size:13px;font-weight:700;overflow-wrap:anywhere">{{ me.f }} {{ me.l }}</div><div style="font-size:12px;color:#5A6080;margin-top:2px">{{ me.role }} · {{ me.dept }}</div></div>
 <button type="button" class="mi" @click="signOut"><icon n="logout"></icon>Sign out</button></div></transition></div></div></header>
 <main id="main-content" tabindex="-1" class="pg-main page">
@@ -58,6 +60,9 @@
 <proto-panel></proto-panel>
 
 <transition name="modal"><sheet v-if="D" :title="D.title" @close="S.ui.dialog = null"><p class="fd-dt">{{ D.body }}</p><template #foot><button v-if="D.ok" type="button" class="b1" @click="S.ui.dialog = null">{{ D.ok }}</button><template v-else><button type="button" class="b2" @click="S.ui.dialog = null">Go back</button><button type="button" class="b1" :class="{bad: D.bad}" @click="yes">{{ D.yes }}</button></template></template></sheet></transition>
+
+<transition name="modal"><quick-view v-if="S.ui.quick"></quick-view></transition>
+<transition name="modal"><emergency-dialog v-if="S.ui.emergency"></emergency-dialog></transition>
 
 <div class="toasts" role="status" aria-live="polite"><transition-group name="toast"><div v-for="t in S.ui.toasts" :key="t.id" class="toast" :class="t.kind"><icon :n="t.kind === 'success' ? 'checkC' : 'info'" :size="18" class="t-ic"></icon><span class="t-txt">{{ t.text }}</span><button v-if="t.act" type="button" class="t-act" @click="t.act.run(); dismiss(t.id)">{{ t.act.label }}</button><button type="button" class="t-x" aria-label="Dismiss" @click="dismiss(t.id)"><icon n="x" :size="14"></icon></button><span class="t-bar" :style="{animationDuration: t.ms + 'ms'}"></span></div></transition-group></div>
 </div>`,
@@ -79,7 +84,7 @@
       };
       const own = computed(() => S.load === 'ready' && !!PH.screens[S.page]);
       return {
-        S, P, tip, tipOn, own, D: computed(() => S.ui.dialog), menu: computed(() => PH.menu(S.page)), sub: computed(() => (SUBS[S.page] || {})[S.sub]),
+        S, P, tip, tipOn, own, D: computed(() => S.ui.dialog), menu: computed(() => PH.menu(S.page)), sub: computed(subOf),
         navL, navQ, q, shown, found, counts, menuCls: PH.menuCls, findMenu, keyHint: mac ? '⌘K' : 'Ctrl K',
         clearMenu: () => { q.value = ''; nextTick(() => navQ.value.focus()); },
         escMenu: () => { if (q.value) q.value = ''; else navQ.value.blur(); },
