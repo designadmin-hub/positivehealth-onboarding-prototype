@@ -194,53 +194,52 @@
       };
     },
     template: `<div class="rg" ref="root" :class="{done: d.done}" @focusout="left">
-<page-bar title="Register walk-in patient" :text="d.done ? null : 'New patient · no hospital record yet'" :back="appts"></page-bar>
+<page-bar title="Register walk-in patient" :text="d.done ? null : 'New patient · no hospital record yet'" :back="appts"><button v-if="up && !already" type="button" class="b2 fd-ib rg-menu" aria-label="Step menu" title="Step menu" @click="notYet('Step menu')"><icon n="menu" :size="18"></icon></button></page-bar>
 
 <banner v-if="already" title="This booking is already registered">{{ b.name }} · UHID {{ b.uhid }}<template #action><a class="b2 sm" :href="waiting">Waiting room</a></template></banner>
 <template v-else-if="up">
-<div class="rg-nav"><stepper :steps="steps" :model-value="STEPS[at].id" label="Registration steps" @update:model-value="open"></stepper><button type="button" class="b2 rg-menu" aria-label="Step menu" @click="notYet('Step menu')"><icon n="menu" :size="18"></icon></button></div>
-<div class="fd-two">
-<div class="fd-col">
+<stepper :steps="steps" :model-value="STEPS[at].id" label="Registration steps" @update:model-value="open"></stepper>
 <div v-if="d.done" class="rg-ok" tabindex="-1"><banner kind="ok">{{ d.id ? 'The booking is linked to' : 'Registered with' }} UHID {{ d.done.uhid }}. Case {{ d.done.caseId }} is open.</banner></div>
 <banner v-else-if="b" :title="'From booking ' + b.ref + ' · ' + whenB"><template v-if="at === 0">The visit keeps this time. No other appointment is made. Filled in from the booking. Confirm each detail with the patient, their first and last names too.</template></banner>
 <banner v-else-if="d.lost" kind="warn" title="This booking wasn’t found">Choose the consultant and the time at step 2.</banner>
 
 <div class="rg-hd"><h2 class="rg-h" tabindex="-1">{{ STEPS[at].l }}</h2><p>{{ STEPS[at].n }}</p></div>
 
+<div class="fd-two">
+<div class="fd-col rg-col">
 <fieldset class="rg-fs" :disabled="locked"><legend class="sr">{{ STEPS[at].l }}</legend>
 <template v-if="at === 0">
 <panel ico="user violet" title="Who the patient is" note="Name, sex and age">
-<div class="rg-g3">
+<div class="fd-g">
 <field data-k="first" label="First name" :error="err('first')" v-slot="x"><input class="f" v-bind="x" v-model="f.first" autocomplete="off"></field>
 <field label="Middle name" optional v-slot="x"><input class="f" v-bind="x" v-model="f.middle" autocomplete="off"></field>
 <field data-k="last" label="Last name" :error="err('last')" v-slot="x"><input class="f" v-bind="x" v-model="f.last" autocomplete="off"></field>
-</div><div class="rg-sda">
 <seg data-k="sex" label="Sex" :options="O.sex" v-model="f.sex" :error="err('sex')"></seg>
 <field label="Date of birth" v-slot="x"><date-field v-bind="x" v-model="f.dob" title="Date of birth" :disabled="locked"></date-field></field>
 <field data-k="age" label="Age" :error="err('age')" v-slot="x"><input class="f" v-bind="x" :value="age" inputmode="numeric" autocomplete="off" :readonly="!!f.dob" @input="f.age = digits($event, 3)"></field>
 </div></panel>
 
 <panel ico="phone blue" title="How to reach them" note="Numbers and how we send updates">
-<div class="rg-g2">
+<div class="fd-g">
 <field data-k="mobile" label="Mobile" :error="err('mobile')" v-slot="x"><input class="f" v-bind="x" type="tel" :value="f.mobile" autocomplete="off" @input="f.mobile = digits($event, 10)"></field>
-<field data-k="alt" label="Alternative mobile" optional :error="err('alt')" v-slot="x"><input class="f" v-bind="x" type="tel" :value="f.alt" placeholder="Another number to reach the patient or family" autocomplete="off" @input="f.alt = digits($event, 10)"></field>
+<field data-k="alt" label="Alternative mobile" optional hint="Another number to reach the patient or family" :error="err('alt')" v-slot="x"><input class="f" v-bind="x" type="tel" :value="f.alt" autocomplete="off" @input="f.alt = digits($event, 10)"></field>
 <div><field data-k="whatsapp" label="WhatsApp number" :error="err('whatsapp')" v-slot="x"><input class="f" v-bind="x" type="tel" :value="f.same ? f.mobile : f.whatsapp" :disabled="f.same" autocomplete="off" @input="f.whatsapp = digits($event, 10)"></field>
 <div class="rg-togs"><tog v-model="f.same" label="Same as mobile"></tog><tog v-model="f.primary" label="Primary number"></tog></div></div>
 <field label="Preferred language" v-slot="x"><pick v-bind="x" :options="L.language" v-model="f.language"></pick></field>
-<seg class="full" label="Send notifications by" :options="O.notify" v-model="f.notify" hint="No reminders or receipts will be sent · the desk calls instead"></seg>
+<seg label="Send notifications by" :options="O.notify" v-model="f.notify" hint="No reminders or receipts will be sent · the desk calls instead"></seg>
 </div></panel>
 
 <panel ico="form cyan" title="Why they came" note="Visit type, what they want, reason and condition · the consultant confirms the route">
-<div class="rg-g2">
+<div class="fd-g">
 <field data-k="why" label="Why are they here" :error="err('why')" v-slot="x"><pick v-bind="x" :options="L.why" v-model="f.why"></pick></field>
 <field data-k="want" label="What they want today" :error="err('want')" v-slot="x"><pick v-bind="x" :options="L.want" v-model="f.want"></pick></field>
 <field data-k="reason" label="Reason for the visit" :error="err('reason')" v-slot="x"><input class="f" v-bind="x" v-model="f.reason" autocomplete="off"></field>
 <field data-k="group" label="Condition group" :error="err('group')" v-slot="x"><pick v-bind="x" :options="L.group" v-model="f.group"></pick></field>
-<seg class="full" label="Where will rehab see the patient" :options="O.where" v-model="f.where"></seg>
+<seg class="w2" label="Where will rehab see the patient" :options="O.where" v-model="f.where"></seg>
 </div></panel>
 
 <panel ico="shield rose" title="Safety questions" :note="safetyNote" flush><template #side><button v-if="answered < 3 && !locked" type="button" class="b2 sm" @click="noToAll">No to all</button></template>
-<div class="rg-row" data-k="allergy"><div class="rg-q"><b>Any allergies?</b><span>Medicines, food, latex or plasters</span></div><seg small hide-label label="Any allergies?" :options="askYes" v-model="f.allergy" :error="err('allergy')"></seg>
+<div class="rg-row" data-k="allergy"><div class="rg-q"><b>Any allergies?</b><span>Medicines, food, latex or plasters</span></div><seg hide-label label="Any allergies?" :options="askYes" v-model="f.allergy" :error="err('allergy')"></seg>
 <div v-if="f.allergy === 'Yes'" class="rg-al">
 <chips multi hide-label label="What are they allergic to?" :options="allergyList" :model-value="names" @update:model-value="setAllergies"><input v-if="!locked" class="f rg-else" v-model="extra" placeholder="Something else · e.g. sulfa, iodine, peanuts" aria-label="Something else they are allergic to" autocomplete="off" @keydown.enter.prevent="addAllergy" @blur="addAllergy"></chips>
 <fieldset v-for="a in f.allergies" :key="a.n" class="rg-ax"><legend class="sr">{{ a.n }}</legend>
@@ -248,67 +247,65 @@
 <span aria-hidden="true">Reaction</span><chips multi hide-label :label="a.n + ', reaction'" :options="O.react" v-model="a.react"></chips>
 <span aria-hidden="true">Severity</span><div class="rg-sv"><seg small hide-label :label="a.n + ', severity'" :options="O.sev" v-model="a.sev"></seg><input class="f" v-model="a.note" placeholder="When and what happened · e.g. hives after amoxicillin, 2019" :aria-label="a.n + ', when and what happened'" autocomplete="off"></div>
 </fieldset></div></div>
-<div v-for="s in SAFETY" :key="s.k" class="rg-row" :data-k="s.k"><div class="rg-q"><b>{{ s.t }}</b><span>{{ s.n }}</span></div><seg small hide-label :label="s.t" :options="O.ask" v-model="f[s.k]" :error="err(s.k)"></seg></div>
+<div v-for="s in SAFETY" :key="s.k" class="rg-row" :data-k="s.k"><div class="rg-q"><b>{{ s.t }}</b><span>{{ s.n }}</span></div><seg hide-label :label="s.t" :options="O.ask" v-model="f[s.k]" :error="err(s.k)"></seg></div>
 <p class="rg-ft">Patient-reported · the nurse confirms these at vitals · never shown on the TV</p></panel>
 </template>
 
 <template v-else-if="at === 1">
 <panel ico="steth green" title="Consultant and visit" note="Three quick steps · top to bottom" flush>
-<div class="rg-v"><i aria-hidden="true">1</i><div><h4>How they came<small>and whether they asked for a doctor</small></h4><seg hide-label label="How they came" :options="O.came" v-model="f.came"></seg></div></div>
+<div class="rg-v"><i aria-hidden="true">1</i><div><h4>How they came<small>and whether they asked for a doctor</small></h4><div class="fd-g"><seg hide-label label="How they came" :options="O.came" v-model="f.came"></seg></div></div></div>
 <div class="rg-v" data-k="doctor"><i aria-hidden="true">2</i><div><h4>Consultant</h4><p v-if="b">Booked with <b>{{ withB }}</b>.<template v-if="!d.done"> To change the consultant, move the booking in <a :href="appts">Appointments</a>.</template></p>
 <template v-else><clinician-pick :model-value="f.doctor" @update:model-value="setDoctor"></clinician-pick><p v-if="err('doctor')" class="ferr">{{ err('doctor') }}</p></template></div></div>
 <div class="rg-v" data-k="time" tabindex="-1"><i aria-hidden="true">3</i><div><h4>When<small>see a consultant now, or book a time</small></h4><p v-if="b">Booked · <b>{{ whenB }}</b> · the time of booking {{ b.ref }}</p>
 <template v-else><time-pick v-if="f.doctor" :doctor="f.doctor" v-model:date="f.date" v-model:time="f.time"></time-pick><p v-else>Choose the consultant first.</p><p v-if="f.doctor && err('time')" class="ferr">{{ err('time') }}</p></template></div></div>
 </panel>
-<div class="rg-pair">
-<panel ico="mega orange" title="Source" note="For marketing"><field data-k="source" label="Source" :error="err('source')" v-slot="x"><pick v-bind="x" empty="Choose one" :options="L.source" v-model="f.source"></pick></field></panel>
-<panel ico="wallet rose" title="Payer"><div class="rg-st"><seg hide-label label="Payer" :options="O.payer" v-model="f.payer" :hint="'The consultation fee of ' + fee + ' is collected before the consultant review, whatever the payer · set by ' + H"></seg>
+<panel ico="mega orange" title="Source" note="For marketing"><div class="fd-g"><field data-k="source" label="Source" :error="err('source')" v-slot="x"><pick v-bind="x" empty="Choose one" :options="L.source" v-model="f.source"></pick></field></div></panel>
+<panel ico="wallet rose" title="Payer" :note="'The consultation fee of ' + fee + ' is collected before the consultant review, whatever the payer · set by ' + H"><div class="fd-g"><seg label="Payer" :options="O.payer" v-model="f.payer"></seg>
 <seg label="Employee or corporate discount" :options="O.discount" v-model="f.discount" hint="No discount claimed"></seg></div></panel>
-</div>
 </template>
 
 <template v-else-if="at === 2">
-<panel ico="pin cyan" title="Address"><div class="rg-g3">
-<field class="full" data-k="address" label="Address" :error="err('address')" v-slot="x"><input class="f" v-bind="x" v-model="f.address" placeholder="House, street, area" autocomplete="off"></field>
+<panel ico="pin cyan" title="Address"><div class="fd-g">
+<field class="w2" data-k="address" label="Address" :error="err('address')" v-slot="x"><input class="f" v-bind="x" v-model="f.address" placeholder="House, street, area" autocomplete="off"></field>
 <field data-k="city" label="City" :error="err('city')" v-slot="x"><input class="f" v-bind="x" v-model="f.city" placeholder="Ahmedabad" autocomplete="off"></field>
 <field data-k="state" label="State" :error="err('state')" v-slot="x"><pick v-bind="x" :options="L.state" v-model="f.state"></pick></field>
 <field data-k="pin" label="PIN code" :error="err('pin')" v-slot="x"><input class="f" v-bind="x" :value="f.pin" inputmode="numeric" autocomplete="off" @input="f.pin = digits($event, 6)"></field>
 </div></panel>
-<panel ico="phone rose" title="Emergency contact"><div class="rg-g2">
-<field data-k="ecName" label="Name" :error="err('ecName')" v-slot="x"><input class="f" v-bind="x" v-model="f.ecName" placeholder="If different from the caregiver" autocomplete="off"></field>
+<panel ico="phone rose" title="Emergency contact"><div class="fd-g">
+<field data-k="ecName" label="Name" hint="If different from the caregiver" :error="err('ecName')" v-slot="x"><input class="f" v-bind="x" v-model="f.ecName" autocomplete="off"></field>
 <field data-k="ecMobile" label="Mobile" :error="err('ecMobile')" v-slot="x"><input class="f" v-bind="x" type="tel" :value="f.ecMobile" autocomplete="off" @input="f.ecMobile = digits($event, 10)"></field>
 </div></panel>
 <template v-if="more">
-<panel ico="heart violet" title="Caregiver (optional)"><div class="rg-g3">
+<panel ico="heart violet" title="Caregiver (optional)"><div class="fd-g">
 <field label="Name" v-slot="x"><input class="f" v-bind="x" v-model="f.cgName" autocomplete="off"></field>
 <field label="Relationship" v-slot="x"><pick v-bind="x" :options="L.cgRelation" v-model="f.cgRelation"></pick></field>
 <field data-k="cgMobile" label="Caregiver mobile" :error="err('cgMobile')" v-slot="x"><input class="f" v-bind="x" type="tel" :value="f.cgMobile" autocomplete="off" @input="f.cgMobile = digits($event, 10)"></field>
 <fieldset class="full"><legend class="lb">The patient consents to the caregiver being able to:</legend><div class="rg-cks"><label v-for="c in O.care" :key="c" class="ck"><input type="checkbox" :value="c" v-model="f.care"><span>{{ c }}</span></label></div></fieldset>
 </div></panel>
-<panel ico="list amber" :title="'Additional details · ' + H"><div class="rg-g3">
+<panel ico="list amber" :title="'Additional details · ' + H"><div class="fd-g">
 <field label="Title" optional v-slot="x"><pick v-bind="x" :options="L.title" v-model="f.title"></pick></field>
 <field label="Marital status" optional v-slot="x"><pick v-bind="x" :options="L.marital" v-model="f.marital"></pick></field>
 <field label="Occupation" optional v-slot="x"><input class="f" v-bind="x" v-model="f.occupation" autocomplete="off"></field>
 <field data-k="nationality" label="Nationality" :error="err('nationality')" v-slot="x"><pick v-bind="x" :options="L.nationality" v-model="f.nationality"></pick></field>
-<field data-k="email" label="Email ID" optional :error="err('email')" v-slot="x"><input class="f" v-bind="x" type="email" v-model="f.email" autocomplete="off"></field>
+<field class="w2" data-k="email" label="Email ID" optional :error="err('email')" v-slot="x"><input class="f" v-bind="x" type="email" v-model="f.email" autocomplete="off"></field>
 <field label="Relation with patient" optional v-slot="x"><pick v-bind="x" :options="L.relation" v-model="f.relation"></pick></field>
 </div></panel></template>
 </template>
 
 <template v-else>
 <panel ico="idCard blue" title="Documents · KYC" flush>
-<div class="rg-id"><field label="Photo ID type" v-slot="x"><pick v-bind="x" :options="L.idType" v-model="f.idType"></pick></field></div>
+<div class="rg-id fd-g"><field label="Photo ID type" v-slot="x"><pick v-bind="x" :options="L.idType" v-model="f.idType"></pick></field></div>
 <div class="rg-row" data-k="photo" tabindex="-1"><div class="rg-q"><b>Photo ID · {{ f.idType }}</b><span>{{ f.photo ? 'Original seen · no copy kept' : 'Required · check the original and scan it' }}</span></div><div class="rg-do"><pill :s="f.photo ? 'Done' : 'Required'"></pill><button v-if="!f.photo" type="button" class="b2 sm" @click="verify = true">Verify and scan</button></div><p v-if="err('photo')" class="ferr">{{ err('photo') }}</p></div>
 <div class="rg-row"><div class="rg-q"><b>Referral letter</b><span>Not needed · self-referred walk-in</span></div><div class="rg-do"><pill s="Done"></pill></div></div></panel>
 
-<panel ico="idCard green" title="ABHA" note="Recorded only, not verified"><div class="rg-g2"><field label="ABHA number" v-slot="x"><input class="f" v-bind="x" v-model="f.abha" inputmode="numeric" autocomplete="off"></field></div></panel>
+<panel ico="idCard green" title="ABHA" note="Recorded only, not verified"><div class="fd-g"><field label="ABHA number" v-slot="x"><input class="f" v-bind="x" v-model="f.abha" inputmode="numeric" autocomplete="off"></field></div></panel>
 
 <panel ico="sign orange" :title="'Consents and declarations · ' + H + ' form'" flush>
 <div class="rg-nt"><h4>Notice · how {{ H }} uses your data</h4><ul><li>Treatment, therapy sessions and follow-up at {{ H }}</li><li>Sharing with your {{ H }} doctors and therapists only</li><li>Billing and insurance claims, if you use insurance</li><li>Records kept as required by law, then deleted</li><li>You can see, correct or withdraw consent for optional items at any time · contact the {{ H }} privacy officer</li></ul>
 <div data-k="privacy"><label class="ck"><input type="checkbox" v-model="f.privacy" :aria-invalid="err('privacy') ? 'true' : null" :aria-describedby="err('privacy') ? 'rg-pe' : null"><span>The patient agrees to the privacy notice and to their data being used for their care</span></label><p v-if="err('privacy')" class="ferr" id="rg-pe">{{ err('privacy') }}</p></div></div>
 <p class="rg-ft top">Read each item to the patient in their language · record their actual answer · nothing is pre-ticked</p>
-<div v-for="c in CONSENTS" :key="c.k" class="rg-row" :data-k="c.k"><div class="rg-q"><b>{{ c.t }}</b><strong v-if="c.fee">Consultation fee: {{ fee }}</strong><span>{{ c.need ? 'Required' : 'Optional' }} · Text version placeholder-1 · Placeholder, wording to come from Legal</span></div><seg small hide-label :label="c.t" :options="O.answer" v-model="f[c.k]" :error="err(c.k)"></seg></div>
-<div class="rg-by"><seg data-k="giver" label="Who gives these consents" :options="O.giver" v-model="f.giver" :error="err('giver')"></seg><seg data-k="given" label="How the consents were given" :options="O.given" v-model="f.given" :error="err('given')"></seg></div>
+<div v-for="c in CONSENTS" :key="c.k" class="rg-row" :data-k="c.k"><div class="rg-q"><b>{{ c.t }}</b><strong v-if="c.fee">Consultation fee: {{ fee }}</strong><span>{{ c.need ? 'Required' : 'Optional' }} · Text version placeholder-1 · Placeholder, wording to come from Legal</span></div><seg hide-label :label="c.t" :options="O.answer" v-model="f[c.k]" :error="err(c.k)"></seg></div>
+<div class="rg-by fd-g"><seg class="w2" data-k="giver" label="Who gives these consents" :options="O.giver" v-model="f.giver" :error="err('giver')"></seg><seg class="w2" data-k="given" label="How the consents were given" :options="O.given" v-model="f.given" :error="err('given')"></seg></div>
 </panel>
 </template>
 </fieldset>

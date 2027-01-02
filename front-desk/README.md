@@ -34,6 +34,7 @@ A page or a dialog has one solid button (`b1`), its main action. Everything else
 - An action on every row is `b2 fd-rb`: outlined, and solid on the row that is hovered or in use. A row's way to another page is a link, `fd-go`, with an arrow.
 - Tabs are text with an underline. What is chosen (menu item, step, side by side choice, day, time) is a tint of the secondary colour (`--x-75`, `--x-100`), explained in Hospital Admin's README; on a switch it is white with a shadow.
 - A button with only an icon is `b2 fd-ib`, with an `aria-label` and a `title`.
+- Registration is on one grid (the trial for the other pages): three equal columns, 16px apart, rows and cards 20px apart. A field takes one column, `.w2` two, `.full` three, and a row may end empty. Inputs, dropdowns and choices are 44px high. The step title runs above both the form and the summary, so their cards start on the same line.
 - In Registration, Next is the solid one until the last step, and then Register and open OPD case is.
 - Cards have a shadow (`--sh-1` to `--sh-3`), outlined buttons a light grey line (`--ln`, `--ln-h`), explained in Hospital Admin's README.
 - A panel takes `ico="user violet"` for a coloured icon beside its title. The tones and what they mean are in Hospital Admin's README.
