@@ -9,7 +9,7 @@
 @media (max-width:560px){.ap-tabs{gap:4px}.ap-tabs a{flex:1 1 auto;justify-content:center;font-size:13px;text-align:center}}
 
 /* Four figures: they only inform */
-.ap-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0}
+.ap-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:0}
 .ap-k>div{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid transparent;box-shadow:var(--sh-2);border-radius:14px;background:#fff}
 .ap-k .ico{width:40px;height:40px;border-radius:12px}
 .ap-k dt{flex:1;min-width:0;font-size:14px;font-weight:700;line-height:1.35}.ap-k small{display:block;font-size:12.5px;font-weight:500;color:#5A6080}
@@ -45,19 +45,19 @@
 
 /* New appointment */
 .ap-one{grid-template-columns:minmax(0,1fr)}
-.ap-src{display:flex;flex-wrap:wrap;gap:16px 32px}.ap-src>.fd-f{flex:0 1 280px}
 .fd .f.sel{height:44px;font-size:14px;padding-right:38px}
-.ap-src .fd-sg-r{min-height:44px}
 .ap-got{display:flex;align-items:center;gap:12px}.ap-got>div{flex:1;min-width:0}.ap-got b,.ap-got small{display:block;overflow-wrap:anywhere}.ap-got small{font-size:13px;color:#5A6080}
 .ap-match{margin-top:18px}.ap-match h4{margin:0 0 8px;font-size:14px;font-weight:800}.ap-match h4 span{margin-left:6px;font-size:13px;font-weight:500;color:#5A6080}
 .ap-match ul{margin:0;padding:0;list-style:none;border:1px solid transparent;box-shadow:var(--sh-1);border-radius:12px}.ap-match li{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) 130px;gap:4px 14px;align-items:center;padding:10px 14px}.ap-match li+li{border-top:1px solid #EDEFF4}.ap-match li button{justify-self:end}
 .ap-match b,.ap-match small{display:block;overflow-wrap:anywhere}.ap-match b{font-size:14px}.ap-match small{font-size:12.5px;color:#5A6080}.ap-mm{font-size:14px;font-variant-numeric:tabular-nums}
 .ap-nil{margin-top:12px}.ap-gap{margin-top:16px}.ap-err{margin:0 0 14px}
 .ap-x{margin-left:auto}
-.ap-pay{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px 32px;align-items:start}
-.ap-check{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}.ap-check.fd-dl>div{border-top:0;border-bottom:1px solid #EDEFF4}.ap-send{max-width:320px;margin-top:20px}
-@media (max-width:720px){.ap-match li{grid-template-columns:minmax(0,1fr) auto}.ap-match li>div{grid-column:1/-1}.ap-match li button{grid-column:1/-1;justify-self:stretch}.ap-pay,.ap-check{grid-template-columns:minmax(0,1fr)}.ap-nil{width:100%;height:auto;min-height:44px;padding:8px 12px;white-space:normal}}
-@media (max-width:480px){.ap-step .fd-acts>*{flex:1 1 auto}.ap-src>*,.ap-src>.fd-f{flex:1 1 100%}.ap-src .fd-sg-r{display:grid;grid-template-columns:1fr 1fr}.ap-send{max-width:none}}
+/* What was chosen, in the columns of the fields below it */
+.ap-check.fd-dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid #EDEFF4}.ap-check.fd-dl>div{display:block;padding:0;border:0}.ap-check dt{font-size:13px}
+@container fc (max-width:719px){.ap-check.fd-dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container fc (max-width:439px){.ap-check.fd-dl{grid-template-columns:minmax(0,1fr);gap:12px}}
+@media (max-width:720px){.ap-match li{grid-template-columns:minmax(0,1fr) auto}.ap-match li>div{grid-column:1/-1}.ap-match li button{grid-column:1/-1;justify-self:stretch}.ap-nil{width:100%;height:auto;min-height:44px;padding:8px 12px;white-space:normal}}
+@media (max-width:480px){.ap-step .fd-acts>*{flex:1 1 auto}.ap-step .fd-sg.w2 .fd-sg-r{display:grid;grid-template-columns:1fr 1fr}}
 
 /* Details */
 .ap-dt{display:flex;flex-direction:column;gap:24px}.ap-dt .fd-dl>div:first-child{padding-top:0}.ap-dt .fd-dl{font-size:14px}

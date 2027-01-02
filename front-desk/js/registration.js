@@ -206,7 +206,7 @@
 <div class="rg-hd"><h2 class="rg-h" tabindex="-1">{{ STEPS[at].l }}</h2><p>{{ STEPS[at].n }}</p></div>
 
 <div class="fd-two">
-<div class="fd-col rg-col">
+<div class="fd-col">
 <fieldset class="rg-fs" :disabled="locked"><legend class="sr">{{ STEPS[at].l }}</legend>
 <template v-if="at === 0">
 <panel ico="user violet" title="Who the patient is" note="Name, sex and age">

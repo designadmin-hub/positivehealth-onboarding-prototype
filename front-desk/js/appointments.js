@@ -196,7 +196,7 @@
 <form ref="form" class="fd-two" :class="{'ap-one': d.step === 'confirm'}" novalidate @submit.prevent="next"><div class="fd-col ap-step">
 
 <template v-if="d.step === 'patient'">
-<panel ico="phone blue" title="How did they book?" note="Saved on the appointment and counted in the source reports"><div class="ap-src"><seg label="Source" :options="sources" v-model="d.source"></seg><field label="Marketing campaign" v-slot="f"><select v-bind="f" class="f sel" v-model="d.campaign"><option value="">None / not asked</option></select></field></div></panel>
+<panel ico="phone blue" title="How did they book?" note="Saved on the appointment and counted in the source reports"><div class="fd-g"><seg class="w2" label="Source" :options="sources" v-model="d.source"></seg><field label="Marketing campaign" v-slot="f"><select v-bind="f" class="f sel" v-model="d.campaign"><option value="">None / not asked</option></select></field></div></panel>
 <panel ico="search violet" title="Find the patient" note="Search first · an existing patient keeps their record and UHID">
 <div v-if="picked" class="ap-got"><ico i="user violet"></ico><div><b>{{ picked.name }}</b><small>UHID {{ picked.uhid }} · {{ picked.mobile }}</small></div><button type="button" class="b2 sm" @click="change">Change patient</button></div>
 <template v-else><field label="Search" :error="missing.patient" v-slot="f"><div class="ap-q"><icon n="search"></icon><input v-bind="f" class="f" type="search" v-model="d.q" data-find placeholder="Name, mobile, UHID or APT reference" autocomplete="off" spellcheck="false" @input="search" @keydown.enter.prevent="enter"></div></field>
@@ -209,7 +209,7 @@
 <field label="Patient name" :error="err.name" v-slot="f"><input v-bind="f" class="f" type="text" v-model="d.name" autocomplete="off" @input="d.named = !!d.name" @blur="left.name = true"></field>
 <field label="Contact" v-slot="f"><select v-bind="f" class="f sel" v-model="d.contact"><option>Patient mobile</option></select></field>
 <field label="Mobile" :error="err.mobile" v-slot="f"><input v-bind="f" class="f ap-mob" type="tel" inputmode="numeric" :value="d.mobile" placeholder="10-digit mobile" autocomplete="off" @input="setMobile" @blur="left.mobile = !!d.mobile || left.mobile"></field>
-<field class="full" label="Reason for visit" optional v-slot="f"><input v-bind="f" class="f" type="text" v-model="d.reason" autocomplete="off"></field></div></panel>
+<field class="w2" label="Reason for visit" optional v-slot="f"><input v-bind="f" class="f" type="text" v-model="d.reason" autocomplete="off"></field></div></panel>
 <div class="fd-acts"><button v-if="picked || formOpen" type="submit" class="b1">{{ picked ? 'Continue' : 'Continue · quick booking' }}</button><button v-if="formOpen && !picked" type="button" class="b2" @click="register">Full registration instead</button><button type="button" class="b2 ap-x" @click="cancel">Cancel</button></div>
 </template>
 
@@ -223,18 +223,18 @@
 
 <template v-else-if="d.step === 'time'">
 <panel ico="clock amber" :title="'Pick a time with ' + doctorName" :note="s.name + ' · ' + s.min + ' min'"><p v-if="missing.time" class="ferr ap-err" role="alert">{{ missing.time }}</p><time-pick :doctor="d.doctor" v-model:date="d.date" v-model:time="d.time" :min="s.min"></time-pick></panel>
-<panel v-if="d.time" ico="wallet rose" title="Payment" :note="slot"><div class="ap-pay"><dl class="fd-dl"><div><dt>Service</dt><dd>{{ s.name }} · {{ rupees(s.fee) }}</dd></div><div><dt>Payer</dt><dd>Self-pay<small>No package or discount applies to a consultation</small></dd></div><div><dt>Payment status</dt><dd><span class="pl pl-pend">Due · collected on arrival</span></dd></div></dl>
+<panel v-if="d.time" ico="wallet rose" title="Payment" :note="slot"><div class="fd-g"><dl class="fd-dl w2"><div><dt>Service</dt><dd>{{ s.name }} · {{ rupees(s.fee) }}</dd></div><div><dt>Payer</dt><dd>Self-pay<small>No package or discount applies to a consultation</small></dd></div><div><dt>Payment status</dt><dd><span class="pl pl-pend">Due · collected on arrival</span></dd></div></dl>
 <field label="Collect" v-slot="f"><select v-bind="f" class="f sel" v-model="d.collect"><option>On arrival at the desk</option></select></field></div></panel>
 </template>
 
 <template v-else>
 <panel ico="newDoc orange" title="Booking details" note="Optional · never put in the message to the patient"><div class="fd-g">
-<field label="Reason for the visit" v-slot="f"><input v-bind="f" class="f" type="text" v-model="d.reason" autocomplete="off"></field>
+<field class="w2" label="Reason for the visit" v-slot="f"><input v-bind="f" class="f" type="text" v-model="d.reason" autocomplete="off"></field>
 <field label="Mobility support needed" v-slot="f"><select v-bind="f" class="f sel" v-model="d.mobility"><option value="">Choose</option><option v-for="x in ['None', 'Walking aid', 'Wheelchair', 'Stretcher']" :key="x">{{ x }}</option></select></field>
 <field label="Interpreter needed" v-slot="f"><select v-bind="f" class="f sel" v-model="d.interpreter"><option value="">Choose</option></select></field>
 <field label="Who will accompany the patient" v-slot="f"><input v-bind="f" class="f" type="text" v-model="d.companion" autocomplete="off"></field></div></panel>
 <panel ico="checkC green" title="Check and confirm" note="The patient gets the confirmation with the arrival instructions"><template #side><span class="pl" :class="'pl-' + badge[1]">{{ badge[0] }}</span></template><facts class="ap-check" :rows="check"></facts>
-<field class="ap-send" label="Send confirmation by" v-slot="f"><select v-bind="f" class="f sel" v-model="d.sendBy"><option>WhatsApp</option></select></field></panel>
+<div class="fd-g"><field label="Send confirmation by" v-slot="f"><select v-bind="f" class="f sel" v-model="d.sendBy"><option>WhatsApp</option></select></field></div></panel>
 </template>
 
 <div v-if="d.step !== 'patient'" class="fd-acts"><button type="submit" class="b1">{{ d.step === 'confirm' ? 'Confirm appointment' : 'Continue' }}</button><button type="button" class="b2" @click="back">Back</button><button type="button" class="b2 ap-x" @click="cancel">Cancel</button></div>

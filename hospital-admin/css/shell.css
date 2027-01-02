@@ -98,7 +98,7 @@ kbd{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;padding:1p
 .dot{width:8px;height:8px;border-radius:50%;flex:none}
 
 /* ---------- list screen ---------- */
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
 .kpi{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#fff;border:1px solid transparent;box-shadow:var(--sh-2);border-radius:14px;padding:16px 18px;font:inherit;color:#1B1F3B;cursor:pointer;transition:transform .2s var(--ease),box-shadow .2s,border-color .2s}
 .kpi:hover{transform:translateY(-2px);box-shadow:var(--sh-3)}
 .kpi:active{transform:translateY(0) scale(.99)}
@@ -334,7 +334,7 @@ select.f.ph{color:#6B7192}
 .pd-scrim{position:absolute;inset:0;background:rgba(20,23,48,.42)}
 .pd{position:absolute;top:0;right:0;bottom:0;width:480px;max-width:100%;box-sizing:border-box;display:flex;flex-direction:column;background:#fff;box-shadow:-16px 0 40px rgba(20,23,48,.18)}
 .pd-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 24px;border-bottom:1px solid var(--bg)}.pd-h h2{margin:0;font-size:18px;font-weight:800;min-width:0;overflow-wrap:anywhere}.pd-h .pp-x{margin-right:-8px;flex:none}
-.pd-b{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:22px 24px;display:flex;flex-direction:column;gap:18px}
+.pd-b{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:22px 24px;display:flex;flex-direction:column;gap:20px}
 .pd-b>[aria-live]:not(:has(p)){display:none}
 .pd-ok{display:flex;align-items:center;gap:8px;margin:0;padding:10px 12px;border-radius:10px;background:#E3F5EC;color:#12704B;font-size:13px;font-weight:700}
 .nm3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -358,7 +358,7 @@ select.f.ph{color:#6B7192}
 .ck input:disabled,.radios input:disabled{background:#F1F2F8;border-color:#D5D9E6}.ck input:disabled:checked,.radios input:disabled:checked,.opts input:disabled:checked,.ob input:disabled:checked,.pcard input:disabled:checked{background:var(--p-300);border-color:var(--p-300)}
 @media (forced-colors:active){.ck input,.radios input,.opts input,.ro input,.ob input,.pcard input{appearance:auto;-webkit-appearance:auto}}
 /* Options to tick, each in its own box */
-.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
 .opts label,.ob{display:flex;align-items:center;gap:10px;height:44px;box-sizing:border-box;padding:0 12px;border:1px solid var(--ln);border-radius:10px;background:#fff;font-size:14px;font-weight:600;color:#1B1F3B;cursor:pointer;transition:background .16s,border-color .16s,box-shadow .16s}
 .opts label:hover,.ob:hover{border-color:var(--ln-h)}.opts label:has(input:checked),.ob:has(input:checked){background:var(--x-75);color:var(--x-t)}.opts input:checked,.ob input:checked{background:var(--x-e)!important;border-color:var(--x-e)!important}
 .opts label:has(input:focus-visible),.ob:has(input:focus-visible){border-color:var(--p-e);box-shadow:0 0 0 3px color-mix(in srgb,var(--p-e) 24%,transparent)}.opts input:focus-visible,.ob input:focus-visible{outline:2px solid transparent}

@@ -35,9 +35,9 @@
 .nav.m-search.s-white .nav-f input{background:#fff}.nav.m-search.s-white .nav-f input:not(:focus){box-shadow:0 0 1px rgba(20,23,48,.3),0 2px 8px rgba(20,23,48,.1)}
 
 /* The page width and the switches under Branding */
-.pw{flex-wrap:wrap;padding-top:14px;padding-bottom:14px}.pw .two{flex:1 1 200px}.pw .seg{flex:0 1 300px}.pw .seg button{height:34px;font-size:13px}.pw .seg button:focus-visible{outline:2px solid var(--p-e);outline-offset:1px}
-.ms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:4px 20px 20px}
+.pw{flex-wrap:wrap;padding-top:14px;padding-bottom:14px}.pw .two{flex:1 1 200px}.pw .seg{flex:0 1 calc((100% - 32px)/3);min-width:240px;box-sizing:border-box}.pw .seg button{height:38px;font-size:13px}.pw .seg button:focus-visible{outline:2px solid var(--p-e);outline-offset:1px}
+.ms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:4px 20px 20px}
 .ms .tog{padding:12px 14px;border-radius:12px;background:#fff;box-shadow:var(--sh-1);transition:background .15s,box-shadow .15s}.ms .tog:hover{box-shadow:var(--sh-3)}.ms .tog:has(:checked){background:var(--p-75)}
 .ms-a{display:flex;flex-wrap:wrap;gap:4px 16px;margin-left:auto}
 @media (max-width:1080px){.ms{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:560px){.ms{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.ms{grid-template-columns:minmax(0,1fr)}.pw .seg{flex:1 1 100%}}
