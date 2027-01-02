@@ -10,7 +10,8 @@
 .rg .fd-g{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 16px}.rg .fd-g>*{min-width:0}.rg .fd-g>.w2{grid-column:span 2}
 .rg-fs .fd-sg:not(.small) .fd-sg-r{display:flex;flex-wrap:nowrap}.rg-fs .fd-sg:not(.small) label{flex:1 1 auto;padding:0 4px;text-align:center}
 .rg .f[readonly]{background:#F7F8FC;color:#3A3F5C}
-.rg-togs{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:12px}.rg-togs .tog{gap:10px;flex-direction:row-reverse}.rg-togs .tog-l{font-weight:600}
+/* The WhatsApp number with its two options beside it, level with the input. On two columns the alternative mobile moves up beside the mobile. */
+.rg-wa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;align-items:start}.rg-tk{display:flex;flex-wrap:wrap;align-content:center;gap:4px 20px;min-height:44px;margin-top:26px}.rg-tk .ck{font-size:13.5px;line-height:20px}
 
 .rg .fd-sg label.off,.rg .fd-sg :disabled label:not(.on){color:#5A6080}
 .rg .fd-cl{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -51,5 +52,5 @@
 @media (min-width:1101px){.rg .fd-st li{flex:1 1 0}}
 @media (min-width:761px) and (max-width:1100px){.rg .fd-st li:not(.on) .fd-st-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.rg .fd-st li{position:relative;flex:0 1 auto}.rg .fd-st li.on{flex:1 1 auto}}
 @media (max-width:1180px){.rg.done .fd-sm{order:-1}.rg-last{display:none!important}}
-@container rg (max-width:719px){.rg .fd-g,.rg .fd-cl,.rg-cks,.rg-row{grid-template-columns:repeat(2,minmax(0,1fr))}.rg-q{grid-column:auto}}
-@container rg (max-width:439px){.rg .fd-g,.rg .fd-cl,.rg-cks,.rg-row{grid-template-columns:minmax(0,1fr)}.rg .fd-g>.w2{grid-column:auto}.rg .fd-sg.w2 .fd-sg-r{flex-direction:column}.rg-do{justify-content:space-between}.rg-ax{grid-template-columns:minmax(0,1fr);gap:8px}.rg-row,.rg-v,.rg-id,.rg-nt,.rg-by,.rg-ft{padding-left:16px;padding-right:16px}.rg-v>i{left:16px}.rg-v h4 small{display:block;margin:0;line-height:1.4}.rg-foot .b1{flex:1 1 100%;order:3}.rg-foot .b2{order:0}}
+@container rg (max-width:719px){.rg .fd-g,.rg .fd-cl,.rg-cks,.rg-row{grid-template-columns:repeat(2,minmax(0,1fr))}.rg-q{grid-column:auto}.rg .fd-g{grid-auto-flow:row dense}}
+@container rg (max-width:439px){.rg .fd-g,.rg .fd-cl,.rg-cks,.rg-row{grid-template-columns:minmax(0,1fr)}.rg .fd-g>.w2{grid-column:auto}.rg .fd-sg.w2 .fd-sg-r{flex-direction:column}.rg-wa{grid-template-columns:minmax(0,1fr)}.rg-tk{margin-top:0;min-height:0}.rg-do{justify-content:space-between}.rg-ax{grid-template-columns:minmax(0,1fr);gap:8px}.rg-row,.rg-v,.rg-id,.rg-nt,.rg-by,.rg-ft{padding-left:16px;padding-right:16px}.rg-v>i{left:16px}.rg-v h4 small{display:block;margin:0;line-height:1.4}.rg-foot .b1{flex:1 1 100%;order:3}.rg-foot .b2{order:0}}

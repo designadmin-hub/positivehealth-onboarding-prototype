@@ -49,7 +49,7 @@
   const caregiver = (f) => has('cgName')(f) && ten('cgMobile')(f);
   const NEED = [
     ['first', 0, 'First name', has('first'), 'name'], ['last', 0, 'Last name', has('last'), 'name'], ['sex', 0, 'Sex', has('sex')], ['age', 0, 'Age', (f) => !!f.dob || (f.age !== '' && +f.age <= 120), 'age'],
-    ['mobile', 0, 'Mobile', ten('mobile'), 'mobile', TEN], ['alt', 0, 'Alternative mobile', (f) => !f.alt || ten('alt')(f), null, TEN], ['whatsapp', 0, 'WhatsApp number', (f) => f.same || !f.whatsapp || ten('whatsapp')(f), null, TEN],
+    ['mobile', 0, 'Mobile', ten('mobile'), 'mobile', TEN], ['whatsapp', 0, 'WhatsApp number', (f) => f.same || !f.whatsapp || ten('whatsapp')(f), null, TEN], ['alt', 0, 'Alternative mobile', (f) => !f.alt || ten('alt')(f), null, TEN],
     ['why', 0, 'Why are they here', has('why')], ['want', 0, 'What they want today', has('want')], ['reason', 0, 'Reason for the visit', has('reason'), 'reason'], ['group', 0, 'Condition group', has('group')],
     ['allergy', 0, 'Any allergies?', has('allergy')], ['meds', 0, SAFETY[0].t, has('meds')], ['other', 0, SAFETY[1].t, has('other')],
     ['doctor', 1, 'Consultant', (f, b) => !!b || !!f.doctor, 'slot'], ['time', 1, 'When', (f, b) => !!b || !!(f.date && f.time), 'slot'], ['source', 1, 'Source', has('source'), 'heard'],
@@ -222,9 +222,9 @@
 <panel ico="phone blue" title="How to reach them" note="Numbers and how we send updates">
 <div class="fd-g">
 <field data-k="mobile" label="Mobile" :error="err('mobile')" v-slot="x"><input class="f" v-bind="x" type="tel" :value="f.mobile" autocomplete="off" @input="f.mobile = digits($event, 10)"></field>
+<div class="w2 rg-wa"><field data-k="whatsapp" label="WhatsApp number" :error="err('whatsapp')" v-slot="x"><input class="f" v-bind="x" type="tel" :value="f.same ? f.mobile : f.whatsapp" :disabled="f.same" autocomplete="off" @input="f.whatsapp = digits($event, 10)"></field>
+<div class="rg-tk"><label class="ck"><input type="checkbox" v-model="f.same"><span>Same as mobile</span></label><label class="ck"><input type="checkbox" v-model="f.primary"><span>Primary number</span></label></div></div>
 <field data-k="alt" label="Alternative mobile" optional hint="Another number to reach the patient or family" :error="err('alt')" v-slot="x"><input class="f" v-bind="x" type="tel" :value="f.alt" autocomplete="off" @input="f.alt = digits($event, 10)"></field>
-<div><field data-k="whatsapp" label="WhatsApp number" :error="err('whatsapp')" v-slot="x"><input class="f" v-bind="x" type="tel" :value="f.same ? f.mobile : f.whatsapp" :disabled="f.same" autocomplete="off" @input="f.whatsapp = digits($event, 10)"></field>
-<div class="rg-togs"><tog v-model="f.same" label="Same as mobile"></tog><tog v-model="f.primary" label="Primary number"></tog></div></div>
 <field label="Preferred language" v-slot="x"><pick v-bind="x" :options="L.language" v-model="f.language"></pick></field>
 <seg label="Send notifications by" :options="O.notify" v-model="f.notify" hint="No reminders or receipts will be sent · the desk calls instead"></seg>
 </div></panel>
